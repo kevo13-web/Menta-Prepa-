@@ -12,7 +12,7 @@ export default function ConseilsPage() {
       <PageHero
         eyebrow="Conseils"
         title="Des méthodes nettes pour travailler avec plus de lucidité."
-        description="Dissertation, khôlles, stress, mémorisation et productivité : des articles fictifs, pensés comme une base méthodologique sérieuse."
+        description="Dissertation, khôlles, stress, mémorisation et productivité : des repères de méthode clairs pour progresser semaine après semaine."
       />
       <section className="px-4 pb-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
