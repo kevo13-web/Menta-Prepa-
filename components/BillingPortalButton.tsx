@@ -28,7 +28,7 @@ export function BillingPortalButton() {
         type="button"
         onClick={openPortal}
         disabled={loading}
-        className="mt-5 min-h-10 rounded-full border border-[#bfd0dc] bg-white/70 px-4 py-2 text-sm font-semibold text-frost transition hover:bg-[#edf5f9] disabled:opacity-60"
+        className="mt-5 min-h-10 rounded-full border border-[#34312B] bg-[#201F1C]/70 px-4 py-2 text-sm font-semibold text-frost transition hover:bg-[#171715] disabled:opacity-60"
       >
         {loading ? "Ouverture…" : "Gérer mon abonnement"}
       </button>

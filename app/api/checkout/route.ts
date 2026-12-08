@@ -28,7 +28,9 @@ export async function POST(request: Request) {
   }
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  // Adresse publique du site : variable d’environnement, sinon l’origine de la requête
+  // (avant : retombait sur localhost si la variable manquait sur Vercel).
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin).replace(/\/$/, "");
   const { data: profile } = await supabase
     .from("profiles")
     .select("stripe_customer_id")
@@ -39,7 +41,7 @@ export async function POST(request: Request) {
     mode: "subscription",
     line_items: [{ price, quantity: 1 }],
     success_url: `${siteUrl}/account?checkout=success`,
-    cancel_url: `${siteUrl}/#tarifs`,
+    cancel_url: `${siteUrl}/tarifs`,
     allow_promotion_codes: true,
     client_reference_id: user.id,
     customer: profile?.stripe_customer_id || undefined,

@@ -5,6 +5,7 @@ export const navItems = [
   { href: "/coaching", label: "Coaching IA" },
   { href: "/fiches", label: "Fiches" },
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/tarifs", label: "Tarifs" },
 ];
 
 export const benefits = [

@@ -9,23 +9,25 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        serif: ["var(--font-display)", "Bricolage Grotesque", "ui-sans-serif", "system-ui", "sans-serif"],
+      },
       colors: {
-        ink: "#F4F0E8",
-        graphite: "#EAE5DC",
-        frost: "#15314F",
-        muted: "#65778A",
-        mint: "#4F83B6",
-        sage: "#8DB5D8",
-        steel: "#D5E0E8",
-        aurora: "#BFD8EA",
+        ink: "#141311",
+        graphite: "#201F1C",
+        frost: "#F2F1EC",
+        muted: "#8F938F",
+        mint: "#C6F36B",
+        sage: "#8FB4FF",
+        steel: "#34312B",
+        aurora: "#262420",
       },
       boxShadow: {
-        glow: "0 18px 50px rgba(49, 88, 126, 0.12)",
-        sage: "0 18px 55px rgba(74, 116, 154, 0.14)",
+        glow: "0 18px 50px rgba(0, 0, 0, 0.35)",
+        sage: "0 18px 55px rgba(198, 243, 107, 0.10)",
       },
       backgroundImage: {
-        "radial-grid":
-          "radial-gradient(circle at top left, rgba(109,161,204,0.16), transparent 34%), radial-gradient(circle at 82% 8%, rgba(255,255,255,0.7), transparent 28%), linear-gradient(180deg, #F8F4EC 0%, #EEF4F7 55%, #F5F0E8 100%)",
+        "radial-grid": "radial-gradient(circle at top left, rgba(198,243,107,0.06), transparent 34%), linear-gradient(180deg, #141311 0%, #171715 100%)",
       },
     },
   },

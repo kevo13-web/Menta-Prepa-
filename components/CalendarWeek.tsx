@@ -33,21 +33,21 @@ type CalendarWeekProps = {
 };
 
 const blockStyles: Record<ScheduleBlock["type"], string> = {
-  cours: "border-[#cfd9e4] bg-white/80 text-[#294762]",
-  revision: "border-[#566ff5]/20 bg-[#edf1ff] text-[#263d78]",
-  fichage: "border-[#58d6b1]/28 bg-[#e9faf5] text-[#276c5b]",
-  dissertation: "border-[#ff9768]/28 bg-[#fff0e9] text-[#8a4d35]",
-  oral: "border-[#ffd665]/42 bg-[#fff8dd] text-[#77601e]",
-  repos: "border-[#d9dde3] bg-[#f5f3ee] text-[#718091]",
+  cours: "border-[#34312B] bg-[#201F1C]/80 text-[#C7C5C0]",
+  revision: "border-[#34312B]/20 bg-[#161614] text-[#C2C0BA]",
+  fichage: "border-[#58d6b1]/28 bg-[#1A1916] text-[#C5C3BD]",
+  dissertation: "border-[#ff9768]/28 bg-[#191815] text-[#B8B5AF]",
+  oral: "border-[#ffd665]/42 bg-[#191917] text-[#C4C2BD]",
+  repos: "border-[#34312B] bg-[#1A1916] text-[#A5A29A]",
 };
 
 const energyStyles = {
-  léger: "bg-[#e9faf5] text-[#287a64]",
-  modéré: "bg-[#edf1ff] text-[#5267d9]",
-  intense: "bg-[#fff0e9] text-[#bb6245]",
+  léger: "bg-[#1A1916] text-[#79D3BB]",
+  modéré: "bg-[#161614] text-[#9A968D]",
+  intense: "bg-[#191815] text-[#CF917C]",
 };
 
-const editField = "rounded-xl border border-[#dbe2e9] bg-white/85 px-3 py-2 text-xs text-[#294762] outline-none focus:border-[#7185f2] focus:ring-3 focus:ring-[#566ff5]/8";
+const editField = "rounded-[4px] border border-[#34312B] bg-[#201F1C]/85 px-3 py-2 text-xs text-[#C7C5C0] outline-none focus:border-[#34312B] focus:ring-3 focus:ring-[#34312B]/8";
 
 export function CalendarWeek({ days, completedIds = [], onToggle, today, editable = false, onDaysChange }: CalendarWeekProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -95,24 +95,24 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
     const dayProgress = workBlocks ? Math.round((done / workBlocks) * 100) : 0;
 
     return (
-      <section className="overflow-hidden rounded-[2rem] border border-[#566ff5]/18 bg-gradient-to-br from-[#edf1ff] via-white to-[#e9faf5] p-5 shadow-[0_20px_58px_rgba(53,82,110,.09)] sm:p-7">
-        <div className="flex flex-col gap-5 border-b border-[#566ff5]/10 pb-6 sm:flex-row sm:items-start sm:justify-between">
+      <section className="overflow-hidden rounded-[4px] border border-[#34312B]/18 bg-gradient-to-br from-[#161614] via-[#201F1C] to-[#1A1916] p-5 shadow-[0_20px_58px_rgba(53,82,110,.09)] sm:p-7">
+        <div className="flex flex-col gap-5 border-b border-[#34312B]/10 pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <button type="button" onClick={() => setSelectedIndex(null)} className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs font-bold text-[#5267d9] shadow-sm transition hover:-translate-y-0.5"><ArrowLeft className="h-3.5 w-3.5" /> Toute la semaine</button>
+            <button type="button" onClick={() => setSelectedIndex(null)} className="inline-flex items-center gap-2 rounded-full bg-[#201F1C]/80 px-3 py-1.5 text-xs font-bold text-[#9A968D] shadow-sm transition hover:-translate-y-0.5"><ArrowLeft className="h-3.5 w-3.5" /> Toute la semaine</button>
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <h3 className="display-serif text-4xl font-semibold text-[#1d3552]">{day.day}</h3>
-              {day.date ? <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-[#7d8d9d]">{day.date}</span> : null}
-              {isToday ? <span className="rounded-full bg-[#566ff5] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.13em] text-white">Aujourd’hui</span> : null}
+              <h3 className="display-serif text-4xl font-semibold text-[#CFCDC9]">{day.day}</h3>
+              {day.date ? <span className="rounded-full bg-[#201F1C]/80 px-3 py-1 text-xs font-semibold text-[#9F9B92]">{day.date}</span> : null}
+              {isToday ? <span className="rounded-full bg-[#34322E] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.13em] text-white">Aujourd’hui</span> : null}
               {day.energy ? <span className={cn("rounded-full px-3 py-1 text-[10px] font-bold", energyStyles[day.energy])}>{day.energy}</span> : null}
             </div>
             {editable ? (
               <input value={day.focus} onChange={(event) => changeDay(selectedIndex, { focus: event.target.value })} className={`${editField} mt-4 w-full min-w-[280px] sm:min-w-[480px]`} aria-label="Objectif de la journée" />
-            ) : <p className="mt-3 max-w-2xl text-sm leading-6 text-[#657b90]">{day.focus}</p>}
+            ) : <p className="mt-3 max-w-2xl text-sm leading-6 text-[#A9A69E]">{day.focus}</p>}
           </div>
-          <div className="min-w-40 rounded-2xl bg-white/75 p-4 shadow-sm">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#748699]"><span>Journée réalisée</span><span>{dayProgress}%</span></div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e8edf2]"><div className="h-full rounded-full bg-[#58d6b1] transition-all" style={{ width: `${dayProgress}%` }} /></div>
-            <p className="mt-2 text-[10px] text-[#8a99a8]">{done}/{workBlocks} blocs terminés</p>
+          <div className="min-w-40 rounded-[4px] bg-[#201F1C]/75 p-4 shadow-sm">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#A29F97]"><span>Journée réalisée</span><span>{dayProgress}%</span></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#191917]"><div className="h-full rounded-full bg-[#32CD9F] transition-all" style={{ width: `${dayProgress}%` }} /></div>
+            <p className="mt-2 text-[10px] text-[#9F9C93]">{done}/{workBlocks} blocs terminés</p>
           </div>
         </div>
 
@@ -121,13 +121,13 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
             const completed = completedIds.includes(block.id);
             const canFocus = block.type !== "repos" && block.type !== "cours";
             return (
-              <div key={block.id} className={cn("rounded-[1.5rem] border p-4 shadow-[0_8px_24px_rgba(53,82,110,.04)]", blockStyles[block.type], completed && "opacity-60")}>
+              <div key={block.id} className={cn("rounded-[4px] border p-4 shadow-[0_8px_24px_rgba(53,82,110,.04)]", blockStyles[block.type], completed && "opacity-60")}>
                 {editable ? (
                   <div className="grid gap-3">
                     <div className="grid grid-cols-[1fr_90px_auto] gap-2">
                       <input value={block.time} onChange={(event) => changeBlock(selectedIndex, blockIndex, { time: event.target.value })} className={editField} aria-label="Heure" />
                       <input type="number" min={10} max={180} value={block.duration} onChange={(event) => changeBlock(selectedIndex, blockIndex, { duration: Math.max(10, Number(event.target.value) || 10) })} className={editField} aria-label="Durée" />
-                      <button type="button" onClick={() => deleteBlock(selectedIndex, blockIndex)} className="grid h-9 w-9 place-items-center rounded-xl border border-[#ff9768]/25 bg-white/80 text-[#b35c42] transition hover:bg-[#fff0e9]" aria-label="Supprimer le bloc"><Trash2 className="h-4 w-4" /></button>
+                      <button type="button" onClick={() => deleteBlock(selectedIndex, blockIndex)} className="grid h-9 w-9 place-items-center rounded-[4px] border border-[#ff9768]/25 bg-[#201F1C]/80 text-[#CF907D] transition hover:bg-[#191815]" aria-label="Supprimer le bloc"><Trash2 className="h-4 w-4" /></button>
                     </div>
                     <input value={block.label} onChange={(event) => changeBlock(selectedIndex, blockIndex, { label: event.target.value })} className={editField} aria-label="Nom du bloc" />
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -141,13 +141,13 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
                 ) : (
                   <div className="flex items-start gap-3">
                     {block.type !== "repos" && onToggle ? (
-                      <button type="button" onClick={() => onToggle(block.id)} aria-label={completed ? "Marquer comme non réalisé" : "Marquer comme réalisé"} className="mt-1 shrink-0 transition hover:scale-110">{completed ? <Check className="h-5 w-5 rounded-full bg-[#58d6b1] p-0.5 text-white" /> : <Circle className="h-5 w-5 text-[#9aa8b6]" />}</button>
+                      <button type="button" onClick={() => onToggle(block.id)} aria-label={completed ? "Marquer comme non réalisé" : "Marquer comme réalisé"} className="mt-1 shrink-0 transition hover:scale-110">{completed ? <Check className="h-5 w-5 rounded-full bg-[#32CD9F] p-0.5 text-white" /> : <Circle className="h-5 w-5 text-[#ADAAA3]" />}</button>
                     ) : <Sparkles className="mt-1 h-5 w-5 shrink-0 opacity-45" />}
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#75889a]"><span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{block.time}</span><span>· {block.duration} min</span>{block.subject ? <span className="rounded-full bg-white/70 px-2 py-0.5">{block.subject}</span> : null}</div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#A29F96]"><span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{block.time}</span><span>· {block.duration} min</span>{block.subject ? <span className="rounded-full bg-[#201F1C]/70 px-2 py-0.5">{block.subject}</span> : null}</div>
                       <h4 className={cn("mt-2 text-base font-bold leading-6", completed && "line-through")}>{block.label}</h4>
                       {block.reason ? <p className="mt-2 text-xs leading-5 opacity-70">{block.reason}</p> : null}
-                      {canFocus && !completed ? <Link href="/focus" className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1.5 text-xs font-bold shadow-sm transition hover:-translate-y-0.5"><Play className="h-3.5 w-3.5" /> Lancer en Focus</Link> : null}
+                      {canFocus && !completed ? <Link href="/focus" className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#201F1C]/75 px-3 py-1.5 text-xs font-bold shadow-sm transition hover:-translate-y-0.5"><Play className="h-3.5 w-3.5" /> Lancer en Focus</Link> : null}
                     </div>
                   </div>
                 )}
@@ -156,7 +156,7 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
           })}
         </div>
 
-        {editable ? <button type="button" onClick={() => addBlock(selectedIndex)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-2xl border border-dashed border-[#566ff5]/35 bg-white/65 px-4 py-2.5 text-sm font-bold text-[#5267d9] transition hover:bg-white"><Plus className="h-4 w-4" /> Ajouter un bloc</button> : null}
+        {editable ? <button type="button" onClick={() => addBlock(selectedIndex)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-[4px] border border-dashed border-[#34312B]/35 bg-[#201F1C]/65 px-4 py-2.5 text-sm font-bold text-[#9A968D] transition hover:bg-[#201F1C]"><Plus className="h-4 w-4" /> Ajouter un bloc</button> : null}
       </section>
     );
   }
@@ -170,26 +170,26 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
         const dayProgress = workBlocks ? Math.round((done / workBlocks) * 100) : 0;
 
         return (
-          <section key={`${day.day}-${day.date || index}`} className={cn("relative overflow-hidden rounded-[1.75rem] border bg-white/72 p-4 shadow-[0_14px_38px_rgba(53,82,110,.06)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(53,82,110,.10)]", isToday ? "border-[#566ff5]/32 ring-4 ring-[#566ff5]/6" : "border-[#d9e1e8]")}>
-            {isToday ? <div className="absolute right-[-35px] top-[-35px] h-28 w-28 rounded-full bg-[#566ff5]/10 blur-2xl" /> : null}
+          <section key={`${day.day}-${day.date || index}`} className={cn("relative overflow-hidden rounded-[4px] border bg-[#201F1C]/72 p-4 shadow-[0_14px_38px_rgba(53,82,110,.06)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(53,82,110,.10)]", isToday ? "border-[#34312B]/32 ring-4 ring-[#34312B]/6" : "border-[#34312B]")}>
+            {isToday ? <div className="absolute right-[-35px] top-[-35px] h-28 w-28 rounded-full bg-[#34322E]/10 blur-2xl" /> : null}
             <div className="relative">
-              <button type="button" onClick={() => setSelectedIndex(index)} className="mb-4 flex w-full items-start justify-between gap-3 border-b border-[#e7ebef] pb-4 text-left transition hover:opacity-80">
+              <button type="button" onClick={() => setSelectedIndex(index)} className="mb-4 flex w-full items-start justify-between gap-3 border-b border-[#34312B] pb-4 text-left transition hover:opacity-80">
                 <div>
-                  <div className="flex items-center gap-2"><h3 className="display-serif text-xl font-semibold text-[#1d3552]">{day.day}</h3>{isToday ? <span className="rounded-full bg-[#566ff5] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.13em] text-white">Aujourd’hui</span> : null}</div>
-                  {day.date ? <p className="mt-0.5 text-[11px] font-medium text-[#8b98a5]">{day.date}</p> : null}
-                  <p className="mt-2 text-xs leading-5 text-[#687b8e]">{day.focus}</p>
+                  <div className="flex items-center gap-2"><h3 className="display-serif text-xl font-semibold text-[#CFCDC9]">{day.day}</h3>{isToday ? <span className="rounded-full bg-[#34322E] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.13em] text-white">Aujourd’hui</span> : null}</div>
+                  {day.date ? <p className="mt-0.5 text-[11px] font-medium text-[#99958B]">{day.date}</p> : null}
+                  <p className="mt-2 text-xs leading-5 text-[#A9A69E]">{day.focus}</p>
                 </div>
                 <div className="flex flex-col items-end gap-2"><ChevronRight className="h-4 w-4 text-[#7185f2]" />{day.energy ? <span className={cn("rounded-full px-2 py-1 text-[10px] font-bold", energyStyles[day.energy])}>{day.energy}</span> : null}</div>
               </button>
 
-              {workBlocks > 0 ? <div className="mb-4"><div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold text-[#8090a0]"><span>{done}/{workBlocks} blocs réalisés</span><span>{dayProgress}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-[#e9edf2]"><div className="h-full rounded-full bg-[#58d6b1] transition-all" style={{ width: `${dayProgress}%` }} /></div></div> : null}
+              {workBlocks > 0 ? <div className="mb-4"><div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold text-[#9D9990]"><span>{done}/{workBlocks} blocs réalisés</span><span>{dayProgress}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-[#191917]"><div className="h-full rounded-full bg-[#32CD9F] transition-all" style={{ width: `${dayProgress}%` }} /></div></div> : null}
 
               <div className="space-y-2.5">
                 {day.blocks.slice(0, 4).map((block) => {
                   const completed = completedIds.includes(block.id);
-                  return <div key={block.id} className={cn("rounded-2xl border p-3 text-xs shadow-[0_4px_14px_rgba(53,82,110,.025)]", blockStyles[block.type], completed && "opacity-60")}><div className="flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1 text-[10px] font-semibold opacity-70"><Clock className="h-3 w-3" />{block.time} · {block.duration} min</span>{completed ? <Check className="h-4 w-4 rounded-full bg-[#58d6b1] p-0.5 text-white" /> : null}</div><p className={cn("mt-1.5 font-semibold leading-5", completed && "line-through")}>{block.label}</p></div>;
+                  return <div key={block.id} className={cn("rounded-[4px] border p-3 text-xs shadow-[0_4px_14px_rgba(53,82,110,.025)]", blockStyles[block.type], completed && "opacity-60")}><div className="flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1 text-[10px] font-semibold opacity-70"><Clock className="h-3 w-3" />{block.time} · {block.duration} min</span>{completed ? <Check className="h-4 w-4 rounded-full bg-[#32CD9F] p-0.5 text-white" /> : null}</div><p className={cn("mt-1.5 font-semibold leading-5", completed && "line-through")}>{block.label}</p></div>;
                 })}
-                {day.blocks.length > 4 ? <button type="button" onClick={() => setSelectedIndex(index)} className="w-full rounded-xl bg-[#edf1ff] px-3 py-2 text-[10px] font-bold text-[#5267d9]">+ {day.blocks.length - 4} bloc{day.blocks.length - 4 > 1 ? "s" : ""} · ouvrir la journée</button> : null}
+                {day.blocks.length > 4 ? <button type="button" onClick={() => setSelectedIndex(index)} className="w-full rounded-[4px] bg-[#161614] px-3 py-2 text-[10px] font-bold text-[#9A968D]">+ {day.blocks.length - 4} bloc{day.blocks.length - 4 > 1 ? "s" : ""} · ouvrir la journée</button> : null}
               </div>
             </div>
           </section>

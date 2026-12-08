@@ -17,10 +17,10 @@ type PremiumButtonProps = {
 
 const variantClasses = {
   primary:
-    "bg-[#173A5E] text-white shadow-[0_10px_28px_rgba(28,64,99,0.18)] hover:bg-[#214C77]",
+    "bg-[#C6F36B] text-[#141311] shadow-[0_10px_28px_rgba(198,243,107,0.18)] hover:bg-[#D4F78A]",
   secondary:
-    "border border-[#2E5E89]/25 bg-white/70 text-[#173A5E] hover:border-[#2E5E89]/45 hover:bg-white",
-  ghost: "text-[#173A5E] hover:bg-[#DDEAF2]/70",
+    "border border-[#F2F1EC]/25 bg-[#201F1C]/70 text-[#CDCBC7] hover:border-[#F2F1EC]/45 hover:bg-[#201F1C]",
+  ghost: "text-[#CDCBC7] hover:bg-[#1C1B18]/70",
 };
 
 export function PremiumButton({
@@ -33,7 +33,7 @@ export function PremiumButton({
   onClick,
 }: PremiumButtonProps) {
   const classes = cn(
-    "group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-300",
+    "group inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] px-5 py-2.5 text-sm font-semibold transition-all duration-300",
     variantClasses[variant],
     className,
   );
