@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
@@ -30,7 +30,7 @@ export function PageHero({ eyebrow, title, description }: PageHeroProps) {
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  const clip = useTransform(scrollYProgress, [0, 0.75], ["inset(34% 30% 8% 30%)", "inset(0% 0% 0% 0%)"]);
+  const clip = useTransform(scrollYProgress, [0, 0.75], ["inset(58% 5% 6% 52%)", "inset(0% 0% 0% 0%)"]);
   const scale = useTransform(scrollYProgress, [0, 0.75], [1.25, 1]);
   const copyOpacity = useTransform(scrollYProgress, [0.05, 0.4], [1, 0]);
   const copyY = useTransform(scrollYProgress, [0, 0.4], ["0vh", "-12vh"]);
@@ -40,7 +40,7 @@ export function PageHero({ eyebrow, title, description }: PageHeroProps) {
   return (
     <section ref={ref} className="menta-hero" data-no-reveal style={reduced ? { height: "auto" } : undefined}>
       <div className="menta-hero-pin">
-        <motion.div className="menta-hero-media" style={reduced ? { clipPath: "inset(40% 0 0 0)" } : { clipPath: clip }} aria-hidden={false}>
+        <motion.div className="menta-hero-media" style={reduced ? { clipPath: "inset(60% 0 0 0)" } : { clipPath: clip }} aria-hidden={false}>
           <motion.img src={src(image.id)} alt={image.alt} style={reduced ? undefined : { scale }} />
           <motion.div className="menta-hero-veil" style={{ opacity: veil }} />
         </motion.div>
@@ -56,15 +56,17 @@ export function PageHero({ eyebrow, title, description }: PageHeroProps) {
           </motion.p>
           <h1 className="menta-hero-title">
             {words.map((word, i) => (
-              <span key={`${word}-${i}`} className="menta-hero-word">
+              <Fragment key={`${word}-${i}`}>
+              <span className="menta-hero-word">
                 <motion.span
                   initial={{ y: "110%" }}
                   animate={{ y: "0%" }}
                   transition={{ duration: 0.9, delay: 0.1 + i * 0.05, ease: [0.19, 1, 0.22, 1] }}
                 >
                   {word}
-                </motion.span>{" "}
-              </span>
+                </motion.span>
+              </span>{" "}
+              </Fragment>
             ))}
           </h1>
           <motion.p
