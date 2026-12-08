@@ -45,8 +45,8 @@ export function CheckoutButton({ plan, featured = false }: CheckoutButtonProps) 
         onClick={checkout}
         disabled={loading}
         className={featured
-          ? "min-h-11 w-full rounded-full bg-[#173f66] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#245783] disabled:opacity-60"
-          : "min-h-11 w-full rounded-full border border-[#bfd0dc] bg-white/70 px-5 py-2.5 text-sm font-semibold text-frost transition hover:bg-[#edf5f9] disabled:opacity-60"}
+          ? "min-h-11 w-full rounded-full bg-[#1D222C] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D222C] disabled:opacity-60"
+          : "min-h-11 w-full rounded-full border border-[#2A303C] bg-[#161A22]/70 px-5 py-2.5 text-sm font-semibold text-frost transition hover:bg-[#12151A] disabled:opacity-60"}
       >
         {loading ? "Ouverture du paiement…" : "Choisir cette offre"}
       </button>

@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     mode: "subscription",
     line_items: [{ price, quantity: 1 }],
     success_url: `${siteUrl}/account?checkout=success`,
-    cancel_url: `${siteUrl}/#tarifs`,
+    cancel_url: `${siteUrl}/tarifs`,
     allow_promotion_codes: true,
     client_reference_id: user.id,
     customer: profile?.stripe_customer_id || undefined,

@@ -25,7 +25,7 @@ export function AdviceExplorer() {
 
   return (
     <>
-      <div className="rounded-2xl border border-[#d6e0e7] bg-white/60 p-3 shadow-[0_12px_35px_rgba(53,82,110,0.05)]">
+      <div className="rounded-2xl border border-[#2A303C] bg-[#161A22]/60 p-3 shadow-[0_12px_35px_rgba(53,82,110,0.05)]">
         <div className="flex gap-2 overflow-x-auto pb-1">
           {categories.map((category) => (
             <button
@@ -35,8 +35,8 @@ export function AdviceExplorer() {
               className={cn(
                 "shrink-0 rounded-full border px-4 py-2 text-sm transition",
                 active === category
-                  ? "border-[#79a6cb] bg-[#dceaf4] text-frost"
-                  : "border-[#d8e0e6] bg-[#faf7f1] text-muted hover:border-[#a8c0d2] hover:text-frost",
+                  ? "border-[#2A303C] bg-[#15181F] text-frost"
+                  : "border-[#2A303C] bg-[#111419] text-muted hover:border-[#2A303C] hover:text-frost",
               )}
             >
               {category}
@@ -52,10 +52,10 @@ export function AdviceExplorer() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.035 }}
-            className="group rounded-[24px] border border-[#d7e0e6] bg-[#fbf8f2]/95 p-6 shadow-[0_12px_35px_rgba(53,82,110,0.05)] transition duration-300 hover:-translate-y-1 hover:border-[#9ebed5] hover:shadow-[0_18px_45px_rgba(53,82,110,0.09)]"
+            className="group rounded-[24px] border border-[#2A303C] bg-[#111319]/95 p-6 shadow-[0_12px_35px_rgba(53,82,110,0.05)] transition duration-300 hover:-translate-y-1 hover:border-[#2A303C] hover:shadow-[0_18px_45px_rgba(53,82,110,0.09)]"
           >
             <div className="mb-6 flex items-center justify-between gap-3">
-              <span className="rounded-full border border-[#d1dee7] bg-[#eaf3f8] px-3 py-1 text-xs font-medium text-[#4f83b6]">
+              <span className="rounded-full border border-[#2A303C] bg-[#12151B] px-3 py-1 text-xs font-medium text-[#919BAC]">
                 {article.category}
               </span>
               <span className="flex items-center gap-1 text-xs text-muted">
@@ -63,7 +63,7 @@ export function AdviceExplorer() {
                 {article.readTime}
               </span>
             </div>
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#dceaf4] text-[#4f83b6]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#15181F] text-[#919BAC]">
               <BookOpen className="h-5 w-5" />
             </span>
             <h3 className="mt-5 font-serif text-2xl font-semibold leading-tight text-frost">{article.title}</h3>
@@ -71,7 +71,7 @@ export function AdviceExplorer() {
             <button
               type="button"
               onClick={() => setSelected(article)}
-              className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#cad8e2] bg-white/60 px-4 py-2 text-sm font-semibold text-frost transition group-hover:border-[#79a6cb] group-hover:bg-[#eaf3f8]"
+              className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#2A303C] bg-[#161A22]/60 px-4 py-2 text-sm font-semibold text-frost transition group-hover:border-[#2A303C] group-hover:bg-[#12151B]"
             >
               Lire
               <ArrowUpRight className="h-4 w-4" />
@@ -83,7 +83,7 @@ export function AdviceExplorer() {
       <AnimatePresence>
         {selected ? (
           <motion.div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-[#17324f]/28 px-4 backdrop-blur-md"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-[#1D222C]/28 px-4 backdrop-blur-md"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -94,20 +94,20 @@ export function AdviceExplorer() {
               initial={{ scale: 0.96, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.96, y: 20 }}
-              className="relative w-full max-w-2xl rounded-[28px] border border-[#d4dfe6] bg-[#fbf8f2] p-7 shadow-[0_30px_100px_rgba(31,57,82,0.2)] sm:p-9"
+              className="relative w-full max-w-2xl rounded-[28px] border border-[#2A303C] bg-[#111319] p-7 shadow-[0_30px_100px_rgba(31,57,82,0.2)] sm:p-9"
             >
               <button
                 type="button"
                 aria-label="Fermer"
                 onClick={() => setSelected(null)}
-                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-[#d6e0e6] bg-white text-muted transition hover:text-frost"
+                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-[#2A303C] bg-[#161A22] text-muted transition hover:text-frost"
               >
                 <X className="h-4 w-4" />
               </button>
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#4f83b6]">{selected.category}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#919BAC]">{selected.category}</p>
               <h2 className="mt-4 max-w-xl font-serif text-3xl font-semibold text-frost">{selected.title}</h2>
               <p className="mt-4 text-muted">{selected.summary}</p>
-              <div className="mt-7 space-y-4 border-t border-[#dce3e7] pt-6 text-sm leading-7 text-frost/85">
+              <div className="mt-7 space-y-4 border-t border-[#2A303C] pt-6 text-sm leading-7 text-frost/85">
                 <p>Commence par isoler le problème exact. Un étudiant ambitieux perd souvent du temps parce qu’il traite tout le chapitre comme s’il avait la même valeur.</p>
                 <p>La bonne méthode consiste à choisir un angle, produire une réponse imparfaite, puis la corriger avec une grille précise : clarté, exemples, transitions, objections possibles.</p>
                 <p>Pour cette semaine, applique ce principe sur une seule séance longue et deux rappels courts. Le progrès vient de la répétition lucide, pas de la surcharge.</p>

@@ -2,15 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ═══ Menta Prépa · thème « Focus » : sombre, accent vert citron ═══
+   Cohérent avec la page d'accueil immersive (public/immersif.html). */
 :root {
-  --background: #f7fbff;
-  --foreground: #182b49;
-  --blue: #566ff5;
-  --sky: #79c7ff;
+  --background: #0d0f14;
+  --surface: #161a22;
+  --surface-2: #1d222c;
+  --line: #2a303c;
+  --foreground: #e7e9f0;
+  --muted: #9aa3b5;
+  --lime: #c6f36b;
+  --lime-ink: #0d0f14;
+  --blue: #8fb4ff;
   --mint: #58d6b1;
   --coral: #ff8c6b;
   --sun: #ffd665;
-  --cream: #fffaf1;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -25,13 +32,12 @@ body {
   margin: 0;
   color: var(--foreground);
   background:
-    radial-gradient(circle at 8% 8%, rgba(121, 199, 255, 0.22), transparent 24rem),
-    radial-gradient(circle at 94% 15%, rgba(255, 140, 107, 0.14), transparent 22rem),
-    radial-gradient(circle at 78% 78%, rgba(88, 214, 177, 0.16), transparent 25rem),
-    radial-gradient(circle at 16% 84%, rgba(255, 214, 101, 0.14), transparent 20rem),
-    linear-gradient(180deg, #fbfdff 0%, #f4f8ff 44%, #fffaf3 100%);
+    radial-gradient(circle at 12% -10%, rgba(198, 243, 107, 0.07), transparent 32rem),
+    radial-gradient(circle at 92% 8%, rgba(143, 180, 255, 0.06), transparent 28rem),
+    var(--background);
   background-attachment: fixed;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 main {
@@ -39,40 +45,41 @@ main {
 }
 
 h1, h2, h3, .display-serif {
-  font-family: Georgia, "Times New Roman", serif;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.03em;
 }
 
 ::selection {
-  color: #ffffff;
-  background: var(--blue);
+  color: var(--lime-ink);
+  background: var(--lime);
 }
+
+input, textarea, select { color-scheme: dark; }
 
 @layer utilities {
   .text-balance { text-wrap: balance; }
 
   .glass {
-    border: 1px solid rgba(69, 97, 145, 0.12);
-    background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(246,250,255,0.78));
-    box-shadow: 0 18px 55px rgba(47, 73, 112, 0.10);
+    border: 1px solid rgba(231, 233, 240, 0.08);
+    background: linear-gradient(145deg, rgba(29, 34, 44, 0.92), rgba(22, 26, 34, 0.88));
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
     backdrop-filter: blur(18px);
   }
 
   .glass:hover {
-    box-shadow: 0 22px 62px rgba(47, 73, 112, 0.13);
+    border-color: rgba(231, 233, 240, 0.14);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
   }
 
   .subtle-grid {
     background-image:
-      linear-gradient(rgba(86, 111, 245, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(86, 111, 245, 0.035) 1px, transparent 1px);
+      linear-gradient(rgba(231, 233, 240, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(231, 233, 240, 0.035) 1px, transparent 1px);
     background-size: 42px 42px;
   }
 
   .paper-texture {
-    background-image:
-      radial-gradient(circle at 20% 15%, rgba(255,255,255,.8), transparent 28%),
-      linear-gradient(180deg, rgba(255,255,255,.48), rgba(244,248,255,.34));
+    background-image: linear-gradient(180deg, rgba(29, 34, 44, .6), rgba(22, 26, 34, .4));
   }
 
   .focus-card {
@@ -80,30 +87,30 @@ h1, h2, h3, .display-serif {
   }
 
   .focus-primary {
-    color: white;
-    background: linear-gradient(120deg, #566ff5 0%, #6a89ff 46%, #58d6b1 100%);
+    color: var(--lime-ink);
+    background: linear-gradient(120deg, #c6f36b 0%, #d8f78f 50%, #a9e7a1 100%);
     background-size: 180% 180%;
     animation: gradient-drift 7s ease infinite;
   }
 
   .menta-card-blue {
-    border-color: rgba(86,111,245,.15);
-    background: linear-gradient(145deg, rgba(235,240,255,.95), rgba(255,255,255,.9));
+    border-color: rgba(143,180,255,.18);
+    background: linear-gradient(145deg, rgba(143,180,255,.10), rgba(22,26,34,.9));
   }
 
   .menta-card-mint {
-    border-color: rgba(88,214,177,.18);
-    background: linear-gradient(145deg, rgba(229,250,243,.95), rgba(255,255,255,.9));
+    border-color: rgba(88,214,177,.2);
+    background: linear-gradient(145deg, rgba(88,214,177,.10), rgba(22,26,34,.9));
   }
 
   .menta-card-coral {
-    border-color: rgba(255,140,107,.18);
-    background: linear-gradient(145deg, rgba(255,239,233,.95), rgba(255,255,255,.9));
+    border-color: rgba(255,140,107,.2);
+    background: linear-gradient(145deg, rgba(255,140,107,.10), rgba(22,26,34,.9));
   }
 
   .menta-card-sun {
     border-color: rgba(255,214,101,.22);
-    background: linear-gradient(145deg, rgba(255,248,216,.95), rgba(255,255,255,.9));
+    background: linear-gradient(145deg, rgba(255,214,101,.10), rgba(22,26,34,.9));
   }
 }
 
@@ -121,35 +128,32 @@ button:active, a:active {
 
 .focus-shell {
   background:
-    radial-gradient(circle at 10% 18%, rgba(121, 199, 255, .25), transparent 24rem),
-    radial-gradient(circle at 90% 25%, rgba(255, 140, 107, .17), transparent 23rem),
-    radial-gradient(circle at 54% 90%, rgba(88, 214, 177, .18), transparent 24rem),
-    linear-gradient(145deg, #fbfdff 0%, #f2f7ff 52%, #fffaf2 100%);
+    radial-gradient(circle at 10% 18%, rgba(143, 180, 255, .12), transparent 24rem),
+    radial-gradient(circle at 54% 90%, rgba(198, 243, 107, .08), transparent 24rem),
+    var(--background);
 }
 
 .focus-shell[data-phase="work"] {
-  --focus-accent: #566ff5;
+  --focus-accent: #c6f36b;
 }
 
 .focus-shell[data-phase="shortBreak"] {
   --focus-accent: #58d6b1;
   background:
-    radial-gradient(circle at 18% 18%, rgba(88, 214, 177, .28), transparent 25rem),
-    radial-gradient(circle at 84% 25%, rgba(121, 199, 255, .19), transparent 23rem),
-    linear-gradient(145deg, #f5fffb 0%, #effbf7 52%, #f8fbff 100%);
+    radial-gradient(circle at 18% 18%, rgba(88, 214, 177, .14), transparent 25rem),
+    var(--background);
 }
 
 .focus-shell[data-phase="longBreak"] {
   --focus-accent: #ff9b68;
   background:
-    radial-gradient(circle at 18% 18%, rgba(255, 140, 107, .24), transparent 25rem),
-    radial-gradient(circle at 84% 28%, rgba(255, 214, 101, .22), transparent 22rem),
-    linear-gradient(145deg, #fff8f3 0%, #fffaf0 55%, #f3f8ff 100%);
+    radial-gradient(circle at 18% 18%, rgba(255, 140, 107, .13), transparent 25rem),
+    var(--background);
 }
 
 .focus-shell:fullscreen {
   overflow: auto;
-  background-color: #f7fbff;
+  background-color: var(--background);
 }
 
 @keyframes page-enter {

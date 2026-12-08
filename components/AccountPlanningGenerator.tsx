@@ -51,36 +51,36 @@ export function AccountPlanningGenerator() {
     <div className="account-planning-generator">
       {profile ? (
         <>
-          <div className="mb-5 overflow-hidden rounded-[1.8rem] border border-[#566ff5]/14 bg-gradient-to-br from-[#edf1ff] via-white to-[#e8fbf5] p-5 shadow-[0_16px_48px_rgba(53,82,110,.07)] sm:p-6">
+          <div className="mb-5 overflow-hidden rounded-[1.8rem] border border-[#2A303C]/14 bg-gradient-to-br from-[#111419] via-[#161A22] to-[#12151B] p-5 shadow-[0_16px_48px_rgba(53,82,110,.07)] sm:p-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="min-w-0">
                 <div className="flex items-center gap-3">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#566ff5] text-white shadow-[0_9px_22px_rgba(86,111,245,.22)]"><GraduationCap className="h-5 w-5" /></span>
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#272E3B] text-white shadow-[0_9px_22px_rgba(86,111,245,.22)]"><GraduationCap className="h-5 w-5" /></span>
                   <div>
-                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.17em] text-[#5267d9]"><Sparkles className="h-3.5 w-3.5" /> Cursus utilisé par Menta AI</p>
-                    <h2 className="mt-1 display-serif text-xl font-semibold text-[#1d3552]">{profileType}</h2>
+                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.17em] text-[#848FA3]"><Sparkles className="h-3.5 w-3.5" /> Cursus utilisé par Menta AI</p>
+                    <h2 className="mt-1 display-serif text-xl font-semibold text-[#C5CAD3]">{profileType}</h2>
                   </div>
                 </div>
-                <p className="mt-4 text-sm font-semibold text-[#405c78]">{[profile.school_level, profile.study_track].filter(Boolean).join(" · ") || "Profil académique non précisé"}</p>
+                <p className="mt-4 text-sm font-semibold text-[#ACB3C0]">{[profile.school_level, profile.study_track].filter(Boolean).join(" · ") || "Profil académique non précisé"}</p>
                 {(specialties.length || options.length) ? (
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {specialties.map((item) => <span key={`specialty-${item}`} className="rounded-full border border-[#58d6b1]/20 bg-[#e9faf5] px-2.5 py-1 text-[11px] font-semibold text-[#347d69]">{item}</span>)}
-                    {options.map((item) => <span key={`option-${item}`} className="rounded-full border border-[#566ff5]/14 bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-[#6073c7]">{item}</span>)}
+                    {specialties.map((item) => <span key={`specialty-${item}`} className="rounded-full border border-[#58d6b1]/20 bg-[#12151B] px-2.5 py-1 text-[11px] font-semibold text-[#AEB5C2]">{item}</span>)}
+                    {options.map((item) => <span key={`option-${item}`} className="rounded-full border border-[#2A303C]/14 bg-[#161A22]/85 px-2.5 py-1 text-[11px] font-semibold text-[#8690A4]">{item}</span>)}
                   </div>
                 ) : null}
                 {suggestedSubjects.length ? (
-                  <p className="mt-3 max-w-4xl text-xs leading-5 text-[#667b90]"><strong className="text-[#405c78]">Matières reconnues :</strong> {suggestedSubjects.join(" · ")}</p>
+                  <p className="mt-3 max-w-4xl text-xs leading-5 text-[#979FB0]"><strong className="text-[#ACB3C0]">Matières reconnues :</strong> {suggestedSubjects.join(" · ")}</p>
                 ) : null}
-                <p className="mt-3 max-w-3xl text-xs leading-5 text-[#75879a]">Le Planning IA utilise ce profil comme source de vérité : voie, année, spécialités, langues et options influencent les méthodes et priorités proposées.</p>
+                <p className="mt-3 max-w-3xl text-xs leading-5 text-[#8E97AA]">Le Planning IA utilise ce profil comme source de vérité : voie, année, spécialités, langues et options influencent les méthodes et priorités proposées.</p>
               </div>
-              <Link href="/account/cursus" className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-[#566ff5]/15 bg-white/85 px-4 text-xs font-bold text-[#5267d9] shadow-sm transition hover:bg-white">Modifier mon cursus</Link>
+              <Link href="/account/cursus" className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-[#2A303C]/15 bg-[#161A22]/85 px-4 text-xs font-bold text-[#848FA3] shadow-sm transition hover:bg-[#161A22]">Modifier mon cursus</Link>
             </div>
           </div>
 
           <PersonalizedPlanningGenerator profile={profile} />
         </>
       ) : (
-        <div className="rounded-[1.8rem] border border-[#566ff5]/12 bg-white/75 p-6 text-sm text-[#6f8296] shadow-sm">Menta charge ton profil académique…</div>
+        <div className="rounded-[1.8rem] border border-[#2A303C]/12 bg-[#161A22]/75 p-6 text-sm text-[#919BAC] shadow-sm">Menta charge ton profil académique…</div>
       )}
     </div>
   );

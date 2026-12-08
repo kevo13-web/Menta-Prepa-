@@ -260,28 +260,28 @@ export function AdaptivePlanningPanel() {
   if (!loaded || !saved) return null;
 
   return (
-    <section className="mb-6 overflow-hidden rounded-[2rem] border border-[#566ff5]/16 bg-gradient-to-br from-[#edf1ff] via-white to-[#fff8e7] p-5 shadow-[0_18px_52px_rgba(53,82,110,.07)] sm:p-6">
+    <section className="mb-6 overflow-hidden rounded-[2rem] border border-[#2A303C]/16 bg-gradient-to-br from-[#111419] via-[#161A22] to-[#12151A] p-5 shadow-[0_18px_52px_rgba(53,82,110,.07)] sm:p-6">
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/82 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5267d9] shadow-sm">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#161A22]/82 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#848FA3] shadow-sm">
               <CalendarSync className="h-3.5 w-3.5" /> Planning adaptatif
             </span>
             {metrics.overdue > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff0e9] px-3 py-1.5 text-[10px] font-bold text-[#a95b40]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#11141A] px-3 py-1.5 text-[10px] font-bold text-[#CE927E]">
                 <AlertTriangle className="h-3.5 w-3.5" /> {metrics.overdue} bloc{metrics.overdue > 1 ? "s" : ""} en retard
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e9faf5] px-3 py-1.5 text-[10px] font-bold text-[#287a64]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#12151B] px-3 py-1.5 text-[10px] font-bold text-[#79D3BB]">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Semaine à jour
               </span>
             )}
           </div>
-          <h2 className="mt-3 display-serif text-2xl font-semibold text-[#1d3552] sm:text-3xl">Le planning s’adapte quand ta semaine déraille.</h2>
-          <p className="mt-2 text-sm leading-6 text-[#687d91]">Une tâche ratée n’est plus perdue : Menta décide s’il faut la déplacer, la raccourcir ou l’abandonner, sans créer une journée impossible le lendemain.</p>
+          <h2 className="mt-3 display-serif text-2xl font-semibold text-[#C5CAD3] sm:text-3xl">Le planning s’adapte quand ta semaine déraille.</h2>
+          <p className="mt-2 text-sm leading-6 text-[#959EAF]">Une tâche ratée n’est plus perdue : Menta décide s’il faut la déplacer, la raccourcir ou l’abandonner, sans créer une journée impossible le lendemain.</p>
         </div>
 
-        <button type="button" onClick={toggleAuto} className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold shadow-sm transition ${autoEnabled ? "border-[#58d6b1]/28 bg-[#e9faf5] text-[#287a64]" : "border-[#dbe2e8] bg-white/75 text-[#728397]"}`}>
+        <button type="button" onClick={toggleAuto} className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold shadow-sm transition ${autoEnabled ? "border-[#58d6b1]/28 bg-[#12151B] text-[#79D3BB]" : "border-[#2A303C] bg-[#161A22]/75 text-[#9099AB]"}`}>
           {autoEnabled ? <ToggleRight className="h-5 w-5" /> : <ToggleLeft className="h-5 w-5" />}
           Auto {autoEnabled ? "activé" : "désactivé"}
         </button>
@@ -294,14 +294,14 @@ export function AdaptivePlanningPanel() {
       </div>
 
       {lastResult ? (
-        <div className="mt-5 rounded-[1.5rem] border border-[#58d6b1]/20 bg-[#f2fcf8] p-4">
-          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#31856f]"><CheckCircle2 className="h-4 w-4" /> Dernier rééquilibrage</div>
-          <p className="mt-2 text-sm font-semibold leading-6 text-[#315c51]">{lastResult.message}</p>
+        <div className="mt-5 rounded-[1.5rem] border border-[#58d6b1]/20 bg-[#111319] p-4">
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#7DCFB9]"><CheckCircle2 className="h-4 w-4" /> Dernier rééquilibrage</div>
+          <p className="mt-2 text-sm font-semibold leading-6 text-[#BAC0CB]">{lastResult.message}</p>
           {lastResult.changes.length > 0 ? (
             <div className="mt-3 grid gap-2 md:grid-cols-2">
               {lastResult.changes.slice(0, 4).map((change, index) => (
-                <div key={`${change.block_id}-${index}`} className="rounded-xl bg-white/75 px-3 py-2 text-[11px] leading-5 text-[#687d75]">
-                  <span className="font-bold text-[#397565]">{change.action}</span>{change.from_day ? ` · ${change.from_day}` : ""}{change.to_day ? ` → ${change.to_day}${change.to_time ? ` ${change.to_time}` : ""}` : ""}<br />{change.reason}
+                <div key={`${change.block_id}-${index}`} className="rounded-xl bg-[#161A22]/75 px-3 py-2 text-[11px] leading-5 text-[#9CA5B5]">
+                  <span className="font-bold text-[#AFB6C3]">{change.action}</span>{change.from_day ? ` · ${change.from_day}` : ""}{change.to_day ? ` → ${change.to_day}${change.to_time ? ` ${change.to_time}` : ""}` : ""}<br />{change.reason}
                 </div>
               ))}
             </div>
@@ -310,55 +310,55 @@ export function AdaptivePlanningPanel() {
       ) : null}
 
       <div className="mt-5 grid gap-4 xl:grid-cols-[1fr_1fr]">
-        <div className="rounded-[1.5rem] border border-white/80 bg-white/70 p-4 shadow-sm">
-          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#5267d9]">Actions rapides</p>
+        <div className="rounded-[1.5rem] border border-white/10 bg-[#161A22]/70 p-4 shadow-sm">
+          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#848FA3]">Actions rapides</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <button type="button" disabled={Boolean(busyMode)} onClick={() => void rebalance("manual", "Réoptimise la semaine restante avec les informations déjà connues.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#566ff5] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 disabled:opacity-50">
+            <button type="button" disabled={Boolean(busyMode)} onClick={() => void rebalance("manual", "Réoptimise la semaine restante avec les informations déjà connues.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#272E3B] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 disabled:opacity-50">
               {busyMode === "manual" ? <RefreshCw className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />} Rééquilibrer maintenant
             </button>
-            <button type="button" disabled={Boolean(busyMode) || metrics.todayRemaining === 0} onClick={() => void rebalance("no_time_today", "Je ne peux plus travailler aujourd’hui. Replace intelligemment ce qui reste.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#ff9768]/24 bg-[#fff0e9] px-4 py-2.5 text-xs font-bold text-[#a95b40] transition hover:-translate-y-0.5 disabled:opacity-45">
+            <button type="button" disabled={Boolean(busyMode) || metrics.todayRemaining === 0} onClick={() => void rebalance("no_time_today", "Je ne peux plus travailler aujourd’hui. Replace intelligemment ce qui reste.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#ff9768]/24 bg-[#11141A] px-4 py-2.5 text-xs font-bold text-[#CE927E] transition hover:-translate-y-0.5 disabled:opacity-45">
               {busyMode === "no_time_today" ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Clock3 className="h-4 w-4" />} Pas le temps aujourd’hui
             </button>
           </div>
         </div>
 
-        <div className="rounded-[1.5rem] border border-white/80 bg-white/70 p-4 shadow-sm">
-          <div className="flex items-center justify-between gap-3"><p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#a95b40]">Énergie réelle</p><span className="inline-flex items-center gap-1 rounded-full bg-[#fff0e9] px-2.5 py-1 text-[10px] font-bold text-[#a95b40]"><BatteryMedium className="h-3.5 w-3.5" /> {fatigue}/5</span></div>
+        <div className="rounded-[1.5rem] border border-white/10 bg-[#161A22]/70 p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-3"><p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#CE927E]">Énergie réelle</p><span className="inline-flex items-center gap-1 rounded-full bg-[#11141A] px-2.5 py-1 text-[10px] font-bold text-[#CE927E]"><BatteryMedium className="h-3.5 w-3.5" /> {fatigue}/5</span></div>
           <div className="mt-3 grid grid-cols-5 gap-2">
-            {[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" onClick={() => setFatigue(value)} className={`min-h-9 rounded-xl border text-xs font-bold transition ${fatigue === value ? "border-[#ff9768]/40 bg-[#fff0e9] text-[#a95b40]" : "border-[#dbe2e8] bg-white text-[#8593a1]"}`}>{value}</button>)}
+            {[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" onClick={() => setFatigue(value)} className={`min-h-9 rounded-xl border text-xs font-bold transition ${fatigue === value ? "border-[#ff9768]/40 bg-[#11141A] text-[#CE927E]" : "border-[#2A303C] bg-[#161A22] text-[#8690A4]"}`}>{value}</button>)}
           </div>
-          <button type="button" disabled={Boolean(busyMode)} onClick={() => void rebalance("fatigue", `Adapte la semaine au nouveau niveau de fatigue : ${fatigue}/5.`)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#ff9768]/22 bg-white px-4 py-2 text-xs font-bold text-[#a95b40] transition hover:bg-[#fff7f3] disabled:opacity-50">
+          <button type="button" disabled={Boolean(busyMode)} onClick={() => void rebalance("fatigue", `Adapte la semaine au nouveau niveau de fatigue : ${fatigue}/5.`)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#ff9768]/22 bg-[#161A22] px-4 py-2 text-xs font-bold text-[#CE927E] transition hover:bg-[#101318] disabled:opacity-50">
             {busyMode === "fatigue" ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <BatteryMedium className="h-3.5 w-3.5" />} Adapter la charge
           </button>
         </div>
       </div>
 
-      <div className="mt-4 rounded-[1.5rem] border border-white/80 bg-white/70 p-4 shadow-sm">
-        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#7e6a25]">Nouvelle contrainte ou échéance</p>
+      <div className="mt-4 rounded-[1.5rem] border border-white/10 bg-[#161A22]/70 p-4 shadow-sm">
+        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#D6C175]">Nouvelle contrainte ou échéance</p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <input value={constraint} onChange={(event) => setConstraint(event.target.value)} placeholder="Ex. khôlle déplacée à jeudi 14h, DS ajouté vendredi, rendez-vous mardi soir…" className="min-h-11 flex-1 rounded-xl border border-[#e1dfd2] bg-[#fffdf6] px-3.5 py-2.5 text-xs text-[#4b5870] outline-none focus:border-[#d6b84c] focus:ring-4 focus:ring-[#ffd665]/10" />
-          <button type="button" disabled={Boolean(busyMode) || !constraint.trim()} onClick={() => void rebalance("constraint", constraint.trim())} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#ffd665] px-4 py-2.5 text-xs font-extrabold text-[#655019] shadow-sm transition hover:-translate-y-0.5 disabled:opacity-45">
+          <input value={constraint} onChange={(event) => setConstraint(event.target.value)} placeholder="Ex. khôlle déplacée à jeudi 14h, DS ajouté vendredi, rendez-vous mardi soir…" className="min-h-11 flex-1 rounded-xl border border-[#2A303C] bg-[#101217] px-3.5 py-2.5 text-xs text-[#ABB2BF] outline-none focus:border-[#d6b84c] focus:ring-4 focus:ring-[#ffd665]/10" />
+          <button type="button" disabled={Boolean(busyMode) || !constraint.trim()} onClick={() => void rebalance("constraint", constraint.trim())} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#242A36] px-4 py-2.5 text-xs font-extrabold text-[#C0C5CF] shadow-sm transition hover:-translate-y-0.5 disabled:opacity-45">
             {busyMode === "constraint" ? <RefreshCw className="h-4 w-4 animate-spin" /> : <CalendarSync className="h-4 w-4" />} Recalculer autour de ça
           </button>
         </div>
       </div>
 
-      {busyMode ? <p className="mt-4 text-center text-xs font-semibold text-[#687d91]">Menta vérifie les créneaux, les échéances et la charge avant de déplacer quoi que ce soit…</p> : null}
-      {error ? <p className="mt-4 rounded-xl border border-[#ff9768]/25 bg-[#fff0e9] p-3 text-xs leading-5 text-[#96533d]">{error}</p> : null}
+      {busyMode ? <p className="mt-4 text-center text-xs font-semibold text-[#959EAF]">Menta vérifie les créneaux, les échéances et la charge avant de déplacer quoi que ce soit…</p> : null}
+      {error ? <p className="mt-4 rounded-xl border border-[#ff9768]/25 bg-[#11141A] p-3 text-xs leading-5 text-[#A2AAB9]">{error}</p> : null}
     </section>
   );
 }
 
 function Metric({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: number; tone: "coral" | "blue" | "mint" }) {
   const styles = {
-    coral: "bg-[#fff0e9] text-[#a95b40]",
-    blue: "bg-[#edf1ff] text-[#5267d9]",
-    mint: "bg-[#e9faf5] text-[#287a64]",
+    coral: "bg-[#11141A] text-[#CE927E]",
+    blue: "bg-[#111419] text-[#848FA3]",
+    mint: "bg-[#12151B] text-[#79D3BB]",
   };
   return (
-    <div className="rounded-2xl border border-white/80 bg-white/72 p-4 shadow-sm">
+    <div className="rounded-2xl border border-white/10 bg-[#161A22]/72 p-4 shadow-sm">
       <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${styles[tone]}`}>{icon}{label}</span>
-      <p className="mt-2 text-2xl font-extrabold text-[#243e5b]">{value}</p>
+      <p className="mt-2 text-2xl font-extrabold text-[#BFC5CF]">{value}</p>
     </div>
   );
 }

@@ -8,7 +8,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_0.8fr] lg:px-8">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/12 bg-white/8 text-mint">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/12 bg-[#161A22]/8 text-mint">
               <BrainCircuit className="h-5 w-5" />
             </span>
             <span className="text-base font-semibold text-frost">Menta Prépa</span>

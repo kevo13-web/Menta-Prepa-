@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
+
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { PomodoroProvider } from "@/components/PomodoroProvider";
@@ -15,7 +19,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={`${display.variable} ${inter.variable}`}>
       <body>
         <PomodoroProvider>
           <Navbar />

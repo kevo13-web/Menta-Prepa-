@@ -21,9 +21,9 @@ export function StudentDashboard() {
             <TrendingUp className="mb-5 h-6 w-6 text-mint" />
             <p className="text-sm text-muted">Progression hebdomadaire</p>
             <p className="mt-2 font-serif text-4xl font-semibold text-frost">{dashboardData.weeklyProgress}%</p>
-            <div className="mt-5 h-2 rounded-full bg-[#d9e3e9]">
+            <div className="mt-5 h-2 rounded-full bg-[#171B22]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#4f83b6] to-[#8db5d8]"
+                className="h-full rounded-full bg-gradient-to-r from-[#C6F36B] to-[#242A36]"
                 style={{ width: `${dashboardData.weeklyProgress}%` }}
               />
             </div>
@@ -50,11 +50,11 @@ export function StudentDashboard() {
             </div>
             <p className="text-sm text-muted">Objectif : régularité, puis intensité.</p>
           </div>
-          <div className="mt-8 flex h-72 items-end gap-3 rounded-2xl border border-[#d5dde4] bg-white/55 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+          <div className="mt-8 flex h-72 items-end gap-3 rounded-2xl border border-[#2A303C] bg-[#161A22]/55 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
             {dashboardData.bars.map((bar, index) => (
               <div key={`${bar.day}-${index}`} className="flex h-full flex-1 flex-col justify-end gap-3">
                 <div
-                  className="min-h-8 rounded-t-xl bg-gradient-to-t from-[#4f83b6] to-[#a8c9df] transition duration-300 hover:brightness-105"
+                  className="min-h-8 rounded-t-xl bg-gradient-to-t from-[#C6F36B] to-[#1F242E] transition duration-300 hover:brightness-105"
                   style={{ height: `${(bar.hours / maxHours) * 100}%` }}
                   title={`${bar.hours}h`}
                 />
@@ -71,7 +71,7 @@ export function StudentDashboard() {
           </div>
           <div className="grid gap-3 md:grid-cols-3">
             {dashboardData.priorities.map((priority, index) => (
-              <div key={priority} className="rounded-2xl border border-[#d8e0e6] bg-[#faf7f1]/90 p-4">
+              <div key={priority} className="rounded-2xl border border-[#2A303C] bg-[#111419]/90 p-4">
                 <p className="text-xs text-muted">Priorité {index + 1}</p>
                 <p className="mt-2 font-medium text-frost">{priority}</p>
               </div>
@@ -88,7 +88,7 @@ export function StudentDashboard() {
           </div>
           <div className="grid gap-3">
             {dashboardData.deadlines.map((deadline) => (
-              <div key={deadline.label} className="rounded-2xl border border-[#d8e0e6] bg-white/60 p-4">
+              <div key={deadline.label} className="rounded-2xl border border-[#2A303C] bg-[#161A22]/60 p-4">
                 <p className="font-medium text-frost">{deadline.label}</p>
                 <p className="mt-1 text-sm text-muted">{deadline.date}</p>
               </div>
@@ -111,12 +111,12 @@ export function StudentDashboard() {
                     current.map((value, itemIndex) => (itemIndex === index ? !value : value)),
                   )
                 }
-                className="flex items-center gap-3 rounded-2xl border border-[#d8e0e6] bg-white/60 p-3 text-left text-sm text-frost transition hover:border-[#8db5d8] hover:bg-white/85"
+                className="flex items-center gap-3 rounded-2xl border border-[#2A303C] bg-[#161A22]/60 p-3 text-left text-sm text-frost transition hover:border-[#2A303C] hover:bg-[#161A22]/85"
               >
                 <span
                   className={cn(
                     "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
-                    checked[index] ? "border-[#4f83b6] bg-[#4f83b6] text-white" : "border-[#aebdc8]",
+                    checked[index] ? "border-[#2A303C] bg-[#C6F36B] text-white" : "border-[#2A303C]",
                   )}
                 >
                   {checked[index] ? <CheckCircle2 className="h-3.5 w-3.5" /> : null}

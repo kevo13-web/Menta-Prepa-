@@ -224,20 +224,20 @@ export function ActiveRecallQuiz({
 
     return (
       <div className="flex h-full min-h-0 flex-col items-center justify-center text-center">
-        <div className="grid h-16 w-16 place-items-center rounded-3xl bg-[#fff6d4] text-[#c79820]">
+        <div className="grid h-16 w-16 place-items-center rounded-3xl bg-[#14181E] text-[#E6C265]">
           <Trophy className="h-8 w-8" />
         </div>
         <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-[#566ff5]">Maîtrise complète</p>
-        <h3 className="mt-2 display-serif text-3xl font-semibold text-[#182b49]">100 % maîtrisé</h3>
-        <p className="mt-3 max-w-md text-sm leading-6 text-[#64778c]">
+        <h3 className="mt-2 display-serif text-3xl font-semibold text-[#C9CED7]">100 % maîtrisé</h3>
+        <p className="mt-3 max-w-md text-sm leading-6 text-[#99A1B2]">
           Score pondéré au premier passage : <strong>{firstScore} %</strong>. Une réponse « presque juste » compte à moitié, puis revient dans la file jusqu'à maîtrise complète.
         </p>
-        {partialCount > 0 ? <p className="mt-2 text-xs font-semibold text-[#9a7828]">{partialCount} réponse{partialCount > 1 ? "s" : ""} presque juste{partialCount > 1 ? "s" : ""} au premier passage</p> : null}
-        {retryCount > 0 ? <p className="mt-1 text-xs font-semibold text-[#b4674e]">{retryCount} reprise{retryCount > 1 ? "s" : ""} nécessaire{retryCount > 1 ? "s" : ""}</p> : null}
+        {partialCount > 0 ? <p className="mt-2 text-xs font-semibold text-[#DABB71]">{partialCount} réponse{partialCount > 1 ? "s" : ""} presque juste{partialCount > 1 ? "s" : ""} au premier passage</p> : null}
+        {retryCount > 0 ? <p className="mt-1 text-xs font-semibold text-[#929BAD]">{retryCount} reprise{retryCount > 1 ? "s" : ""} nécessaire{retryCount > 1 ? "s" : ""}</p> : null}
         <button
           type="button"
           onClick={restart}
-          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[#566ff5] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#465de4]"
+          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[#C6F36B] px-5 py-2.5 text-sm font-semibold text-[#0D0F14] shadow-sm transition hover:bg-[#D4F78A]"
         >
           <RotateCcw className="h-4 w-4" /> Refaire le test
         </button>
@@ -251,46 +251,46 @@ export function ActiveRecallQuiz({
   const progress = Math.round((mastered.length / questions.length) * 100);
   const statusStyles = feedback?.status === "correct"
     ? {
-        shell: "border-[#58d6b1]/28 bg-[#eafaf5]",
-        text: "text-[#287a64]",
-        button: "bg-[#43ae91]",
+        shell: "border-[#58d6b1]/28 bg-[#12151B]",
+        text: "text-[#79D3BB]",
+        button: "bg-[#47B899]",
       }
     : feedback?.status === "partial"
       ? {
-          shell: "border-[#f0c95c]/38 bg-[#fff8dc]",
-          text: "text-[#8c7125]",
-          button: "bg-[#c89b27]",
+          shell: "border-[#f0c95c]/38 bg-[#13161D]",
+          text: "text-[#DABE72]",
+          button: "bg-[#D5A52A]",
         }
       : {
-          shell: "border-[#ff8c6b]/25 bg-[#fff1ec]",
-          text: "text-[#b65f43]",
-          button: "bg-[#e67552]",
+          shell: "border-[#ff8c6b]/25 bg-[#111419]",
+          text: "text-[#CF917D]",
+          button: "bg-[#2A313F]",
         };
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="shrink-0">
-        <div className="flex items-center justify-between gap-3 text-xs font-semibold text-[#6b7e92]">
+        <div className="flex items-center justify-between gap-3 text-xs font-semibold text-[#949DAE]">
           <span>{mastered.length}/{questions.length} notions maîtrisées</span>
           <span>{progress}%</span>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e8edf7]">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#566ff5] to-[#58d6b1] transition-all duration-500" style={{ width: `${progress}%` }} />
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#13161C]">
+          <div className="h-full rounded-full bg-gradient-to-r from-[#272E3B] to-[#32CD9F] transition-all duration-500" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
       <div className="mt-5 flex-1 overflow-y-auto pr-1">
-        <div className="rounded-3xl border border-[#566ff5]/14 bg-[#f7f9ff] p-5 sm:p-6">
+        <div className="rounded-3xl border border-[#2A303C]/14 bg-[#0F1217] p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#566ff5]">
               <Sparkles className="h-3.5 w-3.5" /> Rappel actif · réponse libre
             </div>
-            <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-[#718196] shadow-sm">
+            <span className="rounded-full bg-[#161A22] px-2.5 py-1 text-[10px] font-semibold text-[#919AAC] shadow-sm">
               {currentAttempt > 0 ? `Reprise ${currentAttempt}` : `Question ${Math.min(uniqueSeen + 1, questions.length)}`}
             </span>
           </div>
-          <h4 className="mt-4 display-serif text-xl font-semibold leading-snug text-[#1c3554]">{current.prompt}</h4>
-          <p className="mt-3 text-xs leading-5 text-[#75869a]">Aucun QCM : formule ta réponse de mémoire, avec tes propres mots. La correction juge le sens, pas une liste de mots-clés.</p>
+          <h4 className="mt-4 display-serif text-xl font-semibold leading-snug text-[#C4C9D3]">{current.prompt}</h4>
+          <p className="mt-3 text-xs leading-5 text-[#8E97AA]">Aucun QCM : formule ta réponse de mémoire, avec tes propres mots. La correction juge le sens, pas une liste de mots-clés.</p>
         </div>
 
         <form onSubmit={submit} className="mt-4">
@@ -300,14 +300,14 @@ export function ActiveRecallQuiz({
             disabled={Boolean(feedback) || grading}
             placeholder="Écris ta réponse sans regarder la fiche…"
             rows={7}
-            className="w-full resize-none rounded-2xl border border-[#566ff5]/14 bg-white/90 p-4 text-sm leading-6 text-[#263f5d] outline-none transition placeholder:text-[#9aa7b5] focus:border-[#566ff5]/40 focus:ring-4 focus:ring-[#566ff5]/8 disabled:bg-[#fafbfe]"
+            className="w-full resize-none rounded-2xl border border-[#2A303C]/14 bg-[#161A22]/90 p-4 text-sm leading-6 text-[#BEC3CE] outline-none transition placeholder:text-[#9aa7b5] focus:border-[#2A303C]/40 focus:ring-4 focus:ring-[#2A303C]/8 disabled:bg-[#0F1217]"
           />
 
           {!feedback ? (
             <button
               type="submit"
               disabled={!answer.trim() || grading}
-              className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#566ff5] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#465de4] disabled:cursor-not-allowed disabled:opacity-45"
+              className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#C6F36B] px-4 py-2.5 text-sm font-semibold text-[#0D0F14] shadow-sm transition hover:bg-[#D4F78A] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {grading ? <><Loader2 className="h-4 w-4 animate-spin" /> Analyse sémantique de ta réponse…</> : "Valider ma réponse"}
             </button>
@@ -325,26 +325,26 @@ export function ActiveRecallQuiz({
                   : "À revoir — cette question reviendra"}
             </div>
 
-            <p className="mt-3 text-sm font-medium leading-6 text-[#40566e]">{feedback.feedback}</p>
+            <p className="mt-3 text-sm font-medium leading-6 text-[#AFB6C3]">{feedback.feedback}</p>
 
             {feedback.strengths.length > 0 ? (
-              <div className="mt-3 rounded-xl bg-white/65 p-3 text-xs leading-5 text-[#4f6e65]">
+              <div className="mt-3 rounded-xl bg-[#161A22]/65 p-3 text-xs leading-5 text-[#AAB1BF]">
                 <strong>Ce qui est juste :</strong> {feedback.strengths.join(" · ")}
               </div>
             ) : null}
 
             {feedback.missing_points.length > 0 ? (
-              <div className="mt-3 rounded-xl bg-white/65 p-3 text-xs leading-5 text-[#805f54]">
+              <div className="mt-3 rounded-xl bg-[#161A22]/65 p-3 text-xs leading-5 text-[#A2AAB9]">
                 <strong>{feedback.status === "partial" ? "À ajouter ou modifier :" : "Concepts encore absents :"}</strong> {feedback.missing_points.join(" · ")}
               </div>
             ) : null}
 
-            <p className="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-[#697b8f]">
+            <p className="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-[#969FB0]">
               {feedback.status === "correct" ? "Réponse de référence" : "Réponse améliorée"}
             </p>
-            <p className="mt-2 text-sm leading-6 text-[#40566e]">{feedback.improved_answer}</p>
+            <p className="mt-2 text-sm leading-6 text-[#AFB6C3]">{feedback.improved_answer}</p>
 
-            <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8794a3]">
+            <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#858FA3]">
               <Brain className="h-3.5 w-3.5" />
               {feedback.source === "ai" ? "Correction sémantique par IA" : "Mode de secours local"}
             </div>
@@ -364,7 +364,7 @@ export function ActiveRecallQuiz({
         ) : null}
       </div>
 
-      <div className="mt-3 shrink-0 border-t border-[#566ff5]/10 pt-3 text-center text-[11px] leading-5 text-[#7d8b9c]">
+      <div className="mt-3 shrink-0 border-t border-[#2A303C]/10 pt-3 text-center text-[11px] leading-5 text-[#8B94A7]">
         {title} · progression sauvegardée automatiquement ; tu peux consulter la fiche puis reprendre exactement où tu en étais.
       </div>
     </div>
