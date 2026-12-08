@@ -1,55 +1,31 @@
 import Link from "next/link";
-import { BrainCircuit, Github, Mail, Sparkles } from "lucide-react";
 import { navItems } from "@/data/siteData";
 
+/* Pied de page au rendu de l'accueil immersif : appel à l'action,
+   liens en mono CAPS et wordmark géant. */
 export function Footer() {
+  const links = navItems.filter((item) => item.href !== "/");
   return (
-    <footer className="border-t border-white/8 bg-ink/80">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_0.8fr] lg:px-8">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/12 bg-[#161A22]/8 text-mint">
-              <BrainCircuit className="h-5 w-5" />
-            </span>
-            <span className="text-base font-semibold text-frost">Menta Prépa</span>
-          </div>
-          <p className="mt-4 max-w-md text-sm leading-6 text-muted">
-            Une plateforme sérieuse pour transformer une charge de travail dense en décisions
-            claires, séances utiles et progression visible.
-          </p>
-        </div>
+    <footer className="menta-footer" data-no-reveal>
+      <p className="menta-mono text-[#8f938f]">PRÊT À COMMENCER ?</p>
+      <Link href="/auth" className="menta-footer-cta">
+        <span>Créer mon compte →</span>
+      </Link>
+      <p className="menta-mono text-[#8f938f]">GRATUIT POUR COMMENCER — SANS CARTE BANCAIRE</p>
 
-        <div>
-          <h3 className="text-sm font-semibold text-frost">Plateforme</h3>
-          <div className="mt-4 grid gap-3">
-            {navItems.map((item) => (
-              <Link key={item.href} href={item.href} className="text-sm text-muted transition hover:text-frost">
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        </div>
+      <p className="menta-footer-name" aria-hidden="true">Menta Prépa</p>
 
-        <div>
-          <h3 className="text-sm font-semibold text-frost">Contact</h3>
-          <div className="mt-4 grid gap-3 text-sm text-muted">
-            <a className="flex items-center gap-2 transition hover:text-frost" href="mailto:bonjour@mentaprepa.fr">
-              <Mail className="h-4 w-4" />
-              bonjour@mentaprepa.fr
-            </a>
-            <span className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-mint" />
-              Démo fictive sans backend
-            </span>
-            <span className="flex items-center gap-2">
-              <Github className="h-4 w-4" />
-              Next.js · React · Tailwind
-            </span>
-          </div>
-        </div>
-      </div>
-      <div className="border-t border-white/8 px-4 py-5 text-center text-xs text-muted">
-        © 2026 Menta Prépa. Discipline, clarté, respiration.
+      <div className="menta-footer-bottom">
+        <p className="menta-mono text-[#8f938f]">© 2026 — MENTA PRÉPA</p>
+        <nav className="menta-footer-links" aria-label="Plan du site">
+          <a href="/" className="menta-mono">ACCUEIL</a>
+          {links.map((item) => (
+            <Link key={item.href} href={item.href} className="menta-mono">
+              {item.label.toUpperCase()}
+            </Link>
+          ))}
+        </nav>
+        <p className="menta-mono text-[#8f938f]">FAITE POUR LES SOIRS DE KHÔLLE</p>
       </div>
     </footer>
   );

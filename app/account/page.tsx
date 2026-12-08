@@ -46,29 +46,29 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         <p className="mt-4 max-w-2xl text-muted">Compte, cursus, abonnement et données personnelles réunis au même endroit.</p>
 
         {params.checkout === "success" ? (
-          <div className="mt-8 rounded-2xl border border-[#2A303C] bg-[#12151B] p-4 text-sm text-[#BAC0CB]">
+          <div className="mt-8 rounded-[4px] border border-[#34312B] bg-[#1A1916] p-4 text-sm text-[#C6C4BF]">
             Paiement confirmé. Ton abonnement sera activé dès réception de la confirmation Stripe.
           </div>
         ) : null}
         {params.cursus === "updated" ? (
-          <div className="mt-8 rounded-2xl border border-[#2A303C] bg-[#12151B] p-4 text-sm text-[#BAC0CB]">
+          <div className="mt-8 rounded-[4px] border border-[#34312B] bg-[#1A1916] p-4 text-sm text-[#C6C4BF]">
             Cursus enregistré. Menta l’utilisera désormais automatiquement dans le Planning IA.
           </div>
         ) : null}
 
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          <div className="rounded-[26px] border border-[#2A303C] bg-[#161A22]/70 p-6 shadow-sm">
+          <div className="rounded-[4px] border border-[#34312B] bg-[#201F1C]/70 p-6 shadow-sm">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#15181F] text-[#919BAC]"><UserRound className="h-5 w-5" /></span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-[4px] bg-[#1C1B18] text-[#A4A199]"><UserRound className="h-5 w-5" /></span>
               <div><p className="text-sm text-muted">Compte</p><h2 className="font-serif text-2xl text-frost">{profile?.full_name || "Étudiant Menta"}</h2></div>
             </div>
             <p className="mt-6 text-sm text-muted">Email</p>
             <p className="mt-1 font-medium text-frost">{profile?.email || user.email}</p>
           </div>
 
-          <div className="rounded-[26px] border border-[#2A303C] bg-[#161A22]/70 p-6 shadow-sm">
+          <div className="rounded-[4px] border border-[#34312B] bg-[#201F1C]/70 p-6 shadow-sm">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#15181F] text-[#919BAC]"><CreditCard className="h-5 w-5" /></span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-[4px] bg-[#1C1B18] text-[#A4A199]"><CreditCard className="h-5 w-5" /></span>
               <div><p className="text-sm text-muted">Abonnement</p><h2 className="font-serif text-2xl text-frost">{planLabels[profile?.plan ?? "gratuit"] ?? "Gratuit"}</h2></div>
             </div>
             <div className="mt-6 flex items-center gap-2 text-sm text-muted"><ShieldCheck className="h-4 w-4 text-mint" /> Statut : {profile?.subscription_status ?? "inactive"}</div>
@@ -76,30 +76,30 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
             {profile?.stripe_customer_id ? <BillingPortalButton /> : null}
           </div>
 
-          <div className="rounded-[26px] border border-[#2A303C]/14 bg-gradient-to-br from-[#111419] via-[#161A22] to-[#12151B] p-6 shadow-sm md:col-span-2">
+          <div className="rounded-[4px] border border-[#34312B]/14 bg-gradient-to-br from-[#161614] via-[#201F1C] to-[#1A1916] p-6 shadow-sm md:col-span-2">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#161A22] text-[#566ff5] shadow-sm"><GraduationCap className="h-5 w-5" /></span>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-[4px] bg-[#201F1C] text-[#566ff5] shadow-sm"><GraduationCap className="h-5 w-5" /></span>
                   <div><p className="text-sm text-muted">Cursus</p><h2 className="font-serif text-2xl text-frost">{studyType ? studyTypeLabel(studyType) : "À compléter"}</h2></div>
                 </div>
                 {studyType ? (
-                  <div className="mt-5 space-y-3 text-sm text-[#9BA4B4]">
-                    {profile?.school_level ? <p><strong className="text-[#BBC1CC]">Classe :</strong> {profile.school_level}</p> : null}
-                    {profile?.study_track ? <p><strong className="text-[#BBC1CC]">Filière :</strong> {profile.study_track}</p> : null}
-                    {specialties.length ? <p><strong className="text-[#BBC1CC]">Spécialités :</strong> {specialties.join(" · ")}</p> : null}
+                  <div className="mt-5 space-y-3 text-sm text-[#ADAAA2]">
+                    {profile?.school_level ? <p><strong className="text-[#C7C5C0]">Classe :</strong> {profile.school_level}</p> : null}
+                    {profile?.study_track ? <p><strong className="text-[#C7C5C0]">Filière :</strong> {profile.study_track}</p> : null}
+                    {specialties.length ? <p><strong className="text-[#C7C5C0]">Spécialités :</strong> {specialties.join(" · ")}</p> : null}
                     {studyOptions.length ? (
                       <div>
-                        <strong className="text-[#BBC1CC]">Options / langues :</strong>
+                        <strong className="text-[#C7C5C0]">Options / langues :</strong>
                         <div className="mt-2 flex flex-wrap gap-2">
-                          {studyOptions.map((option) => <span key={option} className="rounded-full border border-[#2A303C]/12 bg-[#161A22]/80 px-2.5 py-1 text-xs font-medium text-[#9EA6B6]">{option}</span>)}
+                          {studyOptions.map((option) => <span key={option} className="rounded-full border border-[#34312B]/12 bg-[#201F1C]/80 px-2.5 py-1 text-xs font-medium text-[#AFACA5]">{option}</span>)}
                         </div>
                       </div>
                     ) : null}
                   </div>
-                ) : <p className="mt-4 text-sm text-[#939CAD]">Ajoute ton cursus pour que Menta personnalise automatiquement le Planning IA.</p>}
+                ) : <p className="mt-4 text-sm text-[#A6A39A]">Ajoute ton cursus pour que Menta personnalise automatiquement le Planning IA.</p>}
               </div>
-              <Link href="/account/cursus" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-2xl bg-[#C6F36B] px-5 py-2.5 text-sm font-semibold text-[#0D0F14] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#D4F78A]">
+              <Link href="/account/cursus" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[4px] bg-[#C6F36B] px-5 py-2.5 text-sm font-semibold text-[#141311] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#D4F78A]">
                 {studyType ? "Modifier mon cursus" : "Compléter mon cursus"}
               </Link>
             </div>
@@ -107,7 +107,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         </div>
 
         <form action={signOut} className="mt-8">
-          <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2A303C] bg-[#161A22]/70 px-5 py-2.5 text-sm font-semibold text-frost transition hover:bg-[#161A22]">
+          <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#34312B] bg-[#201F1C]/70 px-5 py-2.5 text-sm font-semibold text-frost transition hover:bg-[#201F1C]">
             <LogOut className="h-4 w-4" /> Se déconnecter
           </button>
         </form>
