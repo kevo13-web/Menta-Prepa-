@@ -20,7 +20,7 @@ export default function EvilStudyPage() {
           <div className="border-b border-[#566ff5]/10 p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-[#566ff5]">
               <span>Philosophie</span><span>·</span><span>Fiche conceptuelle</span><span>·</span><span>Doctorat</span>
-              <span className="rounded-full bg-[#566ff5] px-2 py-0.5 text-white">Démo Menta</span>
+              <span className="rounded-full bg-[#566ff5] px-2 py-0.5 text-white">Fiche exemple</span>
             </div>
             <h1 className="mt-3 display-serif max-w-4xl text-4xl font-semibold leading-tight text-[#182b49] sm:text-5xl">{evilDemoSheet.title}</h1>
             <p className="mt-4 max-w-3xl text-sm leading-6 text-[#62778e]">{evilDemoSheet.subtitle}</p>

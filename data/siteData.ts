@@ -37,27 +37,6 @@ export const howItWorks = [
   "Tu suis tes progrès chaque semaine",
 ];
 
-export const testimonials = [
-  {
-    quote:
-      "Menta Prépa m’a surtout aidée à transformer ma semaine en système de décision, pas en liste anxiogène.",
-    name: "Jeanne M.",
-    role: "Hypokhâgne, Paris",
-  },
-  {
-    quote:
-      "Le planning tient compte de la fatigue et des priorités réelles. J’ai enfin une sensation de contrôle.",
-    name: "Adam R.",
-    role: "Prépa ECG",
-  },
-  {
-    quote:
-      "Le coach dissertation m’aide à penser plus net : problème, stratégie, objections, exécution.",
-    name: "Nora B.",
-    role: "L2 droit",
-  },
-];
-
 export const pricingPlans = [
   {
     name: "Gratuit",
@@ -76,7 +55,7 @@ export const pricingPlans = [
     name: "Prépa Pro",
     price: "19€",
     description: "Pour les semaines intenses et les concours.",
-    features: ["Mode concours", "Préparation khôlles", "Corrections simulées", "Analyses avancées"],
+    features: ["Mode concours", "Préparation khôlles", "Corrections de quiz par l’IA", "Analyses avancées"],
   },
 ];
 

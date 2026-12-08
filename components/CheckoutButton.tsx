@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -51,6 +52,9 @@ export function CheckoutButton({ plan, featured = false }: CheckoutButtonProps) 
         {loading ? "Ouverture du paiement…" : "Choisir cette offre"}
       </button>
       {error ? <p className="mt-2 text-center text-xs text-red-600">{error}</p> : null}
+      <p className="mt-2 text-center text-[11px] leading-4 text-muted">
+        Abonnement mensuel sans engagement. En continuant, tu acceptes les <Link href="/cgu" className="underline underline-offset-2">conditions générales de vente</Link>.
+      </p>
     </div>
   );
 }

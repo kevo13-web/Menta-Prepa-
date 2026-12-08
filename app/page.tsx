@@ -4,7 +4,6 @@ import {
   CalendarDays,
   Check,
   Mic2,
-  Quote,
   Target,
 } from "lucide-react";
 import { PremiumButton } from "@/components/PremiumButton";
@@ -12,7 +11,7 @@ import { CheckoutButton } from "@/components/CheckoutButton";
 import { GlassCard } from "@/components/GlassCard";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeader } from "@/components/SectionHeader";
-import { benefits, howItWorks, pricingPlans, testimonials } from "@/data/siteData";
+import { benefits, howItWorks, pricingPlans } from "@/data/siteData";
 
 const benefitIcons = [CalendarDays, Bot, BookOpenCheck, Target, Mic2];
 
@@ -99,19 +98,6 @@ export default function HomePage() {
             {howItWorks.map((step, index) => (
               <Reveal key={step} delay={index * 0.06}>
                 <div className="rounded-2xl border border-[#315b7f]/10 bg-white/65 p-6 shadow-sm"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#dbeaf3] text-sm font-bold text-[#173a5e]">{index + 1}</span><h3 className="mt-8 text-xl font-semibold text-frost">{step}</h3><p className="mt-3 text-sm leading-6 text-muted">Chaque étape réduit la charge mentale et transforme tes objectifs en actions concrètes.</p></div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <Reveal><SectionHeader eyebrow="Retours étudiants" title="Une prépa plus structurée, plus respirable." description="La régularité vient plus facilement quand l’outil donne envie de revenir travailler." /></Reveal>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {testimonials.map((testimonial, index) => (
-              <Reveal key={testimonial.name} delay={index * 0.06}>
-                <GlassCard className="h-full"><Quote className="mb-6 h-7 w-7 text-sage" /><p className="text-base leading-7 text-frost/90">“{testimonial.quote}”</p><div className="mt-8"><p className="font-semibold text-frost">{testimonial.name}</p><p className="text-sm text-muted">{testimonial.role}</p></div></GlassCard>
               </Reveal>
             ))}
           </div>
