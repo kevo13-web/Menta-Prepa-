@@ -67,7 +67,15 @@ export function CoachChat() {
     return () => { requestRef.current++; };
   }, [load]);
 
-  useEffect(() => { messagesEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages.length, busy]);
+  /* Fait défiler la zone de conversation seulement (pas toute la page),
+     et pas au premier affichage : sinon la page sautait jusqu'au chat. */
+  const messagesBox = useRef<HTMLDivElement>(null);
+  const didMount = useRef(false);
+  useEffect(() => {
+    if (!didMount.current) { didMount.current = true; return; }
+    const box = messagesBox.current;
+    if (box) box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+  }, [messages.length, busy]);
 
   async function openSession(session: CoachSession) {
     if (busy) return;
@@ -150,7 +158,7 @@ export function CoachChat() {
             <div className="mt-4 flex flex-wrap gap-2">{modes.map((item) => <button type="button" key={item.id} onClick={() => setMode(item.id)} disabled={busy} title={item.description} className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${mode === item.id ? "border-[#34312B] bg-[#34322E] text-white" : "border-[#34312B] bg-[#201F1C] text-[#A9A59D] hover:border-[#34312B]"}`}>{item.label}</button>)}</div>
             <label className="mt-4 flex items-start gap-2 text-xs leading-5 text-[#B2B0A9]"><input type="checkbox" checked={useAcademicContext} onChange={(event) => setUseAcademicContext(event.target.checked)} disabled={busy} className="mt-0.5 accent-[#34322E]" /><span><strong>Utiliser mes fiches et mon planning</strong><br />Autorise Menta à consulter tes priorités et tes fiches les moins maîtrisées pour cette réponse.</span></label>
           </div>
-          <div className="max-h-[650px] min-h-[360px] space-y-5 overflow-y-auto bg-[#141311] p-5 sm:p-7" aria-live="polite">
+          <div ref={messagesBox} data-lenis-prevent className="max-h-[650px] min-h-[360px] space-y-5 overflow-y-auto bg-[#141311] p-5 sm:p-7" aria-live="polite">
             {loading && <div className="flex items-center gap-2 text-sm text-[#9E9B92]"><Loader2 className="h-4 w-4 animate-spin" /> Chargement de ton espace…</div>}
             {!loading && messages.length === 0 && <div className="mx-auto max-w-xl py-8 text-center"><div className="mx-auto grid h-14 w-14 place-items-center rounded-[4px] bg-[#191815] text-[#566ff5]"><MessageCircle className="h-7 w-7" /></div><h3 className="mt-4 text-xl font-semibold text-[#CBC9C4]">Qu'est-ce qu'on travaille aujourd'hui ?</h3><p className="mt-3 text-sm leading-6 text-[#A3A097]">Dis-moi ton objectif, ta difficulté ou ton échéance. Le coach adaptera sa réponse à ton cursus, sans inventer ce qu'il ne sait pas.</p><div className="mt-5 flex flex-wrap justify-center gap-2">{["Aide-moi à organiser mes révisions", "Fais-moi passer un oral sur mon cours", "Comment améliorer ma méthode pour mes épreuves ?"].map((suggestion) => <button type="button" key={suggestion} onClick={() => void send(undefined, suggestion)} disabled={busy} className="rounded-full border border-[#34312B] bg-[#201F1C] px-4 py-2 text-xs font-medium text-[#B2B0A9] hover:bg-[#161513]">{suggestion}</button>)}</div></div>}
             {messages.map((message) => <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}><div className={`min-w-0 max-w-[92%] rounded-[4px] px-4 py-3 text-sm leading-7 sm:max-w-[85%] ${message.role === "user" ? "bg-[#191815] text-[#C5C3BE]" : "border border-[#34312B] bg-[#201F1C] text-[#C3C1BC]"}`}>

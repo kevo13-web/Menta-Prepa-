@@ -29,7 +29,7 @@ export function Navbar() {
 
       <nav className="menta-dock-nav" aria-label="Navigation principale">
         {links.map((item) => (
-          <Link key={item.href} href={item.href} className={cn("menta-dock-link", pathname === item.href && "is-active")}>
+          <Link key={item.href} href={item.href} className={cn("menta-dock-link", (pathname === item.href || pathname.startsWith(item.href + "/")) && "is-active")}>
             {item.label}
           </Link>
         ))}

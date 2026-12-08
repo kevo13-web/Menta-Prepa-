@@ -19,7 +19,9 @@ const HERO_IMAGES: Record<string, { id: string; alt: string }> = {
   "/conseils": { id: "photo-1741699428220-65f37f3fbbcb", alt: "Étudiants qui travaillent dans une bibliothèque" },
 };
 const FALLBACK = { id: "photo-1722248540590-ba8b7af1d7b2", alt: "Grande salle de lecture d’une bibliothèque" };
-const src = (id: string) => `https://images.unsplash.com/${id}?w=1800&h=1200&fit=crop&crop=entropy&q=78&fm=jpg`;
+const src = (id: string, w = 1800) => `https://images.unsplash.com/${id}?w=${w}&h=${Math.round(w * 2 / 3)}&fit=crop&crop=entropy&q=75&fm=jpg`;
+/* sur téléphone, une photo plus légère et cadrée en hauteur */
+const srcMobile = (id: string) => `https://images.unsplash.com/${id}?w=800&h=1400&fit=crop&crop=entropy&q=72&fm=jpg`;
 
 /* Héros immersif : titre révélé mot à mot, puis au défilement la photo
    naît sous le titre et grandit jusqu'au plein écran (scène épinglée). */
@@ -41,7 +43,11 @@ export function PageHero({ eyebrow, title, description }: PageHeroProps) {
     <section ref={ref} className="menta-hero" data-no-reveal style={reduced ? { height: "auto" } : undefined}>
       <div className="menta-hero-pin">
         <motion.div className="menta-hero-media" style={reduced ? { clipPath: "inset(60% 0 0 0)" } : { clipPath: clip }} aria-hidden={false}>
-          <motion.img src={src(image.id)} alt={image.alt} style={reduced ? undefined : { scale }} />
+          <picture>
+            <source media="(max-width: 700px)" srcSet={srcMobile(image.id)} />
+            <source media="(max-width: 1300px)" srcSet={src(image.id, 1300)} />
+            <motion.img src={src(image.id)} alt={image.alt} style={reduced ? undefined : { scale }} decoding="async" />
+          </picture>
           <motion.div className="menta-hero-veil" style={{ opacity: veil }} />
         </motion.div>
 

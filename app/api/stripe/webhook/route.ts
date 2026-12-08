@@ -38,13 +38,15 @@ export async function POST(request: Request) {
     const plan = session.metadata?.plan ?? "gratuit";
 
     if (userId) {
-      await supabase.from("profiles").update({
+      const { error } = await supabase.from("profiles").update({
         stripe_customer_id: typeof session.customer === "string" ? session.customer : session.customer?.id,
         stripe_subscription_id: typeof session.subscription === "string" ? session.subscription : session.subscription?.id,
         subscription_status: "active",
         plan,
         updated_at: new Date().toISOString(),
       }).eq("id", userId);
+      // En cas d'échec on renvoie 500 pour que Stripe réessaie (avant : erreur ignorée).
+      if (error) return NextResponse.json({ error: "Mise à jour du profil impossible." }, { status: 500 });
     }
   }
 
@@ -55,7 +57,7 @@ export async function POST(request: Request) {
     const periodEnd = subscription.items.data[0]?.current_period_end;
 
     if (userId) {
-      await supabase.from("profiles").update({
+      const { error } = await supabase.from("profiles").update({
         stripe_customer_id: typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id,
         stripe_subscription_id: subscription.id,
         subscription_status: subscription.status,
@@ -63,6 +65,7 @@ export async function POST(request: Request) {
         current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
         updated_at: new Date().toISOString(),
       }).eq("id", userId);
+      if (error) return NextResponse.json({ error: "Mise à jour du profil impossible." }, { status: 500 });
     }
   }
 

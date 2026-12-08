@@ -81,7 +81,7 @@ export function ImmersiveShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     reducedRef.current = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedRef.current) return;
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, allowNestedScroll: true });
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, allowNestedScroll: true, anchors: true });
     lenisRef.current = lenis;
     return () => {
       lenis.destroy();
