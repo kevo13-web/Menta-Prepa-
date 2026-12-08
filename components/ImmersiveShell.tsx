@@ -3,20 +3,38 @@
 import { useCallback, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
+import { navItems } from "@/data/siteData";
 
 /* Coquille immersive des rubriques :
    · défilement fluide (Lenis), comme sur l'accueil ;
    · apparition des blocs au défilement ;
-   · transition « miel » entre rubriques : les éléments de la page sont aspirés
-     vers la droite en se déformant comme un miel visqueux, une nappe de miel
-     traverse l'écran, puis la nouvelle rubrique coule depuis la gauche. */
+   · transition fluide entre rubriques : les blocs de la page glissent et
+     s'effacent en cascade, puis ceux de la nouvelle rubrique arrivent du côté
+     opposé. Le sens suit l'ordre du menu : vers une rubrique placée plus à
+     gauche, la page part vers la droite ; vers une rubrique plus à droite,
+     elle part vers la gauche (comme un carrousel). */
 
-const EXIT_MS = 820;
-const ENTER_MS = 900;
+const EXIT_MS = 620;
+const ENTER_MS = 950;
+
+/* ordre des rubriques tel qu'affiché dans la barre de navigation */
+const ORDER = [...navItems.map((item) => item.href), "/focus", "/account"];
+function rank(path: string) {
+  let best = -1;
+  let len = -1;
+  ORDER.forEach((href, i) => {
+    const match = href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
+    if (match && href.length > len) {
+      best = i;
+      len = href.length;
+    }
+  });
+  return best === -1 ? ORDER.length : best;
+}
 const REVEAL_SELECTOR =
   'h2, h3, [class*="border"], [class*="shadow"], img, .glass, form, table, ul, ol, p';
 
-const easeIn = (t: number) => t * t * t;
+const easeIn = (t: number) => t * t;
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 function animate(ms: number, step: (t: number) => void) {
@@ -54,10 +72,6 @@ export function ImmersiveShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const mainRef = useRef<HTMLElement>(null);
-  const sheetRef = useRef<HTMLDivElement>(null);
-  const dispRef = useRef<SVGFEDisplacementMapElement>(null);
-  const blurRef = useRef<SVGFEGaussianBlurElement>(null);
-  const turbRef = useRef<SVGFETurbulenceElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const busy = useRef(false);
   const pendingEnter = useRef(false);
@@ -73,12 +87,6 @@ export function ImmersiveShell({ children }: { children: React.ReactNode }) {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
-
-  const setGoo = useCallback((amount: number) => {
-    dispRef.current?.setAttribute("scale", String(Math.round(amount * 150)));
-    blurRef.current?.setAttribute("stdDeviation", (amount * 5).toFixed(2));
-    turbRef.current?.setAttribute("baseFrequency", `${(0.004 + amount * 0.004).toFixed(4)} ${(0.018 + amount * 0.01).toFixed(4)}`);
   }, []);
 
   /* apparition des blocs au défilement */
@@ -106,79 +114,72 @@ export function ImmersiveShell({ children }: { children: React.ReactNode }) {
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
     );
+    /* ce qui est déjà à l'écran vient d'arriver avec la transition : on ne le cache pas */
+    const fold = window.innerHeight * 0.92;
     items.forEach((el) => {
+      if (el.getBoundingClientRect().top < fold) return;
       el.classList.add("rv");
       io.observe(el);
     });
     return () => io.disconnect();
   }, []);
 
-  /* entrée d'une rubrique : la page coule depuis la gauche, la nappe de miel se retire */
+  /* direction courante : +1 = la page part vers la droite, -1 = vers la gauche */
+  const dirRef = useRef(1);
+
+  /* entrée d'une rubrique : les blocs arrivent du côté opposé, en cascade */
   const enter = useCallback(async () => {
     const main = mainRef.current;
-    const sheet = sheetRef.current;
     if (!main) return;
     lenisRef.current?.scrollTo(0, { immediate: true, force: true });
     window.scrollTo(0, 0);
     const blocks = blocksOf(main);
-    main.classList.remove("honey-exit");
-    main.classList.add("honey-enter");
+    main.style.setProperty("--dir", String(dirRef.current));
+    main.classList.remove("slide-exit");
     blocks.forEach((el, i) => {
-      el.classList.add("honey-block");
+      el.classList.add("slide-block");
       el.style.setProperty("--i", String(Math.min(i, 6)));
     });
-    main.style.setProperty("--honey-p", "0");
-    main.classList.remove("honey-wait");
+    main.style.setProperty("--slide-p", "0");
+    main.classList.add("slide-enter");
+    main.classList.remove("slide-wait");
     await animate(ENTER_MS, (t) => {
-      const e = easeOut(t);
-      setGoo((1 - e) * 0.6);
-      main.style.setProperty("--honey-p", String(e));
-      if (sheet) sheet.style.transform = `translateX(${e * 115}%)`;
+      main.style.setProperty("--slide-p", String(easeOut(t)));
     });
-    main.classList.remove("honey-enter");
-    main.style.removeProperty("--honey-p");
+    main.classList.remove("slide-enter");
+    main.style.removeProperty("--slide-p");
     blocks.forEach((el) => {
-      el.classList.remove("honey-block");
+      el.classList.remove("slide-block");
       el.style.removeProperty("--i");
     });
-    if (sheet) {
-      sheet.style.transform = "translateX(-115%)";
-      sheet.style.visibility = "hidden";
-    }
-    setGoo(0);
     busy.current = false;
-  }, [setGoo]);
+  }, []);
 
-  /* sortie : les éléments sont aspirés vers la droite, la nappe de miel les suit */
+  /* sortie : les blocs glissent et s'effacent dans le sens de la navigation */
   const exitTo = useCallback(
     async (href: string, hard: boolean) => {
       const main = mainRef.current;
-      const sheet = sheetRef.current;
       if (!main || busy.current) return;
       busy.current = true;
+      const target = new URL(href, window.location.href).pathname;
+      dirRef.current = rank(target) < rank(window.location.pathname) ? 1 : -1;
       if (!hard) router.prefetch(href);
       const blocks = blocksOf(main);
+      main.style.setProperty("--dir", String(dirRef.current));
       blocks.forEach((el, i) => {
-        el.classList.add("honey-block");
+        el.classList.add("slide-block");
         el.style.setProperty("--i", String(Math.min(i, 6)));
       });
-      main.style.setProperty("--honey-p", "0");
-      main.classList.add("honey-exit");
-      if (sheet) {
-        sheet.style.visibility = "visible";
-        sheet.style.transform = "translateX(-115%)";
-      }
+      main.style.setProperty("--slide-p", "0");
+      main.classList.add("slide-exit");
       await animate(EXIT_MS, (t) => {
-        const e = easeIn(t);
-        setGoo(Math.min(1, t * 1.4));
-        main.style.setProperty("--honey-p", String(e));
-        if (sheet) sheet.style.transform = `translateX(${-115 + easeOut(Math.max(0, (t - 0.25) / 0.75)) * 115}%)`;
+        main.style.setProperty("--slide-p", String(easeIn(t)));
       });
       if (hard) {
         window.location.assign(href);
         return;
       }
-      main.classList.add("honey-wait");
+      main.classList.add("slide-wait");
       pendingEnter.current = true;
       router.push(href, { scroll: false });
       /* filet de sécurité si la navigation n'aboutit pas */
@@ -189,7 +190,7 @@ export function ImmersiveShell({ children }: { children: React.ReactNode }) {
         }
       }, 6000);
     },
-    [router, enter, setGoo],
+    [router, enter],
   );
 
   /* interception des liens internes */
@@ -228,25 +229,5 @@ export function ImmersiveShell({ children }: { children: React.ReactNode }) {
     };
   }, [pathname, enter, reveal]);
 
-  return (
-    <>
-      <svg className="honey-defs" aria-hidden="true" width="0" height="0">
-        <filter id="honey" x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
-          <feTurbulence ref={turbRef} type="fractalNoise" baseFrequency="0.004 0.018" numOctaves={2} seed={7} result="noise" />
-          <feDisplacementMap ref={dispRef} in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" result="warp" />
-          <feGaussianBlur ref={blurRef} in="warp" stdDeviation="0" result="soft" />
-          <feColorMatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -5" result="goo" />
-          <feComposite in="warp" in2="goo" operator="atop" />
-        </filter>
-        <filter id="honey-edge" x="-10%" y="-5%" width="125%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.03" numOctaves={2} seed={3} result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-      <main ref={mainRef} className="honey-main">{children}</main>
-      <div ref={sheetRef} className="honey-sheet" aria-hidden="true" style={{ visibility: "hidden", transform: "translateX(-115%)" }}>
-        <div className="honey-sheet-body" />
-      </div>
-    </>
-  );
+  return <main ref={mainRef} className="slide-main">{children}</main>;
 }
