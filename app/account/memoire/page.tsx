@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 type PageProps = { searchParams: Promise<{ error?: string; added?: string; cleared?: string }> };
 
-const card = "rounded-[4px] border border-[#E4DED2]/14 bg-[#FFFFFF]/80 p-6 shadow-[0_22px_70px_rgba(40, 34, 24, .1)] backdrop-blur-xl sm:p-8";
+const card = "rounded-[4px] border border-line/14 bg-surface/80 p-6 shadow-[0_22px_70px_rgba(var(--c-shade),.1)] backdrop-blur-xl sm:p-8";
 const ORDER: MemoryKind[] = ["echeance", "objectif", "erreur", "point_faible", "point_fort"];
 const fmt = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -35,65 +35,65 @@ export default async function MemoryPage({ searchParams }: PageProps) {
   return (
     <section className="px-4 pb-24 pt-32 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
-        <Link href="/account" className="inline-flex items-center gap-2 text-sm font-semibold text-[#575248] hover:text-[#48443C]">
+        <Link href="/account" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-fg2">
           <ArrowLeft className="h-4 w-4" /> Retour au compte
         </Link>
 
         <div className={`mt-6 ${card}`}>
           <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-[4px] bg-[#FAF8F6] text-[#3150C2]"><Brain className="h-5 w-5" /></span>
+            <span className="grid h-12 w-12 place-items-center rounded-[4px] bg-paper text-info"><Brain className="h-5 w-5" /></span>
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#3150C2]">Mémoire du coach</p>
-              <h1 className="display-serif mt-1 text-3xl font-semibold text-[#37342E]">Ce que Menta retient de toi</h1>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-info">Mémoire du coach</p>
+              <h1 className="display-serif mt-1 text-3xl font-semibold text-fg2">Ce que Menta retient de toi</h1>
             </div>
           </div>
-          <p className="mt-4 text-sm leading-6 text-[#5A554B]">Au fil de vos échanges, le coach note tes échéances, tes objectifs, les erreurs qui reviennent et tes points forts, pour ne pas repartir de zéro à chaque séance. Il transforme aussi les notions fragiles en petites cartes de révision, que tu retrouves sur ton <Link href="/dashboard#revisions" className="font-semibold text-[#1F6B56] hover:underline">tableau de bord</Link>. Tout est visible ici, et tu peux effacer ce que tu veux.</p>
+          <p className="mt-4 text-sm leading-6 text-muted">Au fil de vos échanges, le coach note tes échéances, tes objectifs, les erreurs qui reviennent et tes points forts, pour ne pas repartir de zéro à chaque séance. Il transforme aussi les notions fragiles en petites cartes de révision, que tu retrouves sur ton <Link href="/dashboard#revisions" className="font-semibold text-accent hover:underline">tableau de bord</Link>. Tout est visible ici, et tu peux effacer ce que tu veux.</p>
 
-          {params.added ? <p className="mt-5 rounded-[4px] border border-[#1F6B56]/30 bg-[#1F6B56]/10 px-4 py-3 text-sm text-[#1A5B49]">Échéance ajoutée. Le coach et tes révisions en tiendront compte.</p> : null}
-          {params.cleared ? <p className="mt-5 rounded-[4px] border border-[#E4DED2] px-4 py-3 text-sm text-[#5A554B]">Tout a été effacé.</p> : null}
+          {params.added ? <p className="mt-5 rounded-[4px] border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-accent-strong">Échéance ajoutée. Le coach et tes révisions en tiendront compte.</p> : null}
+          {params.cleared ? <p className="mt-5 rounded-[4px] border border-line px-4 py-3 text-sm text-muted">Tout a été effacé.</p> : null}
           {params.error ? <p className="mt-5 rounded-[4px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{params.error}</p> : null}
-          {error ? <p className="mt-5 rounded-[4px] border border-[#E4DED2] px-4 py-3 text-sm text-[#5A554B]">La mémoire du coach n’est pas encore disponible.</p> : null}
+          {error ? <p className="mt-5 rounded-[4px] border border-line px-4 py-3 text-sm text-muted">La mémoire du coach n’est pas encore disponible.</p> : null}
         </div>
 
         <div className={`mt-6 ${card}`}>
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-[#37342E]"><CalendarPlus className="h-5 w-5 text-[#1F6B56]" />Ajouter une khôlle, un DS, un concours blanc</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-fg2"><CalendarPlus className="h-5 w-5 text-accent" />Ajouter une khôlle, un DS, un concours blanc</h2>
           <form action={addDeadline} className="mt-4 grid gap-3 sm:grid-cols-[1fr_140px_160px_auto]">
-            <input name="content" required maxLength={200} placeholder="Khôlle de maths : suites" className="min-h-11 rounded-[4px] border border-[#E4DED2] bg-[#FAF8F6] px-3 text-sm text-[#37342E]" />
-            <input name="subject" maxLength={80} placeholder="Matière" className="min-h-11 rounded-[4px] border border-[#E4DED2] bg-[#FAF8F6] px-3 text-sm text-[#37342E]" />
-            <input name="due_on" type="date" required min={today} className="min-h-11 rounded-[4px] border border-[#E4DED2] bg-[#FAF8F6] px-3 text-sm text-[#37342E]" />
-            <button type="submit" className="min-h-11 rounded-[4px] bg-[#1F6B56] px-4 text-sm font-semibold text-[#F8F7F4] hover:bg-[#1A5B49]">Ajouter</button>
+            <input name="content" required maxLength={200} placeholder="Khôlle de maths : suites" className="min-h-11 rounded-[4px] border border-line bg-paper px-3 text-sm text-fg2" />
+            <input name="subject" maxLength={80} placeholder="Matière" className="min-h-11 rounded-[4px] border border-line bg-paper px-3 text-sm text-fg2" />
+            <input name="due_on" type="date" required min={today} className="min-h-11 rounded-[4px] border border-line bg-paper px-3 text-sm text-fg2" />
+            <button type="submit" className="min-h-11 rounded-[4px] bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-strong">Ajouter</button>
           </form>
-          <p className="mt-2 text-xs text-[#5C574C]">Tes cartes de révision de la même matière seront revues au plus tard la veille.</p>
+          <p className="mt-2 text-xs text-muted">Tes cartes de révision de la même matière seront revues au plus tard la veille.</p>
         </div>
 
         <div className={`mt-6 ${card}`}>
           {grouped.length ? grouped.map((group) => (
             <div key={group.kind} className="mb-6 last:mb-0">
-              <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#5C574C]">{MEMORY_KIND_LABELS[group.kind]}{group.items.length > 1 ? "s" : ""}</h2>
+              <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-muted">{MEMORY_KIND_LABELS[group.kind]}{group.items.length > 1 ? "s" : ""}</h2>
               <ul className="mt-3 grid gap-2">
                 {group.items.map((item) => (
-                  <li key={item.id} className="flex items-start justify-between gap-3 rounded-[4px] border border-[#E4DED2] bg-[#FAF8F6]/80 px-4 py-3 text-sm text-[#3D3A33]">
+                  <li key={item.id} className="flex items-start justify-between gap-3 rounded-[4px] border border-line bg-paper/80 px-4 py-3 text-sm text-fg2">
                     <span>
                       {item.content}
-                      <span className="block text-xs text-[#676156]">{[item.subject, item.due_on ? fmt(item.due_on) : null, `noté le ${new Date(item.updated_at).toLocaleDateString("fr-FR")}`].filter(Boolean).join(" · ")}</span>
+                      <span className="block text-xs text-muted">{[item.subject, item.due_on ? fmt(item.due_on) : null, `noté le ${new Date(item.updated_at).toLocaleDateString("fr-FR")}`].filter(Boolean).join(" · ")}</span>
                     </span>
-                    <form action={forgetMemoryItem}><input type="hidden" name="id" value={item.id} /><button type="submit" aria-label="Oublier" title="Oublier" className="rounded p-1 text-[#676156] hover:bg-[#F6F4EF] hover:text-[#37342E]"><X className="h-4 w-4" /></button></form>
+                    <form action={forgetMemoryItem}><input type="hidden" name="id" value={item.id} /><button type="submit" aria-label="Oublier" title="Oublier" className="rounded p-1 text-muted hover:bg-surface2 hover:text-fg2"><X className="h-4 w-4" /></button></form>
                   </li>
                 ))}
               </ul>
             </div>
-          )) : <p className="text-sm leading-6 text-[#5A554B]">Rien pour l’instant. Parle de tes échéances et de tes difficultés au <Link href="/coaching" className="font-semibold text-[#1F6B56] hover:underline">coach</Link> : il retiendra l’essentiel.</p>}
+          )) : <p className="text-sm leading-6 text-muted">Rien pour l’instant. Parle de tes échéances et de tes difficultés au <Link href="/coaching" className="font-semibold text-accent hover:underline">coach</Link> : il retiendra l’essentiel.</p>}
         </div>
 
         <div className={`mt-6 ${card}`}>
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-[#37342E]"><Repeat2 className="h-5 w-5 text-[#1F6B56]" />Cartes de révision</h2>
-          <p className="mt-1 text-sm text-[#5C574C]">{activeCards.length} en cours · {mastered} maîtrisée{mastered > 1 ? "s" : ""}. Intervalles : {BOX_INTERVALS.join(", ")} jours, selon tes réussites.</p>
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-fg2"><Repeat2 className="h-5 w-5 text-accent" />Cartes de révision</h2>
+          <p className="mt-1 text-sm text-muted">{activeCards.length} en cours · {mastered} maîtrisée{mastered > 1 ? "s" : ""}. Intervalles : {BOX_INTERVALS.join(", ")} jours, selon tes réussites.</p>
           {activeCards.length ? (
             <ul className="mt-4 grid gap-2">
               {activeCards.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 rounded-[4px] border border-[#E4DED2] bg-[#FAF8F6]/80 px-4 py-3 text-sm text-[#3D3A33]">
-                  <span>{c.notion}<span className="block text-xs text-[#676156]">{c.subject ? `${c.subject} · ` : ""}{c.due_on <= today ? "à revoir aujourd’hui" : `prochaine révision ${fmt(c.due_on)}`}</span></span>
-                  <form action={archiveReviewCard}><input type="hidden" name="id" value={c.id} /><button type="submit" aria-label="Retirer" title="Retirer" className="rounded p-1 text-[#676156] hover:bg-[#F6F4EF] hover:text-[#37342E]"><X className="h-4 w-4" /></button></form>
+                <li key={c.id} className="flex items-center justify-between gap-3 rounded-[4px] border border-line bg-paper/80 px-4 py-3 text-sm text-fg2">
+                  <span>{c.notion}<span className="block text-xs text-muted">{c.subject ? `${c.subject} · ` : ""}{c.due_on <= today ? "à revoir aujourd’hui" : `prochaine révision ${fmt(c.due_on)}`}</span></span>
+                  <form action={archiveReviewCard}><input type="hidden" name="id" value={c.id} /><button type="submit" aria-label="Retirer" title="Retirer" className="rounded p-1 text-muted hover:bg-surface2 hover:text-fg2"><X className="h-4 w-4" /></button></form>
                 </li>
               ))}
             </ul>
@@ -102,7 +102,7 @@ export default async function MemoryPage({ searchParams }: PageProps) {
 
         {memory.length || (cards || []).length ? (
           <form action={forgetEverything} className="mt-6">
-            <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-[4px] border border-[#E4DED2] px-5 py-2.5 text-sm font-semibold text-[#575248] hover:bg-[#FFFFFF]">
+            <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-[4px] border border-line px-5 py-2.5 text-sm font-semibold text-muted hover:bg-surface">
               <Trash2 className="h-4 w-4" /> Tout effacer (mémoire et cartes)
             </button>
           </form>

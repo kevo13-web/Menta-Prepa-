@@ -89,37 +89,37 @@ export function ReviewSession() {
         <p className="flex items-center gap-1.5 text-xs text-muted"><Repeat2 className="h-3.5 w-3.5" />{data.masteredCount} maîtrisée{data.masteredCount > 1 ? "s" : ""} · {data.upcomingCount} programmée{data.upcomingCount > 1 ? "s" : ""}</p>
       </div>
 
-      {feedback ? <p className="mt-4 rounded-[4px] bg-[#FBFAF9] px-3 py-2 text-sm text-[#413D36]">{feedback}</p> : null}
+      {feedback ? <p className="mt-4 rounded-[4px] bg-surface px-3 py-2 text-sm text-fg2">{feedback}</p> : null}
 
       {card ? (
-        <div className="mt-5 rounded-[4px] border border-[#E4DED2] bg-[#FAF8F6]/90 p-5">
+        <div className="mt-5 rounded-[4px] border border-line bg-paper/90 p-5">
           <div className="flex items-center justify-between gap-3 text-xs text-muted">
             <span>{card.subject ? `${card.subject} · ` : ""}{card.notion}</span>
             <span>{index + 1} / {data.cards.length} · environ 1 min</span>
           </div>
           <p className="mt-3 text-lg leading-7 text-frost">{card.question}</p>
           {!checking ? <p className="mt-2 text-xs text-muted">Réponds de tête ou sur une feuille avant de vérifier. Un trou, ça arrive : c’est utile.</p> : null}
-          {hintShown && card.hint ? <p className="mt-4 flex gap-2 rounded-[4px] bg-[#FFFFFF] p-3 text-sm text-[#AB7E14]"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0" />{card.hint}</p> : null}
+          {hintShown && card.hint ? <p className="mt-4 flex gap-2 rounded-[4px] bg-surface p-3 text-sm text-sun"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0" />{card.hint}</p> : null}
           {checking ? (
             <>
-              {card.check_hint ? <p className="mt-4 rounded-[4px] bg-[#FFFFFF] p-3 text-sm leading-6 text-[#413D36]"><span className="font-semibold text-frost">Pour vérifier : </span>{card.check_hint}</p> : null}
+              {card.check_hint ? <p className="mt-4 rounded-[4px] bg-surface p-3 text-sm leading-6 text-fg2"><span className="font-semibold text-frost">Pour vérifier : </span>{card.check_hint}</p> : null}
               <p className="mt-4 text-sm text-muted">Alors, comment ça s’est passé ?</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                {!hintShown ? <button disabled={saving} onClick={() => grade("retrouve")} className={cn(btn, "bg-[#1F6B56] text-[#F8F7F4] hover:bg-[#1A5B49]")}><Check className="h-4 w-4" />Retrouvé</button> : null}
-                <button disabled={saving} onClick={() => grade("avec_indice")} className={cn(btn, "border border-[#E4DED2] bg-[#FFFFFF] text-frost hover:bg-[#F6F4EF]")}>{hintShown ? "Retrouvé avec l’indice" : "En partie"}</button>
-                <button disabled={saving} onClick={() => grade("pas_encore")} className={cn(btn, "border border-[#E4DED2] bg-[#FFFFFF] text-frost hover:bg-[#F6F4EF]")}>Pas encore</button>
+                {!hintShown ? <button disabled={saving} onClick={() => grade("retrouve")} className={cn(btn, "bg-accent text-paper hover:bg-accent-strong")}><Check className="h-4 w-4" />Retrouvé</button> : null}
+                <button disabled={saving} onClick={() => grade("avec_indice")} className={cn(btn, "border border-line bg-surface text-frost hover:bg-surface2")}>{hintShown ? "Retrouvé avec l’indice" : "En partie"}</button>
+                <button disabled={saving} onClick={() => grade("pas_encore")} className={cn(btn, "border border-line bg-surface text-frost hover:bg-surface2")}>Pas encore</button>
               </div>
             </>
           ) : (
             <div className="mt-5 flex flex-wrap gap-2">
-              {card.hint && !hintShown ? <button onClick={() => setHintShown(true)} className={cn(btn, "border border-[#E4DED2] bg-[#FFFFFF] text-frost hover:bg-[#F6F4EF]")}><Lightbulb className="h-4 w-4" />Un indice</button> : null}
-              <button onClick={() => setChecking(true)} className={cn(btn, "bg-[#1F6B56] text-[#F8F7F4] hover:bg-[#1A5B49]")}>J’ai ma réponse, je vérifie</button>
+              {card.hint && !hintShown ? <button onClick={() => setHintShown(true)} className={cn(btn, "border border-line bg-surface text-frost hover:bg-surface2")}><Lightbulb className="h-4 w-4" />Un indice</button> : null}
+              <button onClick={() => setChecking(true)} className={cn(btn, "bg-accent text-paper hover:bg-accent-strong")}>J’ai ma réponse, je vérifie</button>
             </div>
           )}
           <button disabled={saving} onClick={archive} className="mt-4 inline-flex items-center gap-1 text-xs text-muted hover:underline"><X className="h-3 w-3" />Retirer cette carte</button>
         </div>
       ) : (
-        <div className="mt-5 rounded-[4px] border border-[#E4DED2] bg-[#FAF8F6]/90 p-5 text-sm leading-6 text-muted">
+        <div className="mt-5 rounded-[4px] border border-line bg-paper/90 p-5 text-sm leading-6 text-muted">
           {reviewed ? (
             <p className="flex items-start gap-2 text-frost"><Sparkles className="mt-1 h-4 w-4 shrink-0 text-mint" />Séance terminée : {tally.retrouve + tally.avec_indice} notion{tally.retrouve + tally.avec_indice > 1 ? "s" : ""} retrouvée{tally.retrouve + tally.avec_indice > 1 ? "s" : ""}{tally.pas_encore ? `, ${tally.pas_encore} à consolider demain` : ""}. Chaque passage compte.</p>
           ) : data.upcomingCount || data.masteredCount ? (
@@ -135,7 +135,7 @@ export function ReviewSession() {
         <div className="mt-5">
           <p className="flex items-center gap-2 text-xs font-semibold text-muted"><CalendarClock className="h-3.5 w-3.5" />Prochaines révisions</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {data.upcoming.map((u) => <span key={u.day} className="rounded-full border border-[#E4DED2] bg-[#FFFFFF]/80 px-3 py-1 text-xs text-[#413D36]">{dayLabel(u.day, data.today)} · {u.count}</span>)}
+            {data.upcoming.map((u) => <span key={u.day} className="rounded-full border border-line bg-surface/80 px-3 py-1 text-xs text-fg2">{dayLabel(u.day, data.today)} · {u.count}</span>)}
           </div>
         </div>
       ) : null}

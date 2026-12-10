@@ -18,21 +18,21 @@ export default function FichesPage() {
       />
       <section className="px-4 pb-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-8 overflow-hidden rounded-[4px] border border-[#E4DED2]/15 bg-gradient-to-r from-[#FAF8F6] via-[#FFFFFF] to-[#FBFAF9] p-6 shadow-[0_18px_55px_rgba(40, 34, 24, .08)] sm:p-8">
+          <div className="mb-8 overflow-hidden rounded-[4px] border border-line/15 bg-gradient-to-r from-paper via-surface to-surface p-6 shadow-[0_18px_55px_rgba(var(--c-shade),.08)] sm:p-8">
             <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#FFFFFF]/85 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#676156] shadow-sm">
+                <div className="inline-flex items-center gap-2 rounded-full bg-line px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-muted shadow-sm">
                   <Sparkles className="h-3.5 w-3.5" /> Créer avec Menta AI
                 </div>
-                <h2 className="mt-4 display-serif text-3xl font-semibold text-[#33312B] sm:text-4xl">Transforme ton cours en vraie fiche de révision.</h2>
-                <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-[#575248]">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF]/80 px-3 py-1.5"><Camera className="h-3.5 w-3.5 text-[#3150C2]" /> Photo</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF]/80 px-3 py-1.5"><FileText className="h-3.5 w-3.5 text-[#CF5D34]" /> PDF</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF]/80 px-3 py-1.5"><Type className="h-3.5 w-3.5 text-[#585349]" /> Texte</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF]/80 px-3 py-1.5"><Link2 className="h-3.5 w-3.5 text-[#AB7E14]" /> URL</span>
+                <h2 className="mt-4 display-serif text-3xl font-semibold text-fg2 sm:text-4xl">Transforme ton cours en vraie fiche de révision.</h2>
+                <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-muted">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-line px-3 py-1.5"><Camera className="h-3.5 w-3.5 text-info" /> Photo</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-line px-3 py-1.5"><FileText className="h-3.5 w-3.5 text-warn" /> PDF</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-line px-3 py-1.5"><Type className="h-3.5 w-3.5 text-muted" /> Texte</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-line px-3 py-1.5"><Link2 className="h-3.5 w-3.5 text-sun" /> URL</span>
                 </div>
               </div>
-              <Link href="/fiches/creer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] bg-[#1F6B56] px-6 py-3 text-sm font-semibold text-ink shadow-[0_12px_30px_rgba(49, 80, 194, .25)] transition hover:-translate-y-0.5 hover:bg-[#185846]">
+              <Link href="/fiches/creer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] bg-accent px-6 py-3 text-sm font-semibold text-on-accent shadow-[0_12px_30px_rgba(var(--c-info),.25)] transition hover:-translate-y-0.5 hover:bg-accent">
                 <Sparkles className="h-4 w-4" /> Créer une fiche
               </Link>
             </div>

@@ -53,7 +53,7 @@ export function PageHero({ eyebrow, title, description }: PageHeroProps) {
 
         <motion.div className="menta-hero-copy" style={reduced ? undefined : { opacity: copyOpacity, y: copyY }}>
           <motion.p
-            className="menta-mono text-[#696358]"
+            className="menta-mono text-muted"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.19, 1, 0.22, 1] }}

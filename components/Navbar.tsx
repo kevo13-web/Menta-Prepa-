@@ -38,8 +38,8 @@ export function Navbar() {
       <Link href="/focus" className={cn("menta-dock-focus", pathname === "/focus" && "is-active")} aria-label={ready && running ? `Focus en cours, ${formatPomodoroTime(secondsLeft)} restantes` : "Mode Focus"}>
         {ready && running ? (
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1F6B56] opacity-60" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#1F6B56]" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
           </span>
         ) : (
           <Timer className="h-3.5 w-3.5" />
