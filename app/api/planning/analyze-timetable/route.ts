@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { takeAiQuota } from "@/lib/aiQuota";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -65,6 +66,8 @@ export async function POST(request: Request) {
 
   const allowed = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
   if (file && !allowed.includes(file.type)) return NextResponse.json({ error: "UNSUPPORTED_FILE" }, { status: 415 });
+  const quotaBlocked = await takeAiQuota(supabase, "timetable");
+  if (quotaBlocked) return quotaBlocked;
 
   const model = process.env.OPENAI_PLANNING_MODEL || process.env.OPENAI_GRADING_MODEL || "gpt-5.6-terra";
   const instructions = `Tu analyses un emploi du temps étudiant français. Ta mission est uniquement d'extraire fidèlement les créneaux fixes, sans inventer de cours ni d'horaires.

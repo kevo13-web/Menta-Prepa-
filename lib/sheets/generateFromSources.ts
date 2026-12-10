@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { takeAiQuota } from "@/lib/aiQuota";
 import type { createClient } from "@/lib/supabase/server";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
@@ -63,6 +64,8 @@ const schema = {
 export async function generateFromPreparedSources({ supabase, userId, content, sources, subjectHint, titleHint }: GenerateArgs) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "AI_NOT_CONFIGURED" }, { status: 503 });
+  const quotaBlocked = await takeAiQuota(supabase, "sheets");
+  if (quotaBlocked) return quotaBlocked;
 
   const sourceList = sources.map((source, index) => `[S${index + 1}] ${source.sourceName}`).join("\n");
   const instructions = `Tu es l'IA académique de Menta Prépa. Tu construis UNE fiche de révision fidèle, dense, structurée et exploitable à partir de l'ensemble des documents fournis.\n\nRègles impératives :\n1. Lis et prends en compte chacun des documents, sans privilégier le premier ni ignorer les annexes. Ne prétends jamais avoir lu une source inaccessible.\n2. Réconcilie les passages complémentaires, élimine les répétitions et conserve les notions, définitions, arguments, auteurs, dates, exemples, démonstrations et nuances qui apportent une information distincte.\n3. Organise la synthèse par thèmes et relations conceptuelles, et non comme une simple juxtaposition de résumés. Adapte la longueur à la richesse des sources : la fiche doit être substantielle, sans remplissage ni limite artificielle de quelques paragraphes.\n4. Ne fabrique aucune information ni citation. En cas de contradiction entre documents, expose les deux positions et leur provenance ; ne tranche pas sans justification. Signale les passages illisibles ou ambigus.\n5. Pour chaque partie, référence les sources pertinentes sous la forme [S1], [S2], avec les pages lorsque tu peux les déterminer de façon fiable. N'invente jamais de numéro de page.\n6. Renseigne source_coverage avec exactement une entrée par source, dans l'ordre, et indique les sujets utilisés ainsi que toute partie inaccessible ou insuffisamment traitée. Ne marque pas une source comme entièrement utilisée si ce n'est pas le cas.\n7. Les questions de rappel et de quiz doivent couvrir les différents documents et rester objectivement défendables à partir de leur contenu.\n8. subject doit être une matière académique concise et chapter un chapitre identifiable à partir des documents.\n9. Réponds uniquement dans le JSON imposé.\n\nSources :\n${sourceList}\n\nMatière suggérée : ${subjectHint.trim().slice(0, 80) || "à déduire"}.\nTitre souhaité : ${titleHint.trim().slice(0, 180) || "à déduire"}.`;

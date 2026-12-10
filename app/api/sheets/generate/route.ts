@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { takeAiQuota } from "@/lib/aiQuota";
+import { fetchPublicUrl } from "@/lib/safeFetch";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -44,15 +46,6 @@ function stripHtml(html: string) {
     .slice(0, MAX_TEXT);
 }
 
-function isBlockedHost(hostname: string) {
-  const host = hostname.toLowerCase();
-  if (host === "localhost" || host === "::1" || host.endsWith(".local")) return true;
-  if (/^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host)) return true;
-  const match = host.match(/^172\.(\d+)\./);
-  if (match && Number(match[1]) >= 16 && Number(match[1]) <= 31) return true;
-  return false;
-}
-
 async function fileToDataUrl(blob: Blob, mime: string) {
   const bytes = Buffer.from(await blob.arrayBuffer());
   return `data:${mime};base64,${bytes.toString("base64")}`;
@@ -77,6 +70,8 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "AI_NOT_CONFIGURED" }, { status: 503 });
+  const quotaBlocked = await takeAiQuota(supabase, "sheets");
+  if (quotaBlocked) return quotaBlocked;
 
   const content: any[] = [];
   let sourceLabel = "Source importée";
@@ -94,15 +89,15 @@ export async function POST(request: Request) {
       const rawUrl = (body.url || "").trim();
       let parsed: URL;
       try { parsed = new URL(rawUrl); } catch { return NextResponse.json({ error: "URL invalide" }, { status: 400 }); }
-      if (!["http:", "https:"].includes(parsed.protocol) || isBlockedHost(parsed.hostname)) {
-        return NextResponse.json({ error: "URL non autorisée" }, { status: 400 });
+      let remote: Response;
+      try {
+        ({ response: remote, url: parsed } = await fetchPublicUrl(parsed.toString(), {
+          signal: AbortSignal.timeout(12000),
+          headers: { "User-Agent": "MentaPrepa/1.0 Study Sheet Generator" },
+        }));
+      } catch {
+        return NextResponse.json({ error: "URL non autorisée ou injoignable" }, { status: 400 });
       }
-
-      const remote = await fetch(parsed.toString(), {
-        redirect: "follow",
-        signal: AbortSignal.timeout(12000),
-        headers: { "User-Agent": "MentaPrepa/1.0 Study Sheet Generator" },
-      });
       if (!remote.ok) return NextResponse.json({ error: "Impossible de lire cette URL" }, { status: 400 });
       const length = Number(remote.headers.get("content-length") || 0);
       if (length && length > MAX_REMOTE_BYTES) return NextResponse.json({ error: "Source URL trop volumineuse" }, { status: 400 });

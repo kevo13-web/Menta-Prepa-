@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { takeAiQuota } from "@/lib/aiQuota";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -201,6 +202,8 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "AI_PLANNER_NOT_CONFIGURED" }, { status: 503 });
+  const quotaBlocked = await takeAiQuota(supabase, "planning");
+  if (quotaBlocked) return quotaBlocked;
 
   const model = process.env.OPENAI_PLANNING_MODEL || process.env.OPENAI_GRADING_MODEL || "gpt-5.6-terra";
 
