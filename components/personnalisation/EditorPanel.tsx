@@ -59,16 +59,22 @@ export function EditorPanel({ draft, urls, userId, update, onImageReady, onCance
   const onFiles = async (files: FileList | null) => {
     if (!files?.length) return;
     setError("");
-    const room = (userId ? MAX_IMAGES : MAX_LOCAL_IMAGES) - draft.images.length;
+    const localCount = draft.images.filter((i) => i.data).length;
+    const room = Math.min(MAX_IMAGES - draft.images.length, userId ? MAX_IMAGES : MAX_LOCAL_IMAGES - localCount);
     if (room <= 0) {
-      setError(userId ? `${MAX_IMAGES} images maximum : supprimes-en une pour en ajouter.` : `Sans compte, ${MAX_LOCAL_IMAGES} images maximum sur cet appareil.`);
+      setError(draft.images.length >= MAX_IMAGES
+        ? `${MAX_IMAGES} images maximum : supprimes-en une pour en ajouter.`
+        : `${MAX_LOCAL_IMAGES} images maximum gardées sur cet appareil. Connecte-toi pour en ajouter plus.`);
       return;
     }
     setBusy(true);
     try {
       for (const file of Array.from(files).slice(0, room)) {
-        const { image, url } = await addImage(file, userId);
+        const { image, url, savedOnAccount } = await addImage(file, userId);
         onImageReady(image.id, url, image.path);
+        if (userId && !savedOnAccount) {
+          setError("Ton compte ne peut pas encore stocker d’images : celle-ci est gardée sur cet appareil, en format réduit.");
+        }
         update((d) => ({
           ...d,
           images: [...d.images, image],

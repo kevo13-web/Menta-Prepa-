@@ -68,7 +68,9 @@ export function clearLocal() {
 export async function loadRemote(): Promise<{ userId: string; settings: Personnalisation | null } | null> {
   try {
     const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    // getSession lit la session locale (pas d'appel réseau) : suffit pour connaître l'élève
+    const { data: { session } } = await supabase.auth.getSession();
+    const user = session?.user;
     if (!user) return null;
     const { data, error } = await supabase.from("site_customizations").select("settings").eq("user_id", user.id).maybeSingle();
     if (error) return { userId: user.id, settings: null };
@@ -78,6 +80,7 @@ export async function loadRemote(): Promise<{ userId: string; settings: Personna
   }
 }
 
+/** true si enregistré ; false si la base refuse (table absente, réseau…). */
 export async function saveRemote(userId: string, settings: Personnalisation): Promise<boolean> {
   try {
     const supabase = createClient();
@@ -90,8 +93,23 @@ export async function saveRemote(userId: string, settings: Personnalisation): Pr
   }
 }
 
-/** Réduit une image (côté navigateur) : 1600 px maximum, WebP. */
-export async function compressImage(file: File, maxSide = 1600, quality = 0.82): Promise<{ blob: Blob; ratio: number }> {
+/** Safari ne sait pas encoder en WebP : on vérifie une fois, sinon JPEG. */
+let webpOk: boolean | null = null;
+function canEncodeWebp(): boolean {
+  if (webpOk === null) {
+    try {
+      const c = document.createElement("canvas");
+      c.width = c.height = 1;
+      webpOk = c.toDataURL("image/webp").startsWith("data:image/webp");
+    } catch {
+      webpOk = false;
+    }
+  }
+  return webpOk;
+}
+
+/** Réduit une image côté navigateur (côté le plus long ≤ maxSide), en WebP ou JPEG. */
+export async function compressImage(file: File, maxSide = 1600, quality = 0.8): Promise<{ blob: Blob; ratio: number }> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -106,9 +124,12 @@ export async function compressImage(file: File, maxSide = 1600, quality = 0.82):
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
-    canvas.getContext("2d")!.drawImage(img, 0, 0, w, h);
+    const ctx = canvas.getContext("2d")!;
+    const type = canEncodeWebp() ? "image/webp" : "image/jpeg";
+    if (type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); } // pas de transparence en JPEG
+    ctx.drawImage(img, 0, 0, w, h);
     const blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Compression impossible"))), "image/webp", quality),
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Compression impossible"))), type, quality),
     );
     return { blob, ratio: w / h };
   } finally {
@@ -126,27 +147,33 @@ const blobToDataUrl = (blob: Blob) =>
 
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
-/** Prépare une image importée : envoi dans Supabase si l'élève est connecté, sinon gardée dans le navigateur. */
-export async function addImage(file: File, userId: string | null): Promise<{ image: StoredImage; url: string }> {
+export type AddImageResult = { image: StoredImage; url: string; savedOnAccount: boolean };
+
+/**
+ * Prépare une image importée : compressée dans le navigateur, puis envoyée sur le compte
+ * de l'élève s'il est connecté ; sinon (ou si l'envoi échoue) gardée en petit format sur l'appareil.
+ */
+export async function addImage(file: File, userId: string | null): Promise<AddImageResult> {
   if (!file.type.startsWith("image/")) throw new Error("Ce fichier n'est pas une image.");
-  if (file.size > 25 * 1024 * 1024) throw new Error("Image trop lourde (25 Mo maximum avant compression).");
-  let { blob, ratio } = await compressImage(file);
-  if (blob.size > MAX_UPLOAD_BYTES) ({ blob, ratio } = await compressImage(file, 1100, 0.7));
-  if (blob.size > MAX_UPLOAD_BYTES) throw new Error("Image trop lourde, même compressée (2 Mo maximum).");
+  if (file.size > 30 * 1024 * 1024) throw new Error("Image trop lourde (30 Mo maximum avant compression).");
   const id = newId();
   if (userId) {
-    const supabase = createClient();
-    const path = `${userId}/${id}.webp`;
-    const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: "image/webp", upsert: false });
-    if (!error) {
-      const url = await signedUrl(path);
-      return { image: { id, path, ratio }, url: url ?? URL.createObjectURL(blob) };
+    let { blob, ratio } = await compressImage(file, 1800, 0.82);
+    if (blob.size > MAX_UPLOAD_BYTES) ({ blob, ratio } = await compressImage(file, 1280, 0.72));
+    if (blob.size <= MAX_UPLOAD_BYTES) {
+      const ext = blob.type === "image/webp" ? "webp" : "jpg";
+      const path = `${userId}/${id}.${ext}`;
+      const { error } = await createClient().storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false });
+      if (!error) {
+        const url = await signedUrl(path);
+        return { image: { id, path, ratio }, url: url ?? URL.createObjectURL(blob), savedOnAccount: true };
+      }
     }
-    // stockage pas encore prêt : on se rabat sur le navigateur
   }
-  const small = blob.size > 400 * 1024 ? (await compressImage(file, 900, 0.7)).blob : blob;
-  const data = await blobToDataUrl(small);
-  return { image: { id, data, ratio }, url: data };
+  // sur l'appareil : petit format pour tenir dans le stockage du navigateur (~5 Mo au total)
+  const { blob, ratio } = await compressImage(file, 1000, 0.72);
+  const data = await blobToDataUrl(blob);
+  return { image: { id, data, ratio }, url: data, savedOnAccount: false };
 }
 
 export async function signedUrl(path: string): Promise<string | null> {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Paintbrush } from "lucide-react";
 import { TOKENS } from "@/lib/personnalisation/themes";
 import type { Personnalisation as Settings } from "@/lib/personnalisation/types";
+import { createClient } from "@/lib/supabase/client";
 import {
   defaultSettings, loadLocal, loadRemote, removeStoredImages, saveLocal, saveRemote, signedUrls,
 } from "@/lib/personnalisation/store";
@@ -45,20 +46,31 @@ export function Personnalisation() {
       void resolveUrls(local);
     }
     let cancelled = false;
-    void loadRemote().then(async (remote) => {
-      if (cancelled || !remote) return;
-      setUserId(remote.userId);
-      if (remote.settings && remote.settings.updatedAt >= (local?.updatedAt ?? 0)) {
-        const merged = { ...remote.settings };
-        setSettings(merged);
-        applyTheme(merged);
-        saveLocal(merged);
-        await resolveUrls(merged);
-      } else if (local && local.updatedAt > 0) {
-        await saveRemote(remote.userId, local);
+    const syncAccount = async () => {
+      const remote = await loadRemote();
+      if (cancelled) return;
+      setUserId(remote?.userId ?? null);
+      if (!remote) return;
+      const current = loadLocal();
+      if (remote.settings && remote.settings.updatedAt >= (current?.updatedAt ?? 0)) {
+        setSettings(remote.settings);
+        applyTheme(remote.settings);
+        saveLocal(remote.settings);
+        await resolveUrls(remote.settings);
+      } else if (current && current.updatedAt > 0) {
+        await saveRemote(remote.userId, current);
       }
-    });
-    return () => { cancelled = true; };
+    };
+    void syncAccount();
+    // connexion / déconnexion sans rechargement de page (la mise en page reste montée)
+    let unsubscribe = () => {};
+    try {
+      const { data } = createClient().auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_IN" || event === "SIGNED_OUT") void syncAccount();
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    } catch { /* Supabase non configuré */ }
+    return () => { cancelled = true; unsubscribe(); };
   }, [resolveUrls]);
 
   const editing = draft !== null;
@@ -103,9 +115,17 @@ export function Personnalisation() {
     if (userId) {
       const ok = await saveRemote(userId, next);
       if (ok) void removeStoredImages(removed);
-      setStatus(ok ? "" : "Enregistré sur cet appareil seulement : la sauvegarde du compte n'est pas encore disponible.");
+      if (!ok) {
+        setStatus(localOk
+          ? "La sauvegarde sur ton compte n’est pas disponible pour l’instant : tes réglages sont gardés sur cet appareil."
+          : "La sauvegarde sur ton compte n’est pas disponible pour l’instant, et tes images sont trop lourdes pour cet appareil : seuls les couleurs et les stickers sont gardés.");
+      } else {
+        setStatus("");
+      }
     } else if (!localOk) {
-      setStatus("Images trop lourdes pour ce navigateur : crée un compte pour les garder.");
+      setStatus("Tes images sont trop lourdes pour être gardées sur cet appareil. Connecte-toi pour les enregistrer sur ton compte.");
+    } else {
+      setStatus("");
     }
   };
 
