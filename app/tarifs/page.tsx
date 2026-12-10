@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
-import { PremiumButton } from "@/components/PremiumButton";
 import { CheckoutButton } from "@/components/CheckoutButton";
+import { FreePlanButton } from "@/components/FreePlanButton";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeader } from "@/components/SectionHeader";
 import { pricingPlans } from "@/data/siteData";
@@ -21,7 +21,7 @@ export default function TarifsPage() {
                   <p className="mt-8 text-4xl font-semibold text-frost">{plan.price}<span className="text-sm font-medium text-muted"> / mois</span></p>
                   <div className="mt-8 grid gap-3">{plan.features.map((feature) => <div key={feature} className="flex items-center gap-3 text-sm text-frost/85"><Check className="h-4 w-4 text-mint" />{feature}</div>)}</div>
                   {plan.name === "Gratuit" ? (
-                    <PremiumButton href="/auth" variant="secondary" className="mt-8 w-full">Créer mon compte</PremiumButton>
+                    <FreePlanButton />
                   ) : (
                     <CheckoutButton plan={plan.name === "Étudiant Plus" ? "etudiant_plus" : "prepa_pro"} featured={Boolean(plan.featured)} />
                   )}
