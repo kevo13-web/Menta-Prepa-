@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { studyTypeLabel, type StudyTypeKey } from "@/data/frenchStudyPrograms";
 import { publicCoachSource, selectCoachSources, type CoachProfile } from "@/lib/coaching/sources";
 import { buildCoachInstructions, COACH_MODES, type CoachMode } from "@/lib/coaching/prompt";
+import { applyMemoryUpdates, loadMemoryForCoach, memoryOutputSchema, todayInParis, type MemorySaved } from "@/lib/coaching/memory";
 import { learnerContextForCoach, type LearnerAnswers, type LearnerResult } from "@/lib/coaching/learner";
 
 export const runtime = "nodejs";
@@ -40,11 +41,12 @@ const schema = {
   properties: {
     answer: { type: "string" },
     source_ids: { type: "array", items: { type: "string" }, maxItems: 6 },
-    next_actions: { type: "array", maxItems: 3, items: { type: "object", additionalProperties: false, properties: { label: { type: "string" }, detail: { type: "string" }, kind: { type: "string", enum: ["focus", "planning", "fiches", "none"] } }, required: ["label", "detail", "kind"] } },
+    next_actions: { type: "array", maxItems: 3, items: { type: "object", additionalProperties: false, properties: { label: { type: "string" }, detail: { type: "string" }, kind: { type: "string", enum: ["focus", "planning", "fiches", "revisions", "none"] } }, required: ["label", "detail", "kind"] } },
     follow_up: { type: "string" },
     uncertainty: { type: "string" },
+    memory: memoryOutputSchema,
   },
-  required: ["answer", "source_ids", "next_actions", "follow_up", "uncertainty"],
+  required: ["answer", "source_ids", "next_actions", "follow_up", "uncertainty", "memory"],
 };
 
 async function identity() {
@@ -116,6 +118,7 @@ export async function POST(request: Request) {
     const sources = selectCoachSources(profile as CoachProfile, message, 9);
     const { data: learnerRow } = await supabase.from("learner_profiles").select("answers,levers,priorities,preferences,goal,version").eq("user_id", user.id).maybeSingle();
     const learner = learnerRow ? learnerContextForCoach({ version: learnerRow.version, levers: learnerRow.levers, priorities: learnerRow.priorities, preferences: learnerRow.preferences, goal: learnerRow.goal } as LearnerResult, (learnerRow.answers || {}) as LearnerAnswers) : null;
+    const memory = await loadMemoryForCoach(supabase, user.id).catch(() => null);
     const academicContext: Record<string, unknown> = {};
     if (useContext) {
       const [{ data: sheets }, { data: plan }] = await Promise.all([
@@ -130,15 +133,15 @@ export async function POST(request: Request) {
       }
     }
     const profileContext = { study_type: studyTypeLabel(profile.study_type as StudyTypeKey), study_track: profile.study_track, school_level: profile.school_level, specialties: profile.specialties, study_options: profile.study_options };
-    const instructions = buildCoachInstructions(mode, Boolean(learner));
-    const payload = { profile: profileContext, learner_profile: learner, personal_context: academicContext, sources: sources.map((s) => ({ id: s.id, title: s.title, organization: s.organization, year: s.year, kind: s.kind, guidance: s.guidance })), conversation: [...(previous || []).reverse(), { role: "user", content: message }], current_date: new Date().toISOString().slice(0, 10) };
+    const instructions = buildCoachInstructions(mode, Boolean(learner), Boolean(memory));
+    const payload = { profile: profileContext, learner_profile: learner, learner_memory: memory ? { items: memory.items, reviews: memory.reviews } : null, personal_context: academicContext, sources: sources.map((s) => ({ id: s.id, title: s.title, organization: s.organization, year: s.year, kind: s.kind, guidance: s.guidance })), conversation: [...(previous || []).reverse(), { role: "user", content: message }], current_date: todayInParis() };
     const response = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.OPENAI_COACH_MODEL || process.env.OPENAI_GRADING_MODEL || "gpt-5.6-terra", store: false, reasoning: { effort: "medium" }, max_output_tokens: 3200, instructions, input: [{ role: "user", content: [{ type: "input_text", text: JSON.stringify(payload) }] }], text: { format: { type: "json_schema", name: "menta_coaching", strict: true, schema }, verbosity: "medium" } }), signal: AbortSignal.timeout(55000), cache: "no-store" });
     if (!response.ok) { console.error("Menta coaching model error", response.status); throw new Error("AI_UNAVAILABLE"); }
     const generated = JSON.parse(outputText(await response.json()));
     if (!generated || typeof generated.answer !== "string" || !generated.answer.trim()) throw new Error("AI_EMPTY");
     const validSources = new Map(sources.map((s) => [s.id, s]));
     const usedSources = Array.isArray(generated.source_ids) ? [...new Set(generated.source_ids.filter((id: unknown) => typeof id === "string" && validSources.has(id)))].slice(0, 6).map((id) => publicCoachSource(validSources.get(id as string)!)) : [];
-    const actions = Array.isArray(generated.next_actions) ? generated.next_actions.slice(0, 3).map((a: any) => ({ label: clean(a.label, 120), detail: clean(a.detail, 350), kind: ["focus", "planning", "fiches"].includes(a.kind) ? a.kind : "none" })) : [];
+    const actions = Array.isArray(generated.next_actions) ? generated.next_actions.slice(0, 3).map((a: any) => ({ label: clean(a.label, 120), detail: clean(a.detail, 350), kind: ["focus", "planning", "fiches", "revisions"].includes(a.kind) ? a.kind : "none" })) : [];
     const answer = clean(generated.answer, 9000);
     const uncertainty = clean(generated.uncertainty, 1500);
     const followUp = clean(generated.follow_up, 300);
@@ -146,7 +149,11 @@ export async function POST(request: Request) {
     if (saveError || !saved) throw new Error("MESSAGE_SAVE_FAILED");
     await privileged.from("coaching_sessions").update({ updated_at: new Date().toISOString(), mode, use_academic_context: useContext }).eq("id", sessionId).eq("user_id", user.id);
     success = true;
-    return NextResponse.json({ sessionId, message: { ...saved, uncertainty, follow_up: followUp }, quota: resultQuota }, { headers: { "Cache-Control": "no-store" } });
+    // La mémoire est mise à jour après coup : une erreur ici ne prive jamais l'élève de sa réponse.
+    let memorySaved: MemorySaved | null = null;
+    try { memorySaved = await applyMemoryUpdates(supabase, user.id, sessionId, generated.memory, memory); }
+    catch (memoryError) { console.error("Menta coaching memory update failed", memoryError instanceof Error ? memoryError.message : "unknown"); }
+    return NextResponse.json({ sessionId, message: { ...saved, uncertainty, follow_up: followUp, memory: memorySaved }, quota: resultQuota }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Menta coaching request failed", error instanceof Error ? error.message : "unknown");
     if (savedUserMessage) await privileged.from("coaching_messages").delete().eq("id", savedUserMessage).eq("user_id", user.id);
