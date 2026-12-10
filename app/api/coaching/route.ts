@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { studyTypeLabel, type StudyTypeKey } from "@/data/frenchStudyPrograms";
 import { publicCoachSource, selectCoachSources, type CoachProfile } from "@/lib/coaching/sources";
 import { buildCoachInstructions, COACH_MODES, type CoachMode } from "@/lib/coaching/prompt";
+import { learnerContextForCoach, type LearnerAnswers, type LearnerResult } from "@/lib/coaching/learner";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -113,6 +114,8 @@ export async function POST(request: Request) {
     if (insertError || !inserted) throw new Error("MESSAGE_SAVE_FAILED");
     savedUserMessage = inserted.id;
     const sources = selectCoachSources(profile as CoachProfile, message, 9);
+    const { data: learnerRow } = await supabase.from("learner_profiles").select("answers,levers,priorities,preferences,goal,version").eq("user_id", user.id).maybeSingle();
+    const learner = learnerRow ? learnerContextForCoach({ version: learnerRow.version, levers: learnerRow.levers, priorities: learnerRow.priorities, preferences: learnerRow.preferences, goal: learnerRow.goal } as LearnerResult, (learnerRow.answers || {}) as LearnerAnswers) : null;
     const academicContext: Record<string, unknown> = {};
     if (useContext) {
       const [{ data: sheets }, { data: plan }] = await Promise.all([
@@ -127,8 +130,8 @@ export async function POST(request: Request) {
       }
     }
     const profileContext = { study_type: studyTypeLabel(profile.study_type as StudyTypeKey), study_track: profile.study_track, school_level: profile.school_level, specialties: profile.specialties, study_options: profile.study_options };
-    const instructions = buildCoachInstructions(mode);
-    const payload = { profile: profileContext, personal_context: academicContext, sources: sources.map((s) => ({ id: s.id, title: s.title, organization: s.organization, year: s.year, kind: s.kind, guidance: s.guidance })), conversation: [...(previous || []).reverse(), { role: "user", content: message }], current_date: new Date().toISOString().slice(0, 10) };
+    const instructions = buildCoachInstructions(mode, Boolean(learner));
+    const payload = { profile: profileContext, learner_profile: learner, personal_context: academicContext, sources: sources.map((s) => ({ id: s.id, title: s.title, organization: s.organization, year: s.year, kind: s.kind, guidance: s.guidance })), conversation: [...(previous || []).reverse(), { role: "user", content: message }], current_date: new Date().toISOString().slice(0, 10) };
     const response = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: process.env.OPENAI_COACH_MODEL || process.env.OPENAI_GRADING_MODEL || "gpt-5.6-terra", store: false, reasoning: { effort: "medium" }, max_output_tokens: 3200, instructions, input: [{ role: "user", content: [{ type: "input_text", text: JSON.stringify(payload) }] }], text: { format: { type: "json_schema", name: "menta_coaching", strict: true, schema }, verbosity: "medium" } }), signal: AbortSignal.timeout(55000), cache: "no-store" });
     if (!response.ok) { console.error("Menta coaching model error", response.status); throw new Error("AI_UNAVAILABLE"); }
     const generated = JSON.parse(outputText(await response.json()));

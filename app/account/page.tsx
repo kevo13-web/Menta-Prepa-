@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CreditCard, GraduationCap, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { Brain, CreditCard, GraduationCap, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
 import { BillingPortalButton } from "@/components/BillingPortalButton";
@@ -26,6 +26,12 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
     .from("profiles")
     .select("email, full_name, plan, subscription_status, current_period_end, stripe_customer_id, study_type, study_track, school_level, specialties, study_options")
     .eq("id", user.id)
+    .maybeSingle();
+
+  const { data: learner } = await supabase
+    .from("learner_profiles")
+    .select("priorities, updated_at")
+    .eq("user_id", user.id)
     .maybeSingle();
 
   const planLabels: Record<string, string> = {
@@ -101,6 +107,22 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
               </div>
               <Link href="/account/cursus" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[4px] bg-[#C6F36B] px-5 py-2.5 text-sm font-semibold text-[#141311] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#D4F78A]">
                 {studyType ? "Modifier mon cursus" : "Compléter mon cursus"}
+              </Link>
+            </div>
+          </div>
+
+          <div className="rounded-[4px] border border-[#34312B] bg-[#201F1C]/70 p-6 shadow-sm md:col-span-2">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-[4px] bg-[#1C1B18] text-[#566ff5]"><Brain className="h-5 w-5" /></span>
+                <div>
+                  <p className="text-sm text-muted">Profil d’apprentissage</p>
+                  <h2 className="font-serif text-2xl text-frost">{learner ? "Profil Menta à jour" : "À faire (3 min)"}</h2>
+                  <p className="mt-1 text-sm text-[#A6A39A]">{learner ? `Mis à jour le ${new Date(learner.updated_at).toLocaleDateString("fr-FR")}. Le coach IA l’utilise pour personnaliser ses réponses.` : "Quelques questions sur ta façon de travailler pour que le coach IA t’aide vraiment."}</p>
+                </div>
+              </div>
+              <Link href="/account/profil-menta" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[4px] bg-[#C6F36B] px-5 py-2.5 text-sm font-semibold text-[#141311] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#D4F78A]">
+                {learner ? "Voir mon profil" : "Faire le questionnaire"}
               </Link>
             </div>
           </div>
