@@ -10,6 +10,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { PomodoroProvider } from "@/components/PomodoroProvider";
 import { FocusAudioControls } from "@/components/FocusAudioControls";
+import { Personnalisation } from "@/components/personnalisation/Personnalisation";
 
 const SITE_TITLE = "Menta Prépa — Planning, fiches et coach IA pour la prépa";
 const SITE_DESCRIPTION =
@@ -34,8 +35,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${display.variable} ${inter.variable} ${mono.variable}`}>
+    <html lang="fr" className={`${display.variable} ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
+        {/* thème choisi par l'élève, appliqué avant l'affichage */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/perso-theme.js" />
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
       </head>
       <body>
@@ -45,6 +49,7 @@ export default function RootLayout({
           <Footer />
           <FocusAudioControls />
         </PomodoroProvider>
+        <Personnalisation />
       </body>
     </html>
   );

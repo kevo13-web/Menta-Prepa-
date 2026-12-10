@@ -7,15 +7,24 @@
 
 :root {
   /* ═══ THÈME LIGHT (défaut) — surcharge dark plus bas ═══ */
-  --ink-rgb: 26, 25, 21;          /* composantes RGB du texte (pour les rgba) */
-  --bone: #f4f3f0;                /* toile de fond */
-  --ink: #1a1915;                 /* texte principal */
-  --ash: #82868e;                 /* texte secondaire */
-  --white: #ffffff;               /* surfaces élevées (header, panneau, tuiles) */
+  /* Jetons partagés avec le reste du site (app/globals.css) : thème « Papier et sapin »
+     par défaut, remplacés par le thème choisi par l'élève (script en tête d'immersif.html). */
+  --c-paper: 248, 247, 244;
+  --c-surface: 255, 255, 255;
+  --c-fg: 24, 23, 20;
+  --c-muted: 105, 99, 88;
+  --c-accent: 31, 107, 86;
+  --c-on-accent: 248, 247, 244;
 
-  /* ═══ ACCENT — les 2 seules variables à changer pour une autre couleur ═══ */
-  --lime: #c6f36b;                /* accent (bouton CTA, bande devise, éléments accent) */
-  --lime-ink: #1a1915;            /* texte posé SUR l'accent */
+  --ink-rgb: var(--c-fg);          /* composantes RGB du texte (pour les rgba) */
+  --bone: rgb(var(--c-paper));     /* toile de fond */
+  --ink: rgb(var(--c-fg));         /* texte principal */
+  --ash: rgb(var(--c-muted));      /* texte secondaire */
+  --white: rgb(var(--c-surface));  /* surfaces élevées (header, panneau, tuiles) */
+
+  /* ═══ ACCENT ═══ */
+  --lime: rgb(var(--c-accent));        /* accent (bouton CTA, bande devise, éléments accent) */
+  --lime-ink: rgb(var(--c-on-accent)); /* texte posé SUR l'accent */
 
   --ink-faint: rgba(var(--ink-rgb), 0.16);
 

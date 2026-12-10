@@ -194,8 +194,8 @@ export function StudentDashboard() {
             <TrendingUp className="mb-5 h-6 w-6 text-mint" />
             <p className="text-sm text-muted">Progression de la semaine</p>
             <p className="mt-2 font-serif text-4xl font-semibold text-frost">{stats.progress}%</p>
-            <div className="mt-5 h-2 rounded-full bg-[#1E1D1B]">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#C6F36B] to-[#2C2A25]" style={{ width: `${stats.progress}%` }} />
+            <div className="mt-5 h-2 rounded-full bg-line">
+              <div className="h-full rounded-full bg-gradient-to-r from-accent to-surface2" style={{ width: `${stats.progress}%` }} />
             </div>
             <p className="mt-3 text-sm text-muted">{stats.doneCount} séance{stats.doneCount > 1 ? "s" : ""} sur {stats.workCount}</p>
           </GlassCard>
@@ -223,15 +223,15 @@ export function StudentDashboard() {
                 <h2 className="mt-2 font-serif text-2xl font-semibold text-frost">Prévu et fait, jour par jour</h2>
               </div>
               <p className="flex items-center gap-4 text-xs text-muted">
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#34312B]" />Prévu</span>
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#C6F36B]" />Fait</span>
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-line" />Prévu</span>
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-accent" />Fait</span>
               </p>
             </div>
-            <div className="mt-8 flex h-64 items-end gap-3 rounded-[4px] border border-[#34312B] bg-[#201F1C]/55 p-4">
+            <div className="mt-8 flex h-64 items-end gap-3 rounded-[4px] border border-line bg-surface/55 p-4">
               {stats.bars.map((bar, index) => (
                 <div key={`${bar.day}-${index}`} className="flex h-full flex-1 flex-col justify-end gap-3" title={`${minutesLabel(bar.achieved)} faites sur ${minutesLabel(bar.planned)}`}>
-                  <div className="relative w-full rounded-t-[4px] bg-[#34312B]" style={{ height: `${(bar.planned / maxMinutes) * 100}%` }}>
-                    <div className="absolute inset-x-0 bottom-0 rounded-t-[4px] bg-[#C6F36B]" style={{ height: bar.planned ? `${(bar.achieved / bar.planned) * 100}%` : 0 }} />
+                  <div className="relative w-full rounded-t-[4px] bg-line" style={{ height: `${(bar.planned / maxMinutes) * 100}%` }}>
+                    <div className="absolute inset-x-0 bottom-0 rounded-t-[4px] bg-accent" style={{ height: bar.planned ? `${(bar.achieved / bar.planned) * 100}%` : 0 }} />
                   </div>
                   <div className="text-center text-xs text-muted">{bar.day}</div>
                 </div>
@@ -248,7 +248,7 @@ export function StudentDashboard() {
             </div>
             <div className="grid gap-3 md:grid-cols-3">
               {stats.priorities.map(([subject, minutes]) => (
-                <div key={subject} className="rounded-[4px] border border-[#34312B] bg-[#161614]/90 p-4">
+                <div key={subject} className="rounded-[4px] border border-line bg-paper/90 p-4">
                   <p className="font-medium text-frost">{subject}</p>
                   <p className="mt-1 text-xs text-muted">{minutesLabel(minutes)} restantes</p>
                 </div>
@@ -269,7 +269,7 @@ export function StudentDashboard() {
               {stats.todayBlocks.map((block) => {
                 const isDone = stats.done.has(block.id);
                 return (
-                  <div key={block.id} className="flex items-start gap-3 rounded-[4px] border border-[#34312B] bg-[#201F1C]/60 p-3 text-sm text-frost">
+                  <div key={block.id} className="flex items-start gap-3 rounded-[4px] border border-line bg-surface/60 p-3 text-sm text-frost">
                     {isDone ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-mint" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted" />}
                     <span className={cn(isDone && "text-muted line-through")}>
                       {block.label}
@@ -293,13 +293,13 @@ export function StudentDashboard() {
           {stats.deadlines.length || stats.remembered.length ? (
             <div className="grid gap-3">
               {stats.remembered.map((item) => (
-                <div key={item.id} className="rounded-[4px] border border-[#34312B] bg-[#201F1C]/60 p-3 text-sm text-frost" title="Retenue par le coach">
+                <div key={item.id} className="rounded-[4px] border border-line bg-surface/60 p-3 text-sm text-frost" title="Retenue par le coach">
                   {item.label}
                   <span className="block text-xs text-muted">{item.when} · retenue par le coach</span>
                 </div>
               ))}
               {stats.deadlines.map((deadline) => (
-                <div key={deadline} className="rounded-[4px] border border-[#34312B] bg-[#201F1C]/60 p-3 text-sm text-frost">{deadline}</div>
+                <div key={deadline} className="rounded-[4px] border border-line bg-surface/60 p-3 text-sm text-frost">{deadline}</div>
               ))}
             </div>
           ) : (
@@ -315,7 +315,7 @@ export function StudentDashboard() {
           {stats.toReview.length ? (
             <div className="grid gap-3">
               {stats.toReview.map((sheet) => (
-                <Link key={sheet.id} href={`/fiches/${sheet.id}`} className="rounded-[4px] border border-[#34312B] bg-[#201F1C]/60 p-3 text-sm text-frost transition hover:bg-[#201F1C]/85">
+                <Link key={sheet.id} href={`/fiches/${sheet.id}`} className="rounded-[4px] border border-line bg-surface/60 p-3 text-sm text-frost transition hover:bg-surface/85">
                   {sheet.title}
                   <span className="block text-xs text-muted">{sheet.subject} · maîtrise {sheet.mastery}%</span>
                 </Link>

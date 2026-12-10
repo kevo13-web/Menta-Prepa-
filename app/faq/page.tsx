@@ -74,7 +74,7 @@ export default function FaqPage() {
       <section className="px-4 pb-24 sm:px-6 lg:px-8">
         <div className="mx-auto grid max-w-3xl gap-3">
           {faq.map((item) => (
-            <details key={item.q} className="group rounded-[4px] border border-[#34312B] bg-[#161614]/95 p-5 open:bg-[#1A1916]">
+            <details key={item.q} className="group rounded-[4px] border border-line bg-paper/95 p-5 open:bg-surface">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-lg font-semibold text-frost">
                 {item.q}
                 <span className="text-xl text-muted transition group-open:rotate-45" aria-hidden="true">+</span>

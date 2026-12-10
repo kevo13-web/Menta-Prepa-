@@ -39,7 +39,7 @@ export default async function GeneratedSheetPage({ params }: { params: Promise<{
   return (
     <section className="min-h-screen px-4 pb-20 pt-28 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <Link href="/fiches" className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#201F1C]/75 px-4 text-sm font-semibold text-[#9A968D] shadow-sm backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-[#201F1C]">
+        <Link href="/fiches" className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-full bg-line px-4 text-sm font-semibold text-muted shadow-sm backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-surface">
           <ChevronLeft className="h-4 w-4" /> Retour à ma bibliothèque
         </Link>
         <GeneratedSheetView

@@ -27,7 +27,7 @@ import { studyTypeLabel, type StudyTypeKey } from "@/data/frenchStudyPrograms";
 
 const workStyles = ["Sessions courtes", "Équilibré", "Blocs profonds"];
 const PROGRESS_KEY = "planning-ai-current";
-const fieldClass = "rounded-[4px] border border-[#34312B] bg-[#201F1C]/75 px-3.5 py-3 text-sm text-[#C7C5C0] outline-none transition placeholder:text-[#A9A69F] focus:border-[#34312B] focus:ring-4 focus:ring-[#34312B]/8";
+const fieldClass = "rounded-[4px] border border-line bg-surface/75 px-3.5 py-3 text-sm text-fg2 outline-none transition placeholder:text-muted focus:border-line focus:ring-4 focus:ring-line/8";
 
 const LEGACY_DEFAULTS = {
   subjectsInput: "Philosophie, Histoire, Géographie, Français, Anglais",
@@ -322,27 +322,27 @@ export function PersonalizedPlanningGenerator({ profile }: { profile: AcademicPr
   return (
     <div className="grid gap-6 xl:grid-cols-[0.78fr_1.22fr]">
       <aside className="h-fit xl:sticky xl:top-24">
-        <div className="overflow-hidden rounded-[4px] border border-[#34312B]/14 bg-[#201F1C]/78 shadow-[0_20px_60px_rgba(53,82,110,.08)] backdrop-blur-2xl">
-          <div className="bg-gradient-to-br from-[#161614] via-[#201F1C] to-[#1A1916] p-5 sm:p-6">
+        <div className="overflow-hidden rounded-[4px] border border-line/14 bg-surface/78 shadow-[0_20px_60px_rgba(var(--c-shade),.08)] backdrop-blur-2xl">
+          <div className="bg-gradient-to-br from-paper via-surface to-surface p-5 sm:p-6">
             <div className="flex items-center gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-[4px] bg-[#34322E] text-white shadow-[0_10px_26px_rgba(86,111,245,.24)]"><CalendarClock className="h-5 w-5" /></span>
-              <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#566ff5]">Menta Planner</p><h2 className="display-serif text-2xl font-semibold text-[#CFCDC9]">Ta semaine, réellement personnalisée</h2></div>
+              <span className="grid h-12 w-12 place-items-center rounded-[4px] bg-accent text-on-accent shadow-[0_10px_26px_rgba(var(--c-info),.24)]"><CalendarClock className="h-5 w-5" /></span>
+              <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-info">Menta Planner</p><h2 className="display-serif text-2xl font-semibold text-fg2">Ta semaine, réellement personnalisée</h2></div>
             </div>
-            <p className="mt-4 text-sm leading-6 text-[#A9A69E]">Ton cursus vient de ton compte. Ici, tu ajoutes seulement ce qui change cette semaine : emploi du temps, disponibilités, échéances, fatigue et objectif.</p>
+            <p className="mt-4 text-sm leading-6 text-muted">Ton cursus vient de ton compte. Ici, tu ajoutes seulement ce qui change cette semaine : emploi du temps, disponibilités, échéances, fatigue et objectif.</p>
           </div>
 
           <div className="grid gap-5 p-5 sm:p-6">
-            <section className="rounded-[4px] border border-[#34312B]/12 bg-[#141412] p-4">
+            <section className="rounded-[4px] border border-line/12 bg-paper p-4">
               <div className="flex items-center justify-between gap-3">
-                <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9A968D]">Matières reconnues pour ton profil</p><p className="mt-1 text-xs leading-5 text-[#A4A198]">Menta les déduit de ton cursus et de tes options. Tu peux corriger ou compléter la liste.</p></div>
-                <Link href="/account/cursus" className="shrink-0 text-[10px] font-bold text-[#9A968D] hover:underline">Modifier le cursus</Link>
+                <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">Matières reconnues pour ton profil</p><p className="mt-1 text-xs leading-5 text-muted">Menta les déduit de ton cursus et de tes options. Tu peux corriger ou compléter la liste.</p></div>
+                <Link href="/account/cursus" className="shrink-0 text-[10px] font-bold text-muted hover:underline">Modifier le cursus</Link>
               </div>
               <input value={subjectsInput} onChange={(event) => setSubjectsInput(event.target.value)} className={`${fieldClass} mt-3 w-full`} placeholder="Ajoute ici les matières réellement suivies" />
             </section>
 
-            <section className="rounded-[4px] border border-[#58d6b1]/20 bg-[#161513] p-4">
+            <section className="rounded-[4px] border border-success/20 bg-paper p-4">
               <div className="flex items-start justify-between gap-3">
-                <div><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#7DCFB9]"><Sparkles className="h-4 w-4" /> Analyse d’emploi du temps</div><p className="mt-1 text-xs leading-5 text-[#ACA9A1]">Écris-le, photographie-le ou importe un PDF : Menta reconstruit les créneaux fixes.</p></div>
+                <div><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-success"><Sparkles className="h-4 w-4" /> Analyse d’emploi du temps</div><p className="mt-1 text-xs leading-5 text-muted">Écris-le, photographie-le ou importe un PDF : Menta reconstruit les créneaux fixes.</p></div>
               </div>
 
               <div className="mt-4 grid grid-cols-3 gap-2">
@@ -354,86 +354,86 @@ export function PersonalizedPlanningGenerator({ profile }: { profile: AcademicPr
               {timetableMode === "text" ? (
                 <textarea value={timetableText} onChange={(event) => setTimetableText(event.target.value)} rows={4} className={`${fieldClass} mt-3 w-full resize-none`} placeholder="Indique tes cours et créneaux fixes de la semaine" />
               ) : (
-                <label className="mt-3 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-[4px] border-2 border-dashed border-[#58d6b1]/30 bg-[#201F1C]/65 p-4 text-center transition hover:bg-[#201F1C]">
-                  <Upload className="h-5 w-5 text-[#AAA79F]" />
-                  <span className="mt-2 text-xs font-bold text-[#BDBAB4]">{timetableFile ? timetableFile.name : timetableMode === "photo" ? "Choisir une photo de l’emploi du temps" : "Choisir un PDF"}</span>
-                  <span className="mt-1 text-[10px] text-[#A09C93]">{timetableMode === "photo" ? "JPG, PNG ou WebP" : "PDF · 20 Mo maximum"}</span>
+                <label className="mt-3 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-[4px] border-2 border-dashed border-success/30 bg-surface/65 p-4 text-center transition hover:bg-surface">
+                  <Upload className="h-5 w-5 text-muted" />
+                  <span className="mt-2 text-xs font-bold text-fg2">{timetableFile ? timetableFile.name : timetableMode === "photo" ? "Choisir une photo de l’emploi du temps" : "Choisir un PDF"}</span>
+                  <span className="mt-1 text-[10px] text-muted">{timetableMode === "photo" ? "JPG, PNG ou WebP" : "PDF · 20 Mo maximum"}</span>
                   <input type="file" className="hidden" accept={timetableMode === "photo" ? "image/jpeg,image/png,image/webp" : "application/pdf"} onChange={(event) => setTimetableFile(event.target.files?.[0] || null)} />
                 </label>
               )}
 
-              <button type="button" onClick={() => void analyzeTimetable()} disabled={analyzing || (timetableMode === "text" ? !timetableText.trim() : !timetableFile)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-[#47B899] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">{analyzing ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Brain className="h-3.5 w-3.5" />}{analyzing ? "Menta lit l’emploi du temps…" : "Analyser mon emploi du temps"}</button>
+              <button type="button" onClick={() => void analyzeTimetable()} disabled={analyzing || (timetableMode === "text" ? !timetableText.trim() : !timetableFile)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-success px-4 py-2 text-xs font-bold text-fg shadow-sm transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">{analyzing ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Brain className="h-3.5 w-3.5" />}{analyzing ? "Menta lit l’emploi du temps…" : "Analyser mon emploi du temps"}</button>
 
-              {analysisError ? <p className="mt-3 rounded-[4px] bg-[#191815] p-3 text-[11px] leading-5 text-[#B2B0A9]">{analysisError}</p> : null}
-              {analysis ? <div className="mt-3 rounded-[4px] border border-[#58d6b1]/18 bg-[#201F1C]/75 p-3"><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#7DCFB9]">Emploi du temps compris</span><span className="text-[10px] font-semibold text-[#A8A49C]">Confiance {Math.round(analysis.confidence * 100)}%</span></div><p className="mt-2 text-xs leading-5 text-[#B1AFA8]">{analysis.summary}</p>{analysis.warnings?.length ? <p className="mt-2 text-[10px] leading-4 text-[#CFA07D]">À vérifier : {analysis.warnings.join(" · ")}</p> : null}</div> : null}
+              {analysisError ? <p className="mt-3 rounded-[4px] bg-surface p-3 text-[11px] leading-5 text-muted">{analysisError}</p> : null}
+              {analysis ? <div className="mt-3 rounded-[4px] border border-success/18 bg-surface/75 p-3"><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold uppercase tracking-[0.13em] text-success">Emploi du temps compris</span><span className="text-[10px] font-semibold text-muted">Confiance {Math.round(analysis.confidence * 100)}%</span></div><p className="mt-2 text-xs leading-5 text-muted">{analysis.summary}</p>{analysis.warnings?.length ? <p className="mt-2 text-[10px] leading-4 text-warn">À vérifier : {analysis.warnings.join(" · ")}</p> : null}</div> : null}
             </section>
 
-            <label className="grid gap-2 text-sm font-semibold text-[#C3C1BB]">Emploi du temps reconnu / contraintes fixes
+            <label className="grid gap-2 text-sm font-semibold text-fg2">Emploi du temps reconnu / contraintes fixes
               <textarea value={courseHours} onChange={(event) => setCourseHours(event.target.value)} rows={3} className={`${fieldClass} resize-none`} placeholder="Les cours analysés apparaissent ici et restent modifiables." />
             </label>
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-              <label className="grid gap-2 text-sm font-semibold text-[#C3C1BB]">Style de travail
+              <label className="grid gap-2 text-sm font-semibold text-fg2">Style de travail
                 <select value={workStyle} onChange={(event) => setWorkStyle(event.target.value)} className={fieldClass}>{workStyles.map((item) => <option key={item}>{item}</option>)}</select>
               </label>
-              <label className="grid gap-2 text-sm font-semibold text-[#C3C1BB]">Disponibilités de travail
+              <label className="grid gap-2 text-sm font-semibold text-fg2">Disponibilités de travail
                 <textarea value={freeHours} onChange={(event) => setFreeHours(event.target.value)} rows={2} className={`${fieldClass} resize-none`} placeholder="Indique les créneaux où tu peux réellement travailler" />
               </label>
             </div>
 
-            <label className="grid gap-2 text-sm font-semibold text-[#C3C1BB]">Échéances prioritaires
+            <label className="grid gap-2 text-sm font-semibold text-fg2">Échéances prioritaires
               <textarea value={deadlines} onChange={(event) => setDeadlines(event.target.value)} rows={2} className={`${fieldClass} resize-none`} placeholder="Contrôles, devoirs, oraux, concours, dossiers ou autres échéances" />
             </label>
 
             <div>
-              <div className="mb-2 flex items-center justify-between text-sm font-semibold text-[#C3C1BB]"><span>Niveau de fatigue</span><span className="inline-flex items-center gap-1 rounded-full bg-[#191815] px-2.5 py-1 text-xs text-[#CE927E]"><BatteryMedium className="h-3.5 w-3.5" /> {fatigue}/5</span></div>
-              <div className="grid grid-cols-5 gap-2">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" onClick={() => setFatigue(value)} className={`min-h-10 rounded-[4px] border text-sm font-bold transition ${fatigue === value ? "border-[#ff9768]/40 bg-[#191815] text-[#CF917D] shadow-sm" : "border-[#34312B] bg-[#141412] text-[#9C9990] hover:border-[#34312B]"}`}>{value}</button>)}</div>
-              <div className="mt-1.5 flex justify-between text-[10px] text-[#A6A39A]"><span>Très en forme</span><span>Épuisé</span></div>
+              <div className="mb-2 flex items-center justify-between text-sm font-semibold text-fg2"><span>Niveau de fatigue</span><span className="inline-flex items-center gap-1 rounded-full bg-line px-2.5 py-1 text-xs text-warn"><BatteryMedium className="h-3.5 w-3.5" /> {fatigue}/5</span></div>
+              <div className="grid grid-cols-5 gap-2">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" onClick={() => setFatigue(value)} className={`min-h-10 rounded-[4px] border text-sm font-bold transition ${fatigue === value ? "border-warn/40 bg-surface text-warn shadow-sm" : "border-line bg-paper text-muted hover:border-line"}`}>{value}</button>)}</div>
+              <div className="mt-1.5 flex justify-between text-[10px] text-muted"><span>Très en forme</span><span>Épuisé</span></div>
             </div>
 
-            <label className="grid gap-2 text-sm font-semibold text-[#C3C1BB]">Objectif de la semaine
+            <label className="grid gap-2 text-sm font-semibold text-fg2">Objectif de la semaine
               <textarea value={goal} onChange={(event) => setGoal(event.target.value)} rows={3} className={`${fieldClass} resize-none`} placeholder="Ce que tu veux absolument avoir accompli d’ici la fin de la semaine" />
             </label>
 
-            {error ? <div className="rounded-[4px] border border-[#ff9768]/30 bg-[#191815] p-3 text-xs leading-5 text-[#B2B0A9]">{error}</div> : null}
+            {error ? <div className="rounded-[4px] border border-warn/30 bg-surface p-3 text-xs leading-5 text-muted">{error}</div> : null}
 
-            <button type="button" onClick={() => void generatePlan()} disabled={loading || subjects.length === 0 || !freeHours.trim() || !goal.trim() || !profileTrack.trim()} className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-[4px] bg-[#C6F36B] px-5 py-3.5 text-sm font-bold text-[#141311] shadow-[0_14px_30px_rgba(86,111,245,.25)] transition hover:-translate-y-0.5 hover:bg-[#D4F78A] disabled:cursor-not-allowed disabled:opacity-55">{loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 transition group-hover:rotate-12" />}{loading ? "Menta construit ta semaine…" : plan ? "Réoptimiser ma semaine" : "Générer mon planning IA"}</button>
+            <button type="button" onClick={() => void generatePlan()} disabled={loading || subjects.length === 0 || !freeHours.trim() || !goal.trim() || !profileTrack.trim()} className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-[4px] bg-accent px-5 py-3.5 text-sm font-bold text-on-accent shadow-[0_14px_30px_rgba(var(--c-info),.25)] transition hover:-translate-y-0.5 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-55">{loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 transition group-hover:rotate-12" />}{loading ? "Menta construit ta semaine…" : plan ? "Réoptimiser ma semaine" : "Générer mon planning IA"}</button>
           </div>
         </div>
       </aside>
 
       <main className="min-w-0 space-y-5">
         {loading ? (
-          <div className="overflow-hidden rounded-[4px] border border-[#34312B]/15 bg-gradient-to-br from-[#161614] via-[#201F1C] to-[#1A1916] p-7 shadow-[0_20px_60px_rgba(53,82,110,.08)]">
-            <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-[4px] bg-[#34322E] text-white"><Brain className="h-5 w-5 animate-pulse" /></span><div><p className="text-xs font-bold uppercase tracking-[0.17em] text-[#566ff5]">Analyse stratégique</p><h2 className="display-serif text-2xl font-semibold text-[#CFCDC9]">Menta arbitre tes priorités</h2></div></div>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">{["Lecture de ton profil", "Priorisation de tes échéances", "Équilibrage charge / récupération"].map((label, index) => <div key={label} className="rounded-[4px] bg-[#201F1C]/75 p-4 text-sm font-semibold text-[#ACA9A1] shadow-sm"><span className="mb-2 block text-xs font-bold text-[#566ff5]">0{index + 1}</span>{label}</div>)}</div>
+          <div className="overflow-hidden rounded-[4px] border border-line/15 bg-gradient-to-br from-paper via-surface to-surface p-7 shadow-[0_20px_60px_rgba(var(--c-shade),.08)]">
+            <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-[4px] bg-accent text-on-accent"><Brain className="h-5 w-5 animate-pulse" /></span><div><p className="text-xs font-bold uppercase tracking-[0.17em] text-info">Analyse stratégique</p><h2 className="display-serif text-2xl font-semibold text-fg2">Menta arbitre tes priorités</h2></div></div>
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">{["Lecture de ton profil", "Priorisation de tes échéances", "Équilibrage charge / récupération"].map((label, index) => <div key={label} className="rounded-[4px] bg-surface/75 p-4 text-sm font-semibold text-muted shadow-sm"><span className="mb-2 block text-xs font-bold text-info">0{index + 1}</span>{label}</div>)}</div>
           </div>
         ) : plan ? (
           <div className="space-y-5">
-            <section className="relative overflow-hidden rounded-[4px] border border-[#34312B]/14 bg-gradient-to-br from-[#191815] via-[#201F1C] to-[#1A1916] p-6 shadow-[0_20px_60px_rgba(53,82,110,.08)] sm:p-7">
-              <div className="absolute right-[-80px] top-[-90px] h-64 w-64 rounded-full bg-[#32CD9F]/12 blur-3xl" />
+            <section className="relative overflow-hidden rounded-[4px] border border-line/14 bg-gradient-to-br from-surface via-surface to-surface p-6 shadow-[0_20px_60px_rgba(var(--c-shade),.08)] sm:p-7">
+              <div className="absolute right-[-80px] top-[-90px] h-64 w-64 rounded-full bg-success/12 blur-3xl" />
               <div className="relative flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                <div className="max-w-2xl"><div className="flex flex-wrap gap-2"><span className="inline-flex items-center gap-2 rounded-full bg-[#201F1C]/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.17em] text-[#9A968D] shadow-sm"><Zap className="h-3.5 w-3.5" /> Stratégie Menta AI</span><span className="rounded-full bg-[#201F1C]/80 px-3 py-1.5 text-[10px] font-bold text-[#B0ADA6] shadow-sm">{profileType}{profileTrack ? ` · ${profileTrack}` : ""}</span></div><h2 className="mt-4 display-serif text-3xl font-semibold leading-tight text-[#D3D1CD] sm:text-4xl">{plan.summary}</h2><p className="mt-3 text-sm leading-6 text-[#AAA79F]">{plan.strategy}</p></div>
-                <div className="flex shrink-0 flex-wrap gap-2"><button type="button" onClick={() => void copyPlan()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#34312B]/15 bg-[#201F1C]/78 px-4 py-2 text-xs font-bold text-[#9A968D] shadow-sm transition hover:-translate-y-0.5"><Clipboard className="h-3.5 w-3.5" /> {copied ? "Copié" : "Copier"}</button><button type="button" onClick={() => setCustomizing((value) => !value)} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold shadow-sm transition hover:-translate-y-0.5 ${customizing ? "bg-[#47B899] text-white" : "border border-[#F2F1EC]/20 bg-[#201F1C]/78 text-[#7DCFB9]"}`}><Pencil className="h-3.5 w-3.5" /> {customizing ? "Terminer" : "Personnaliser"}</button><button type="button" onClick={() => void generatePlan()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#34322E] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5"><RefreshCw className="h-3.5 w-3.5" /> Rééquilibrer</button></div>
+                <div className="max-w-2xl"><div className="flex flex-wrap gap-2"><span className="inline-flex items-center gap-2 rounded-full bg-line px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.17em] text-muted shadow-sm"><Zap className="h-3.5 w-3.5" /> Stratégie Menta AI</span><span className="rounded-full bg-line px-3 py-1.5 text-[10px] font-bold text-muted shadow-sm">{profileType}{profileTrack ? ` · ${profileTrack}` : ""}</span></div><h2 className="mt-4 display-serif text-3xl font-semibold leading-tight text-fg2 sm:text-4xl">{plan.summary}</h2><p className="mt-3 text-sm leading-6 text-muted">{plan.strategy}</p></div>
+                <div className="flex shrink-0 flex-wrap gap-2"><button type="button" onClick={() => void copyPlan()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line/15 bg-surface/78 px-4 py-2 text-xs font-bold text-muted shadow-sm transition hover:-translate-y-0.5"><Clipboard className="h-3.5 w-3.5" /> {copied ? "Copié" : "Copier"}</button><button type="button" onClick={() => setCustomizing((value) => !value)} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold shadow-sm transition hover:-translate-y-0.5 ${customizing ? "bg-success text-fg" : "border border-fg/20 bg-surface/78 text-success"}`}><Pencil className="h-3.5 w-3.5" /> {customizing ? "Terminer" : "Personnaliser"}</button><button type="button" onClick={() => void generatePlan()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-sm transition hover:-translate-y-0.5"><RefreshCw className="h-3.5 w-3.5" /> Rééquilibrer</button></div>
               </div>
 
               <div className="relative mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><Metric icon={<TrendingUp className="h-4 w-4" />} label="Progression" value={`${progress}%`} note={`${completedWork}/${workBlocks.length} blocs`} /><Metric icon={<Clock3 className="h-4 w-4" />} label="Travail prévu" value={`${plan.weekly_hours} h`} note="hors cours" /><Metric icon={<BatteryMedium className="h-4 w-4" />} label="Charge" value={titleCase(plan.workload)} note={`fatigue ${fatigue}/5`} /><Metric icon={<Target className="h-4 w-4" />} label="Priorité absolue" value={plan.priority} note="à sécuriser d’abord" compact /></div>
             </section>
 
-            {customizing ? <div className="rounded-[4px] border border-[#58d6b1]/22 bg-[#1A1916] px-4 py-3 text-xs leading-5 text-[#BEBBB5]"><strong>Mode personnalisation.</strong> Clique sur un jour pour modifier les blocs. Les changements restent liés à ton compte.</div> : null}
+            {customizing ? <div className="rounded-[4px] border border-success/22 bg-surface px-4 py-3 text-xs leading-5 text-fg2"><strong>Mode personnalisation.</strong> Clique sur un jour pour modifier les blocs. Les changements restent liés à ton compte.</div> : null}
 
             <section className="grid gap-4 lg:grid-cols-[1.15fr_.85fr]">
-              <div className="rounded-[4px] border border-[#58d6b1]/22 bg-[#1A1916] p-5 shadow-[0_14px_40px_rgba(53,82,110,.05)]"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-[#7DCFB9]"><CheckCircle2 className="h-4 w-4" /> Aujourd’hui · {today}</div>{nextTask ? <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-semibold text-[#B1AFA8]">Prochain bloc recommandé</p><h3 className="mt-1 display-serif text-2xl font-semibold text-[#CFCDC9]">{nextTask.label}</h3><p className="mt-2 text-sm text-[#B1AFA8]">{nextTask.time} · {nextTask.duration} min{nextTask.subject ? ` · ${nextTask.subject}` : ""}</p></div><Link href="/focus" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[4px] bg-[#43BC9A] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5"><Zap className="h-4 w-4" /> Commencer en Focus</Link></div> : <p className="mt-4 text-sm leading-6 text-[#B6B3AC]">Aucun bloc de travail restant pour aujourd’hui.</p>}</div>
-              <div className="rounded-[4px] border border-[#ffd665]/32 bg-[#1A1916] p-5 shadow-[0_14px_40px_rgba(53,82,110,.04)]"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-[#DBC270]"><Sparkles className="h-4 w-4" /> Coaching</div><div className="mt-3 space-y-2">{plan.coaching.map((item) => <p key={item} className="text-xs leading-5 text-[#BFBCB6]">• {item}</p>)}</div></div>
+              <div className="rounded-[4px] border border-success/22 bg-surface p-5 shadow-[0_14px_40px_rgba(var(--c-shade),.05)]"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-success"><CheckCircle2 className="h-4 w-4" /> Aujourd’hui · {today}</div>{nextTask ? <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-semibold text-muted">Prochain bloc recommandé</p><h3 className="mt-1 display-serif text-2xl font-semibold text-fg2">{nextTask.label}</h3><p className="mt-2 text-sm text-muted">{nextTask.time} · {nextTask.duration} min{nextTask.subject ? ` · ${nextTask.subject}` : ""}</p></div><Link href="/focus" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[4px] bg-success px-4 py-2.5 text-sm font-bold text-fg shadow-sm transition hover:-translate-y-0.5"><Zap className="h-4 w-4" /> Commencer en Focus</Link></div> : <p className="mt-4 text-sm leading-6 text-muted">Aucun bloc de travail restant pour aujourd’hui.</p>}</div>
+              <div className="rounded-[4px] border border-sun/32 bg-surface p-5 shadow-[0_14px_40px_rgba(var(--c-shade),.04)]"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-sun"><Sparkles className="h-4 w-4" /> Coaching</div><div className="mt-3 space-y-2">{plan.coaching.map((item) => <p key={item} className="text-xs leading-5 text-fg2">• {item}</p>)}</div></div>
             </section>
 
             <CalendarWeek days={plan.days} completedIds={completedIds} onToggle={toggleBlock} today={today} editable={customizing} onDaysChange={updateDays} />
           </div>
         ) : (
-          <div className="rounded-[4px] border border-[#34312B]/12 bg-[#201F1C]/70 p-8 text-center shadow-[0_18px_50px_rgba(53,82,110,.06)]">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-[4px] bg-[#161614] text-[#566ff5]"><Brain className="h-6 w-6" /></span>
-            <h2 className="mt-4 display-serif text-2xl font-semibold text-[#CFCDC9]">Menta connaît déjà ton cursus.</h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#A4A199]">Renseigne seulement ta semaine réelle. Le planning sera construit à partir de ton profil académique, de tes matières, de tes échéances et de ta bibliothèque Menta.</p>
+          <div className="rounded-[4px] border border-line/12 bg-surface/70 p-8 text-center shadow-[0_18px_50px_rgba(var(--c-shade),.06)]">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-[4px] bg-paper text-info"><Brain className="h-6 w-6" /></span>
+            <h2 className="mt-4 display-serif text-2xl font-semibold text-fg2">Menta connaît déjà ton cursus.</h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted">Renseigne seulement ta semaine réelle. Le planning sera construit à partir de ton profil académique, de tes matières, de tes échéances et de ta bibliothèque Menta.</p>
           </div>
         )}
       </main>
@@ -442,9 +442,9 @@ export function PersonalizedPlanningGenerator({ profile }: { profile: AcademicPr
 }
 
 function SourceButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
-  return <button type="button" onClick={onClick} className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[4px] border px-2 py-2 text-[11px] font-bold transition ${active ? "border-[#F2F1EC]/35 bg-[#201F1C] text-[#7DCFB9] shadow-sm" : "border-[#34312B] bg-[#201F1C]/45 text-[#A3A097] hover:bg-[#201F1C]"}`}>{icon}{label}</button>;
+  return <button type="button" onClick={onClick} className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[4px] border px-2 py-2 text-[11px] font-bold transition ${active ? "border-fg/35 bg-surface text-success shadow-sm" : "border-line bg-surface/45 text-muted hover:bg-surface"}`}>{icon}{label}</button>;
 }
 
 function Metric({ icon, label, value, note, compact = false }: { icon: React.ReactNode; label: string; value: string; note: string; compact?: boolean }) {
-  return <div className="rounded-[4px] border border-white/10 bg-[#201F1C]/72 p-4 shadow-sm"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#9F9B92]">{icon}{label}</div><p className={`mt-2 font-bold text-[#C7C5C0] ${compact ? "text-sm leading-5" : "text-2xl"}`}>{value}</p><p className="mt-1 text-[10px] text-[#A09D94]">{note}</p></div>;
+  return <div className="rounded-[4px] border border-fg/10 bg-surface/72 p-4 shadow-sm"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">{icon}{label}</div><p className={`mt-2 font-bold text-fg2 ${compact ? "text-sm leading-5" : "text-2xl"}`}>{value}</p><p className="mt-1 text-[10px] text-muted">{note}</p></div>;
 }
