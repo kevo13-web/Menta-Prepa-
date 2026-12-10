@@ -164,6 +164,13 @@ export async function updateCurriculum(formData: FormData) {
     redirect(`/account/cursus?error=${encodeURIComponent("Impossible d’enregistrer le cursus.")}`);
   }
 
+  const { data: learner, error: learnerError } = await supabase
+    .from("learner_profiles")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!learner && !learnerError) redirect("/account/profil-menta?welcome=1");
+
   redirect("/account?cursus=updated");
 }
 
