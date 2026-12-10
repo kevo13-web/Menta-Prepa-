@@ -22,6 +22,16 @@ export async function GET(request: Request) {
         if (!profile?.study_type) {
           return NextResponse.redirect(new URL("/account/cursus", url.origin));
         }
+
+        const { data: learner, error: learnerError } = await supabase
+          .from("learner_profiles")
+          .select("user_id")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (!learner && !learnerError) {
+          return NextResponse.redirect(new URL("/account/profil-menta?welcome=1", url.origin));
+        }
       }
       return NextResponse.redirect(new URL(next, url.origin));
     }
