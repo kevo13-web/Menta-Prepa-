@@ -6,8 +6,9 @@ import { BookOpen, Brain, CheckCircle2, ExternalLink, GraduationCap, Loader2, Me
 
 type Mode = "mentor" | "method" | "oral" | "exam" | "organization";
 type CoachSource = { id: string; title: string; organization: string; url: string; kind: "evidence" | "directory"; year?: number };
-type CoachAction = { label: string; detail: string; kind: "focus" | "planning" | "fiches" | "none" };
-type CoachMessage = { id: string; role: "user" | "assistant"; content: string; sources?: CoachSource[]; actions?: CoachAction[]; created_at?: string; uncertainty?: string; follow_up?: string };
+type CoachAction = { label: string; detail: string; kind: "focus" | "planning" | "fiches" | "revisions" | "none" };
+type MemorySaved = { remembered: { kind: string; content: string }[]; resolved: number; cards: { notion: string; due_on: string }[] };
+type CoachMessage = { id: string; role: "user" | "assistant"; content: string; sources?: CoachSource[]; actions?: CoachAction[]; created_at?: string; uncertainty?: string; follow_up?: string; memory?: MemorySaved | null };
 type CoachSession = { id: string; title: string; mode: Mode; use_academic_context: boolean; updated_at: string };
 type CoachProfile = { study_type?: string | null; study_track?: string | null; school_level?: string | null; specialties?: string[] | null; study_options?: string[] | null };
 type CoachQuota = { used: number; limit: number; month?: string };
@@ -30,7 +31,7 @@ const errors: Record<string, string> = {
   SESSION_NOT_FOUND: "Cette conversation n'est plus disponible sur ton compte.",
   AI_UNAVAILABLE: "L'IA est momentanément indisponible. Ton message n'a pas été décompté ; tu peux réessayer.",
 };
-const actionHrefs: Record<string, string> = { focus: "/focus", planning: "/planning", fiches: "/fiches" };
+const actionHrefs: Record<string, string> = { focus: "/focus", planning: "/planning", fiches: "/fiches", revisions: "/dashboard#revisions" };
 
 async function readResponse(response: Response) {
   const data = await response.json().catch(() => ({}));
@@ -166,8 +167,9 @@ export function CoachChat() {
               <div className="whitespace-pre-wrap break-words">{message.content}</div>
               {message.uncertainty && <p className="mt-3 rounded-[4px] bg-[#1A1916] px-3 py-2 text-xs leading-5 text-[#D3BA78]">À vérifier : {message.uncertainty}</p>}
               {!!message.sources?.length && <div className="mt-4 border-t border-[#34312B] pt-3"><p className="mb-2 text-xs font-bold text-[#A6A39A]">Sources utilisées</p>{message.sources.map((source) => <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer" className="mb-2 flex items-start gap-2 text-xs leading-5 text-[#9A968D] hover:underline"><ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{source.title} · {source.organization}{source.year ? ` (${source.year})` : ""}</span></a>)}</div>}
-              {!!message.actions?.length && <div className="mt-4 space-y-2">{message.actions.filter((action) => action.label).map((action, index) => <div key={`${action.label}-${index}`} className="rounded-[4px] bg-[#161513] p-3"><p className="text-xs font-semibold text-[#C6C4BF]">{action.label}</p><p className="mt-1 text-xs leading-5 text-[#A9A69F]">{action.detail}</p>{actionHrefs[action.kind] && <Link href={actionHrefs[action.kind]} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#9A968D]">Ouvrir {action.kind === "fiches" ? "mes fiches" : action.kind === "planning" ? "mon planning" : "Focus"} →</Link>}</div>)}</div>}
+              {!!message.actions?.length && <div className="mt-4 space-y-2">{message.actions.filter((action) => action.label).map((action, index) => <div key={`${action.label}-${index}`} className="rounded-[4px] bg-[#161513] p-3"><p className="text-xs font-semibold text-[#C6C4BF]">{action.label}</p><p className="mt-1 text-xs leading-5 text-[#A9A69F]">{action.detail}</p>{actionHrefs[action.kind] && <Link href={actionHrefs[action.kind]} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#9A968D]">Ouvrir {action.kind === "fiches" ? "mes fiches" : action.kind === "planning" ? "mon planning" : action.kind === "revisions" ? "mes révisions" : "Focus"} →</Link>}</div>)}</div>}
               {message.follow_up && <p className="mt-3 text-xs italic text-[#A3A097]">{message.follow_up}</p>}
+              {!!(message.memory?.remembered.length || message.memory?.cards.length) && <div className="mt-3 rounded-[4px] border border-dashed border-[#34312B] px-3 py-2 text-xs leading-5 text-[#9A968D]"><p className="flex items-center gap-1.5 font-semibold text-[#B5B2AA]"><Brain className="h-3.5 w-3.5" /> Noté pour la suite</p>{message.memory!.remembered.map((item, index) => <p key={`m-${index}`}>· {item.content}</p>)}{message.memory!.cards.map((card, index) => <p key={`c-${index}`}>· Carte de révision : {card.notion}</p>)}<Link href="/account/memoire" className="mt-1 inline-block font-semibold hover:underline">Voir ou modifier ce que Menta retient →</Link></div>}
             </div></div>)}
             {busy && <div className="flex items-center gap-2 text-sm text-[#A3A097]"><Loader2 className="h-4 w-4 animate-spin" /> Menta prépare une réponse adaptée…</div>}
             <div ref={messagesEnd} />

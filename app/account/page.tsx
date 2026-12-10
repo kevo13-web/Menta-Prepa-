@@ -126,6 +126,22 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
               </Link>
             </div>
           </div>
+
+          <div className="rounded-[4px] border border-[#34312B] bg-[#201F1C]/70 p-6 shadow-sm md:col-span-2">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-[4px] bg-[#1C1B18] text-[#566ff5]"><Brain className="h-5 w-5" /></span>
+                <div>
+                  <p className="text-sm text-muted">Mémoire du coach</p>
+                  <h2 className="font-serif text-2xl text-frost">Ce que Menta retient de toi</h2>
+                  <p className="mt-1 text-sm text-[#A6A39A]">Échéances, objectifs, erreurs qui reviennent et cartes de révision. Tu peux tout voir et tout effacer.</p>
+                </div>
+              </div>
+              <Link href="/account/memoire" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[4px] border border-[#34312B] px-5 py-2.5 text-sm font-semibold text-frost transition hover:bg-[#201F1C]">
+                Voir la mémoire
+              </Link>
+            </div>
+          </div>
         </div>
 
         <form action={signOut} className="mt-8">

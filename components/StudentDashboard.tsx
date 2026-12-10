@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BookOpen, CalendarDays, CheckCircle2, Circle, Target, TimerReset, TrendingUp } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { PremiumButton } from "@/components/PremiumButton";
+import { ReviewSession } from "@/components/ReviewSession";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +35,10 @@ type Sheet = { id: string; title: string; subject: string; mastery: number };
 type State =
   | { status: "loading" }
   | { status: "anonymous" }
-  | { status: "ready"; saved: Persisted | null; sheets: Sheet[] };
+  | { status: "ready"; saved: Persisted | null; sheets: Sheet[]; remembered: Remembered[] };
+
+// Échéances retenues par le coach (table learner_memory, kind « echeance »).
+type Remembered = { id: string; subject: string; content: string; due_on: string };
 
 const weekdayIndex: Record<string, number> = { lundi: 0, mardi: 1, mercredi: 2, jeudi: 3, vendredi: 4, samedi: 5, dimanche: 6 };
 
@@ -78,12 +82,13 @@ export function StudentDashboard() {
         if (!cancelled) setState({ status: "anonymous" });
         return;
       }
-      const [progress, sheets] = await Promise.all([
+      const [progress, sheets, remembered] = await Promise.all([
         supabase.from("user_progress").select("value").eq("user_id", user.id).eq("key", PROGRESS_KEY).maybeSingle(),
         supabase.from("study_sheets").select("id, title, subject, mastery").eq("user_id", user.id).order("mastery", { ascending: true }).limit(200),
+        supabase.from("learner_memory").select("id, subject, content, due_on").eq("user_id", user.id).eq("status", "active").eq("kind", "echeance").gte("due_on", localDateKey()).order("due_on").limit(6),
       ]);
       if (!cancelled) {
-        setState({ status: "ready", saved: (progress.data?.value as Persisted | null) ?? null, sheets: (sheets.data as Sheet[] | null) ?? [] });
+        setState({ status: "ready", saved: (progress.data?.value as Persisted | null) ?? null, sheets: (sheets.data as Sheet[] | null) ?? [], remembered: (remembered.data as Remembered[] | null) ?? [] });
       }
     };
     void load();
@@ -118,6 +123,11 @@ export function StudentDashboard() {
       .map((item) => item.trim())
       .filter(Boolean)
       .slice(0, 5);
+    const remembered = state.remembered.map((item) => ({
+      id: item.id,
+      label: item.content,
+      when: new Date(`${item.due_on}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }),
+    }));
 
     const today = findToday(days);
     const todayBlocks = today ? today.blocks.filter(isWork) : [];
@@ -137,6 +147,7 @@ export function StudentDashboard() {
       bars,
       priorities,
       deadlines,
+      remembered,
       todayBlocks,
       done,
       sheetCount: sheets.length,
@@ -168,6 +179,8 @@ export function StudentDashboard() {
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
       <div className="grid content-start gap-5">
+        <ReviewSession />
+
         {!stats.hasPlan ? (
           <GlassCard className="p-6">
             <h2 className="font-serif text-xl font-semibold text-frost">Tu n’as pas encore de planning cette semaine.</h2>
@@ -277,8 +290,14 @@ export function StudentDashboard() {
             <CalendarDays className="h-5 w-5 text-mint" />
             <h2 className="font-serif text-xl font-semibold text-frost">Tes échéances</h2>
           </div>
-          {stats.deadlines.length ? (
+          {stats.deadlines.length || stats.remembered.length ? (
             <div className="grid gap-3">
+              {stats.remembered.map((item) => (
+                <div key={item.id} className="rounded-[4px] border border-[#34312B] bg-[#201F1C]/60 p-3 text-sm text-frost" title="Retenue par le coach">
+                  {item.label}
+                  <span className="block text-xs text-muted">{item.when} · retenue par le coach</span>
+                </div>
+              ))}
               {stats.deadlines.map((deadline) => (
                 <div key={deadline} className="rounded-[4px] border border-[#34312B] bg-[#201F1C]/60 p-3 text-sm text-frost">{deadline}</div>
               ))}

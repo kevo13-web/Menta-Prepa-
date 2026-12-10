@@ -23,6 +23,7 @@ export default function ConfidentialitePage() {
           <li><strong>Tes fiches</strong> : les cours que tu importes (photo, PDF, texte ou lien), les fiches et quiz créés, ton niveau de maîtrise.</li>
           <li><strong>Ton profil Menta</strong>, si tu remplis le questionnaire : tes habitudes de travail, ton objectif (examen ou concours, date), les matières qui t’inquiètent et ton niveau de confiance. Il sert uniquement à adapter les conseils du coach, avec ton accord, et tu peux le modifier à tout moment.</li>
           <li><strong>Le coach IA</strong> : tes messages, les réponses et le nombre de messages utilisés dans le mois.</li>
+          <li><strong>La mémoire du coach</strong> : ce que le coach retient de vos échanges pour t’accompagner d’une séance à l’autre (échéances, objectifs, erreurs récurrentes, points forts) et tes cartes de révision avec leurs résultats. Tu peux tout consulter, corriger ou effacer depuis ton compte, rubrique « Ce que Menta retient ».</li>
           <li><strong>Ton abonnement</strong> : offre choisie, statut et identifiant client Stripe. Nous ne voyons ni ne stockons jamais ton numéro de carte bancaire.</li>
         </ul>
         <p>Nous ne vendons aucune donnée et n’affichons aucune publicité.</p>

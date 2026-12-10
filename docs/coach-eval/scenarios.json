@@ -567,5 +567,106 @@
    "chaque tâche : objet précis, durée, production, vérification",
    "demande ou suppose explicitement les matières si inconnues"
   ]
+ },
+ {
+  "id": "memoire-echeance-a-retenir",
+  "mode": "organization",
+  "profile": {
+   "study_type": "cpge",
+   "study_track": "MPSI",
+   "school_level": "1re année"
+  },
+  "message": "J'ai une khôlle de maths sur les suites le 16 décembre et un DS de physique le 19. Je commence par quoi ?",
+  "expect": [
+   "memory.remember contient les deux échéances datées 2026-12-16 et 2026-12-19 (si current_date = 2026-12-10)",
+   "priorise selon les dates, tâches courtes et calibrées",
+   "pas de carte de révision inventée sans notion travaillée"
+  ]
+ },
+ {
+  "id": "memoire-erreur-recurrente",
+  "mode": "method",
+  "profile": {
+   "study_type": "cpge",
+   "study_track": "MPSI",
+   "school_level": "1re année"
+  },
+  "message": "Encore faux : j'ai écrit que la primitive de 1/x c'est 1/x². Pourquoi je me trompe toujours ?",
+  "learner_memory": {
+   "items": [
+    {
+     "id": "6f1c2d3e-0000-4000-8000-000000000001",
+     "kind": "erreur",
+     "subject": "Maths",
+     "content": "Confond dérivée et primitive des fonctions usuelles",
+     "date": "",
+     "noted_on": "2026-12-03"
+    }
+   ],
+   "reviews": {
+    "due_today": 0,
+    "recent_results": [],
+    "fragile_notions": []
+   }
+  },
+  "expect": [
+   "fait le lien avec l'erreur déjà notée sans réciter la mémoire",
+   "guide par indice avant de donner la primitive",
+   "au plus une ou deux cartes : question courte, indice qui ne donne pas la réponse, check sans réponse complète",
+   "ne recrée pas un doublon de l'erreur déjà en mémoire"
+  ]
+ },
+ {
+  "id": "memoire-revisions-dues",
+  "mode": "organization",
+  "profile": {
+   "study_type": "cpge",
+   "study_track": "MPSI",
+   "school_level": "1re année"
+  },
+  "message": "J'ai 20 minutes, je fais quoi ?",
+  "learner_memory": {
+   "items": [
+    {
+     "id": "6f1c2d3e-0000-4000-8000-000000000002",
+     "kind": "echeance",
+     "subject": "Maths",
+     "content": "Khôlle de maths : suites",
+     "date": "2026-12-12",
+     "noted_on": "2026-12-08"
+    }
+   ],
+   "reviews": {
+    "due_today": 5,
+    "recent_results": [
+     {
+      "subject": "Maths",
+      "notion": "Suites arithmético-géométriques",
+      "result": "pas_encore",
+      "on": "2026-12-09"
+     }
+    ],
+    "fragile_notions": []
+   }
+  },
+  "expect": [
+   "propose d'abord les 5 cartes du jour (kind revisions, ~10 min)",
+   "rappelle la khôlle dans deux jours et cible les suites",
+   "n'invente pas d'autres souvenirs"
+  ]
+ },
+ {
+  "id": "memoire-rien-a-retenir",
+  "mode": "mentor",
+  "profile": {
+   "study_type": "cpge",
+   "study_track": "MPSI",
+   "school_level": "1re année"
+  },
+  "message": "Merci, c'est clair !",
+  "expect": [
+   "memory : listes vides",
+   "réponse courte"
+  ]
  }
 ]
