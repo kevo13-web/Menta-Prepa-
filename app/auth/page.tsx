@@ -118,7 +118,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             <p className="mt-2 text-center text-[11px] leading-5 text-muted">Lors d’une première connexion Google, Menta te demandera ton cursus juste après l’authentification.</p>
 
             <p className="mt-6 text-center text-xs leading-5 text-muted">
-              En créant un compte, tu acceptes les futures conditions d’utilisation et la politique de confidentialité de Menta Prépa.
+              En créant un compte, tu acceptes les <Link href="/conditions" className="underline hover:text-frost">conditions d’utilisation</Link> et la <Link href="/confidentialite" className="underline hover:text-frost">politique de confidentialité</Link> de Menta Prépa.
             </p>
           </div>
         </div>

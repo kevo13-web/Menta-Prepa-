@@ -75,7 +75,7 @@ export default function FocusPage() {
   useEffect(() => {
     document.title = running ? `${formatPomodoroTime(secondsLeft)} · Menta Focus` : "Focus · Menta Prépa";
     return () => {
-      document.title = "Menta Prépa | Stratégie mentale du travail étudiant";
+      document.title = "Mode Focus | Menta Prépa";
     };
   }, [running, secondsLeft]);
 

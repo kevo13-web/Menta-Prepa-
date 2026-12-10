@@ -11,10 +11,23 @@ import { Navbar } from "@/components/Navbar";
 import { PomodoroProvider } from "@/components/PomodoroProvider";
 import { FocusAudioControls } from "@/components/FocusAudioControls";
 
+const SITE_TITLE = "Menta Prépa — Planning, fiches et coach IA pour la prépa";
+const SITE_DESCRIPTION =
+  "Menta Prépa organise ta prépa : un planning qui s’adapte à ta semaine, des fiches et quiz créés depuis tes cours, un coach IA et un minuteur Focus. Gratuit pour commencer.";
+
 export const metadata: Metadata = {
-  title: "Menta Prépa | Stratégie mentale du travail étudiant",
-  description:
-    "Menta Prépa transforme les emplois du temps en systèmes de travail clairs, disciplinés et intelligents pour les étudiants ambitieux.",
+  metadataBase: new URL("https://menta-prepa.vercel.app"),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "Menta Prépa",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/menta-prepa-hero.png", alt: "Menta Prépa" }],
+  },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: ["/menta-prepa-hero.png"] },
 };
 
 export default function RootLayout({
