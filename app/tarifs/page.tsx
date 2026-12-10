@@ -16,8 +16,8 @@ export default function TarifsPage() {
           <div className="mt-10 grid gap-4 lg:grid-cols-3">
             {pricingPlans.map((plan, index) => (
               <Reveal key={plan.name} delay={index * 0.06}>
-                <div className={`h-full rounded-[4px] border p-6 shadow-sm ${plan.featured ? "border-[#F2F1EC]/35 bg-[#262420]" : "border-[#34312B]/10 bg-[#262420]/60"}`}>
-                  <div className="flex items-start justify-between gap-4"><div><h3 className="text-xl font-semibold text-frost">{plan.name}</h3><p className="mt-2 text-sm text-muted">{plan.description}</p></div>{plan.featured ? <span className="rounded-full bg-[#262420] px-3 py-1 text-xs font-semibold text-white">Conseillé</span> : null}</div>
+                <div className={`h-full rounded-[4px] border p-6 shadow-sm ${plan.featured ? "border-[#181714]/35 bg-[#FCFBF9]" : "border-[#E4DED2]/10 bg-[#FCFBF9]/60"}`}>
+                  <div className="flex items-start justify-between gap-4"><div><h3 className="text-xl font-semibold text-frost">{plan.name}</h3><p className="mt-2 text-sm text-muted">{plan.description}</p></div>{plan.featured ? <span className="rounded-full bg-[#FCFBF9] px-3 py-1 text-xs font-semibold text-frost">Conseillé</span> : null}</div>
                   <p className="mt-8 text-4xl font-semibold text-frost">{plan.price}<span className="text-sm font-medium text-muted"> / mois</span></p>
                   <div className="mt-8 grid gap-3">{plan.features.map((feature) => <div key={feature} className="flex items-center gap-3 text-sm text-frost/85"><Check className="h-4 w-4 text-mint" />{feature}</div>)}</div>
                   {plan.name === "Gratuit" ? (

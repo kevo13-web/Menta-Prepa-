@@ -7,16 +7,16 @@ export function Footer() {
   const links = navItems.filter((item) => item.href !== "/");
   return (
     <footer className="menta-footer" data-no-reveal>
-      <p className="menta-mono text-[#8f938f]">PRÊT À COMMENCER ?</p>
+      <p className="menta-mono text-[#696358]">PRÊT À COMMENCER ?</p>
       <Link href="/auth" className="menta-footer-cta">
         <span>Créer mon compte →</span>
       </Link>
-      <p className="menta-mono text-[#8f938f]">GRATUIT POUR COMMENCER — SANS CARTE BANCAIRE</p>
+      <p className="menta-mono text-[#696358]">GRATUIT POUR COMMENCER — SANS CARTE BANCAIRE</p>
 
       <p className="menta-footer-name" aria-hidden="true">Menta Prépa</p>
 
       <div className="menta-footer-bottom">
-        <p className="menta-mono text-[#8f938f]">© 2026 — MENTA PRÉPA</p>
+        <p className="menta-mono text-[#696358]">© 2026 — MENTA PRÉPA</p>
         <nav className="menta-footer-links" aria-label="Plan du site">
           <a href="/" className="menta-mono">ACCUEIL</a>
           {links.map((item) => (

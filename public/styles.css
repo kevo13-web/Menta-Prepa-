@@ -7,15 +7,15 @@
 
 :root {
   /* ═══ THÈME LIGHT (défaut) — surcharge dark plus bas ═══ */
-  --ink-rgb: 26, 25, 21;          /* composantes RGB du texte (pour les rgba) */
-  --bone: #f4f3f0;                /* toile de fond */
-  --ink: #1a1915;                 /* texte principal */
-  --ash: #82868e;                 /* texte secondaire */
-  --white: #ffffff;               /* surfaces élevées (header, panneau, tuiles) */
+  --ink-rgb: 23, 22, 19;          /* composantes RGB du texte (pour les rgba) */
+  --bone: #F8F7F4;                /* toile de fond (papier) */
+  --ink: #181714;                 /* texte principal */
+  --ash: #696358;                 /* texte secondaire */
+  --white: #FFFFFF;               /* surfaces élevées (header, panneau, tuiles) */
 
   /* ═══ ACCENT — les 2 seules variables à changer pour une autre couleur ═══ */
-  --lime: #c6f36b;                /* accent (bouton CTA, bande devise, éléments accent) */
-  --lime-ink: #1a1915;            /* texte posé SUR l'accent */
+  --lime: #1F6B56;                /* accent vert sapin (bouton CTA, bande devise, éléments accent) */
+  --lime-ink: #F8F7F4;            /* texte posé SUR l'accent */
 
   --ink-faint: rgba(var(--ink-rgb), 0.16);
 

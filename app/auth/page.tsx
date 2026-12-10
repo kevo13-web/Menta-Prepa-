@@ -16,7 +16,7 @@ function EmailField({ name = "email", autoComplete = "email" }: { name?: string;
   return (
     <label className="grid gap-2 text-sm text-frost">
       Email
-      <span className="flex items-center gap-2 rounded-[4px] border border-[#34312B] bg-[#161614] px-3 focus-within:border-mint/60">
+      <span className="flex items-center gap-2 rounded-[4px] border border-[#E4DED2] bg-[#FAF8F6] px-3 focus-within:border-mint/60">
         <Mail className="h-4 w-4 text-muted" />
         <input name={name} type="email" required autoComplete={autoComplete} placeholder="toi@ecole.fr" className="min-h-12 flex-1 bg-transparent text-sm text-frost outline-none placeholder:text-muted" />
       </span>
@@ -28,7 +28,7 @@ function PasswordField({ autoComplete }: { autoComplete: string }) {
   return (
     <label className="grid gap-2 text-sm text-frost">
       Mot de passe
-      <span className="flex items-center gap-2 rounded-[4px] border border-[#34312B] bg-[#161614] px-3 focus-within:border-mint/60">
+      <span className="flex items-center gap-2 rounded-[4px] border border-[#E4DED2] bg-[#FAF8F6] px-3 focus-within:border-mint/60">
         <Lock className="h-4 w-4 text-muted" />
         <input name="password" type="password" required minLength={8} autoComplete={autoComplete} placeholder="8 caractères minimum" className="min-h-12 flex-1 bg-transparent text-sm text-frost outline-none placeholder:text-muted" />
       </span>
@@ -41,13 +41,13 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
 
   return (
     <section className="relative min-h-screen overflow-hidden px-4 pb-20 pt-32 sm:px-6 lg:px-8">
-      <div className="absolute inset-0 -z-20 bg-[#141311]" />
-      <div className="absolute left-1/2 top-24 -z-10 h-80 w-80 -translate-x-1/2 rounded-full bg-[#2B2A26]/30 blur-3xl" />
+      <div className="absolute inset-0 -z-20 bg-[#F8F7F4]" />
+      <div className="absolute left-1/2 top-24 -z-10 h-80 w-80 -translate-x-1/2 rounded-full bg-[#F3F0EB]/30 blur-3xl" />
 
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-start">
         <div className="lg:sticky lg:top-32">
           <Link href="/" className="mb-8 inline-flex items-center gap-2 text-frost">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#34312B] bg-[#201F1C]/70 text-mint">
+            <span className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#E4DED2] bg-[#FFFFFF]/70 text-mint">
               <BrainCircuit className="h-5 w-5" />
             </span>
             <span className="font-semibold">Menta Prépa</span>
@@ -60,7 +60,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
           </p>
           <div className="mt-8 grid max-w-xl gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
             {["Progression sauvegardée", "Cursus mémorisé", "Planning personnel"].map((item) => (
-              <div key={item} className="rounded-[4px] border border-[#34312B] bg-[#201F1C]/65 p-4 text-sm text-frost shadow-sm">
+              <div key={item} className="rounded-[4px] border border-[#E4DED2] bg-[#FFFFFF]/65 p-4 text-sm text-frost shadow-sm">
                 {item}
               </div>
             ))}
@@ -72,10 +72,10 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             <p className="rounded-[4px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{params.error}</p>
           ) : null}
           {params.message ? (
-            <p className="rounded-[4px] border border-[#34312B] bg-[#1A1916] px-4 py-3 text-sm text-[#C6C4BF]">{params.message}</p>
+            <p className="rounded-[4px] border border-[#E4DED2] bg-[#FBFAF9] px-4 py-3 text-sm text-[#3E3B34]">{params.message}</p>
           ) : null}
 
-          <div className="rounded-[4px] border border-[#34312B] bg-[#201F1C]/75 p-5 shadow-[0_24px_70px_rgba(44,78,108,0.12)] backdrop-blur-xl sm:p-8">
+          <div className="rounded-[4px] border border-[#E4DED2] bg-[#FFFFFF]/75 p-5 shadow-[0_24px_70px_rgba(40, 34, 24, 0.12)] backdrop-blur-xl sm:p-8">
             <div className="mb-6">
               <p className="text-xs font-semibold uppercase tracking-[0.24em] text-mint">Déjà inscrit</p>
               <h2 className="display-serif mt-3 text-3xl font-medium text-frost">Se connecter</h2>
@@ -83,15 +83,15 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             <form action={signIn} className="grid gap-4">
               <EmailField />
               <PasswordField autoComplete="current-password" />
-              <button type="submit" className="mt-1 min-h-11 rounded-full bg-[#C6F36B] px-5 py-2.5 text-sm font-semibold text-[#141311] transition hover:bg-[#D4F78A]">
+              <button type="submit" className="mt-1 min-h-11 rounded-full bg-[#1F6B56] px-5 py-2.5 text-sm font-semibold text-[#F8F7F4] transition hover:bg-[#1A5B49]">
                 Connexion
               </button>
             </form>
           </div>
 
-          <div className="rounded-[4px] border border-[#34312B]/14 bg-[#201F1C]/82 p-5 shadow-[0_24px_70px_rgba(44,78,108,0.12)] backdrop-blur-xl sm:p-8">
+          <div className="rounded-[4px] border border-[#E4DED2]/14 bg-[#FFFFFF]/82 p-5 shadow-[0_24px_70px_rgba(40, 34, 24, 0.12)] backdrop-blur-xl sm:p-8">
             <div className="mb-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#566ff5]">Nouveau sur Menta</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#3150C2]">Nouveau sur Menta</p>
               <h2 className="display-serif mt-3 text-3xl font-medium text-frost">Créer mon compte</h2>
               <p className="mt-2 text-sm leading-6 text-muted">Indique ton cursus maintenant : Menta ne te le redemandera pas dans le Planning IA.</p>
             </div>
@@ -100,17 +100,17 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               <EmailField autoComplete="email" />
               <PasswordField autoComplete="new-password" />
               <CurriculumFields />
-              <button type="submit" className="min-h-12 rounded-full bg-[#C6F36B] px-5 py-3 text-sm font-bold text-[#141311] shadow-[0_12px_30px_rgba(86,111,245,.23)] transition hover:-translate-y-0.5 hover:bg-[#D4F78A]">
+              <button type="submit" className="min-h-12 rounded-full bg-[#1F6B56] px-5 py-3 text-sm font-bold text-[#F8F7F4] shadow-[0_12px_30px_rgba(49, 80, 194, .23)] transition hover:-translate-y-0.5 hover:bg-[#1A5B49]">
                 Créer mon compte Menta
               </button>
             </form>
 
             <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-muted">
-              <span className="h-px flex-1 bg-[#1F1E1B]" /> ou <span className="h-px flex-1 bg-[#1F1E1B]" />
+              <span className="h-px flex-1 bg-[#FEFEFD]" /> ou <span className="h-px flex-1 bg-[#FEFEFD]" />
             </div>
 
             <form action={signInWithGoogle}>
-              <button type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#34312B] bg-[#201F1C]/75 text-sm font-semibold text-frost transition hover:bg-[#201F1C]">
+              <button type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#E4DED2] bg-[#FFFFFF]/75 text-sm font-semibold text-frost transition hover:bg-[#FFFFFF]">
                 <Chrome className="h-4 w-4" />
                 Continuer avec Google
               </button>
