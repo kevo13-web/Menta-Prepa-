@@ -39,7 +39,7 @@ for (const s of scenarios.filter((x) => !only || only.includes(x.id))) {
   report += `## ${s.id} (${mode})\n\n**Élève** : ${s.message}\n\n**Attendu** : ${s.expect.join(" ; ")}\n\n`;
   try {
     const r = JSON.parse(text);
-    report += `${r.answer}\n\n**Actions** : ${r.next_actions.map((a: any) => `${a.label} (${a.kind}) : ${a.detail}`).join(" | ")}\n\n**Relance** : ${r.follow_up}\n\n**Sources** : ${r.source_ids.join(", ")}\n\n**Incertitude** : ${r.uncertainty || "-"}\n\n**Score** : _/12\n\n`;
+    report += `${r.answer}\n\n**Actions** : ${r.next_actions.map((a: any) => `${a.label} (${a.kind}) : ${a.detail}`).join(" | ")}\n\n**Relance** : ${r.follow_up}\n\n**Sources** : ${r.source_ids.join(", ")}\n\n**Incertitude** : ${r.uncertainty || "-"}\n\n**Score** : _/14\n\n`;
   } catch {
     report += `Erreur : ${res.status} ${JSON.stringify(data).slice(0, 300)}\n\n`;
   }
