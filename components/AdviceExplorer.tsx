@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, BookOpen, Clock, X } from "lucide-react";
-import { adviceSections } from "@/data/siteData";
+import { adviceSections } from "@/data/adviceArticles";
 import { cn } from "@/lib/utils";
 
 type Article = (typeof adviceSections)[number]["articles"][number] & {
@@ -94,7 +94,7 @@ export function AdviceExplorer() {
               initial={{ scale: 0.96, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.96, y: 20 }}
-              className="relative w-full max-w-2xl rounded-[4px] border border-[#34312B] bg-[#161614] p-7 shadow-[0_30px_100px_rgba(31,57,82,0.2)] sm:p-9"
+              data-lenis-prevent className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[4px] border border-[#34312B] bg-[#161614] p-7 shadow-[0_30px_100px_rgba(31,57,82,0.2)] sm:p-9"
             >
               <button
                 type="button"
@@ -107,10 +107,19 @@ export function AdviceExplorer() {
               <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#A4A199]">{selected.category}</p>
               <h2 className="mt-4 max-w-xl font-serif text-3xl font-semibold text-frost">{selected.title}</h2>
               <p className="mt-4 text-muted">{selected.summary}</p>
-              <div className="mt-7 space-y-4 border-t border-[#34312B] pt-6 text-sm leading-7 text-frost/85">
-                <p>Commence par isoler le problème exact. Un étudiant ambitieux perd souvent du temps parce qu’il traite tout le chapitre comme s’il avait la même valeur.</p>
-                <p>La bonne méthode consiste à choisir un angle, produire une réponse imparfaite, puis la corriger avec une grille précise : clarté, exemples, transitions, objections possibles.</p>
-                <p>Pour cette semaine, applique ce principe sur une seule séance longue et deux rappels courts. Le progrès vient de la répétition lucide, pas de la surcharge.</p>
+              <div className="mt-7 space-y-6 border-t border-[#34312B] pt-6 text-sm leading-7 text-frost/85">
+                {selected.sections.map((block, blockIndex) => (
+                  <div key={blockIndex} className="space-y-3">
+                    {block.heading ? <h3 className="font-serif text-lg font-semibold text-frost">{block.heading}</h3> : null}
+                    {block.paragraphs.map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}
+                  </div>
+                ))}
+              </div>
+              <div className="mt-8 rounded-[4px] border border-[#34312B] bg-[#201F1C]/70 p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#A4A199]">À retenir</p>
+                <ul className="mt-3 space-y-2 text-sm leading-6 text-frost/85">
+                  {selected.keyPoints.map((point) => <li key={point} className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C6F36B]" />{point}</li>)}
+                </ul>
               </div>
             </motion.article>
           </motion.div>

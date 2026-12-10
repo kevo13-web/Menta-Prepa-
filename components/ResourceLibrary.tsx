@@ -17,7 +17,6 @@ import {
   Target,
   X,
 } from "lucide-react";
-import { resources } from "@/data/siteData";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 
@@ -111,7 +110,7 @@ export function ResourceLibrary() {
   const subjectOptions = useMemo(() => {
     const values = new Set<string>();
     generated.forEach((sheet) => values.add(sheet.subject));
-    resources.forEach((resource) => values.add(resource.subject));
+    values.add("Philosophie");
     return ["Toutes", ...Array.from(values).sort((a, b) => a.localeCompare(b, "fr"))];
   }, [generated]);
 
@@ -142,14 +141,6 @@ export function ResourceLibrary() {
       return matchesSubject && matchesFolder && matchesSmart && haystack.includes(normalized);
     });
   }, [generated, activeSubject, activeFolder, smartFilter, query]);
-
-  const visibleResources = useMemo(() => {
-    return resources.filter((resource) => {
-      const matchesSubject = activeSubject === "Toutes" || resource.subject === activeSubject;
-      const haystack = `${resource.title} ${resource.type} ${resource.subject}`.toLowerCase();
-      return matchesSubject && haystack.includes(query.toLowerCase());
-    });
-  }, [activeSubject, query]);
 
   const showEvilDemo = useMemo(() => {
     const subjectMatches = activeSubject === "Toutes" || activeSubject === "Philosophie";
@@ -358,35 +349,23 @@ export function ResourceLibrary() {
         </div>
       )}
 
-      {smartFilter === "all" && activeFolder === "Tous les dossiers" ? (
+      {showEvilDemo ? (
         <section className="mt-12">
           <div className="mb-4">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9E9B92]">Ressources Menta</p>
-            <h2 className="mt-1 display-serif text-2xl font-semibold text-[#C9C8C3]">Méthodes et fiches de référence</h2>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9E9B92]">Exemple Menta</p>
+            <h2 className="mt-1 display-serif text-2xl font-semibold text-[#C9C8C3]">Découvre une fiche complète avant de créer la tienne</h2>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {showEvilDemo ? (
               <article className="group rounded-[4px] border border-[#34312B]/18 bg-gradient-to-br from-[#161614] via-[#201F1C] to-[#1A1916] p-5 shadow-[0_14px_38px_rgba(53,82,110,.06)] transition hover:-translate-y-1">
-                <div className="flex items-start justify-between gap-4"><span className="grid h-11 w-11 place-items-center rounded-[4px] bg-[#34322E] text-white"><Brain className="h-5 w-5" /></span><span className="rounded-full bg-[#201F1C]/85 px-3 py-1 text-xs font-semibold text-[#9A968D]">Doctorat</span></div>
+                <div className="flex items-start justify-between gap-4"><span className="grid h-11 w-11 place-items-center rounded-[4px] bg-[#34322E] text-white"><Brain className="h-5 w-5" /></span><span className="rounded-full bg-[#201F1C]/85 px-3 py-1 text-xs font-semibold text-[#9A968D]">Exemple</span></div>
                 <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#566ff5]">Fiche conceptuelle · Quiz actif</p>
                 <h3 className="mt-3 font-serif text-xl font-semibold text-frost">Le mal : privation, positivité, liberté et scandale de la raison</h3>
-                <p className="mt-4 text-sm text-muted">Philosophie · fiche test Menta</p>
+                <p className="mt-4 text-sm text-muted">Philosophie · fiche d’exemple</p>
                 <Link href="/fiches/mal" className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#34322E] px-4 py-2 text-sm font-semibold text-white"><Brain className="h-4 w-4" /> Lire & se tester</Link>
               </article>
             ) : null}
 
-            {visibleResources.map((resource) => (
-              <article key={`${resource.subject}-${resource.title}`} className="group rounded-[4px] border border-[#34312B] bg-[#161614]/95 p-5 shadow-[0_12px_35px_rgba(53,82,110,.05)] transition duration-300 hover:-translate-y-1 hover:border-[#34312B]">
-                <div className="mb-6 flex items-start justify-between gap-4">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-[4px] bg-[#1C1B18] text-[#A4A199]">{resource.type === "Checklist" || resource.type === "Grille d’évaluation" ? <FileCheck2 className="h-5 w-5" /> : <Archive className="h-5 w-5" />}</span>
-                  <span className="rounded-full border border-[#34312B] bg-[#201F1C]/70 px-3 py-1 text-xs text-muted">{resource.level}</span>
-                </div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#A4A199]">{resource.type}</p>
-                <h3 className="mt-3 font-serif text-xl font-semibold text-frost">{resource.title}</h3>
-                <p className="mt-4 text-sm text-muted">{resource.subject}</p>
-                <button type="button" className="mt-6 rounded-full border border-[#34312B] bg-[#201F1C]/55 px-4 py-2 text-sm font-semibold text-frost transition group-hover:border-[#34312B] group-hover:bg-[#1A1916]">Ouvrir</button>
-              </article>
-            ))}
           </div>
         </section>
       ) : null}

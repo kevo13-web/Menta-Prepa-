@@ -29,7 +29,6 @@ import {
 } from "@/components/PomodoroProvider";
 import { ActiveRecallQuiz } from "@/components/ActiveRecallQuiz";
 import { evilDemoSheet, type FocusSheet } from "@/data/evilStudy";
-import { resources } from "@/data/siteData";
 
 const phaseCopy: Record<PomodoroPhase, { label: string; eyebrow: string; hint: string }> = {
   work: {
@@ -51,13 +50,6 @@ const phaseCopy: Record<PomodoroPhase, { label: string; eyebrow: string; hint: s
 
 const focusSheets: FocusSheet[] = [
   evilDemoSheet,
-  ...resources.map((resource, index) => ({
-    id: `resource-${index}`,
-    title: resource.title,
-    subject: resource.subject,
-    type: resource.type,
-    level: resource.level,
-  })),
 ];
 
 export default function FocusPage() {
@@ -439,7 +431,7 @@ export default function FocusPage() {
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
                                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#AAA79F]">{resource.subject} · {resource.type}</p>
-                                {resource.demo ? <span className="rounded-full bg-[#34322E] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white">Démo</span> : null}
+                                {resource.demo ? <span className="rounded-full bg-[#34322E] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white">Exemple</span> : null}
                               </div>
                               <h3 className="mt-1 text-sm font-semibold leading-5 text-[#CDCBC6]">{resource.title}</h3>
                               {resource.quiz ? <p className="mt-2 text-[11px] font-semibold text-[#7AD2BA]">Quiz actif disponible · {resource.quiz.length} questions</p> : null}
@@ -530,7 +522,7 @@ function SheetReader({ sheet, onBack }: { sheet: FocusSheet; onBack: () => void 
         </button>
         <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#566ff5]">
           <span>{sheet.subject}</span><span>·</span><span>{sheet.type}</span><span>·</span><span>{sheet.level}</span>
-          {sheet.demo ? <span className="rounded-full bg-[#34322E] px-2 py-0.5 text-[9px] text-white">Fiche test</span> : null}
+          {sheet.demo ? <span className="rounded-full bg-[#34322E] px-2 py-0.5 text-[9px] text-white">Exemple</span> : null}
         </div>
         <h3 className="mt-2 display-serif text-2xl font-semibold leading-tight text-[#D3D1CD] sm:text-3xl">{sheet.title}</h3>
         {sheet.subtitle ? <p className="mt-2 text-sm leading-6 text-[#AAA79F]">{sheet.subtitle}</p> : null}
@@ -617,7 +609,7 @@ function SheetReader({ sheet, onBack }: { sheet: FocusSheet; onBack: () => void 
 
           {!sheet.sections ? (
             <div className="rounded-[4px] border border-dashed border-[#34312B]/18 bg-[#141412] p-5">
-              <p className="text-sm leading-6 text-[#ACA9A1]">Cette ressource de démonstration n'a pas encore de contenu détaillé intégré au lecteur Focus.</p>
+              <p className="text-sm leading-6 text-[#ACA9A1]">Cette fiche n’a pas encore de contenu lisible dans le mode Focus. Retrouve-la dans ta bibliothèque.</p>
               <Link href="/fiches" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-[4px] bg-[#34322E] px-4 py-2 text-sm font-semibold text-white">
                 <BookOpen className="h-4 w-4" /> Ouvrir la bibliothèque complète
               </Link>
