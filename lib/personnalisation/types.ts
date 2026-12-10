@@ -36,4 +36,8 @@ export type Personnalisation = {
   updatedAt: number;
 };
 
-export const STORAGE_KEY = "menta-perso-v1";
+/** Thème actif (couleurs seulement), lu avant l'affichage par public/perso-theme.js. */
+export const ACTIVE_THEME_KEY = "menta-perso-v1";
+/** Réglages complets, un jeu par compte : « menta-perso-v1:<user_id> », ou « :visiteur » sans compte. */
+export const SETTINGS_KEY_PREFIX = "menta-perso-v1:";
+export const ANON_OWNER = "visiteur";

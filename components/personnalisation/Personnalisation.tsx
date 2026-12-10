@@ -6,8 +6,9 @@ import { TOKENS } from "@/lib/personnalisation/themes";
 import type { Personnalisation as Settings } from "@/lib/personnalisation/types";
 import { createClient } from "@/lib/supabase/client";
 import {
-  defaultSettings, loadLocal, loadRemote, removeStoredImages, saveLocal, saveRemote, signedUrls,
+  currentUserId, defaultSettings, loadLocal, loadRemote, removeStoredImages, saveActiveTheme, saveLocal, saveRemote, signedUrls,
 } from "@/lib/personnalisation/store";
+import { ANON_OWNER } from "@/lib/personnalisation/types";
 import { Wallpaper } from "./Wallpaper";
 import { EditorPanel } from "./EditorPanel";
 
@@ -37,37 +38,47 @@ export function Personnalisation() {
     setUrls((prev) => ({ ...prev, ...map }));
   }, []);
 
-  // Chargement : d'abord le navigateur (immédiat), puis le compte s'il existe.
+  /**
+   * Chaque compte a ses propres réglages (et le visiteur sans compte les siens) :
+   * à chaque connexion, déconnexion ou changement de compte, on repart de zéro
+   * et on charge uniquement ceux de la personne connectée.
+   */
+  const owner = useRef<string | null>(null);
   useEffect(() => {
-    const local = loadLocal();
-    if (local) {
+    let cancelled = false;
+    const load = async () => {
+      const uid = await currentUserId();
+      const who = uid ?? ANON_OWNER;
+      if (cancelled || who === owner.current) return;
+      owner.current = who;
+      // nouvelle identité : on abandonne l'édition en cours et l'état de la précédente
+      setDraft(null);
+      setStatus("");
+      setUrls({});
+      setUserId(uid);
+      const local = loadLocal(who) ?? defaultSettings();
       setSettings(local);
       applyTheme(local);
+      saveActiveTheme(local);
       void resolveUrls(local);
-    }
-    let cancelled = false;
-    const syncAccount = async () => {
-      const remote = await loadRemote();
-      if (cancelled) return;
-      setUserId(remote?.userId ?? null);
-      if (!remote) return;
-      const current = loadLocal();
-      if (remote.settings && remote.settings.updatedAt >= (current?.updatedAt ?? 0)) {
-        setSettings(remote.settings);
-        applyTheme(remote.settings);
-        saveLocal(remote.settings);
-        await resolveUrls(remote.settings);
-      } else if (current && current.updatedAt > 0) {
-        await saveRemote(remote.userId, current);
+      if (!uid) return;
+      const remote = await loadRemote(uid);
+      if (cancelled || owner.current !== who) return;
+      if (remote && remote.updatedAt >= local.updatedAt) {
+        setSettings(remote);
+        applyTheme(remote);
+        saveActiveTheme(remote);
+        saveLocal(who, remote);
+        await resolveUrls(remote);
+      } else if (remote === null && local.updatedAt > 0) {
+        // réglages faits sur cet appareil par ce même compte, pas encore envoyés
+        await saveRemote(uid, local);
       }
     };
-    void syncAccount();
-    // connexion / déconnexion sans rechargement de page (la mise en page reste montée)
+    void load();
     let unsubscribe = () => {};
     try {
-      const { data } = createClient().auth.onAuthStateChange((event) => {
-        if (event === "SIGNED_IN" || event === "SIGNED_OUT") void syncAccount();
-      });
+      const { data } = createClient().auth.onAuthStateChange(() => { void load(); });
       unsubscribe = () => data.subscription.unsubscribe();
     } catch { /* Supabase non configuré */ }
     return () => { cancelled = true; unsubscribe(); };
@@ -111,7 +122,8 @@ export function Personnalisation() {
     setSettings(next);
     setDraft(null);
     applyTheme(next);
-    const localOk = saveLocal(next);
+    saveActiveTheme(next);
+    const localOk = saveLocal(owner.current ?? ANON_OWNER, next);
     if (userId) {
       const ok = await saveRemote(userId, next);
       if (ok) void removeStoredImages(removed);

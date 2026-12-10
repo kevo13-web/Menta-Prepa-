@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { DEFAULT_THEME, TOKENS } from "./themes";
-import { STORAGE_KEY, type Personnalisation, type StoredImage } from "./types";
+import { ACTIVE_THEME_KEY, SETTINGS_KEY_PREFIX, type Personnalisation, type StoredImage } from "./types";
 
 export const BUCKET = "site-perso";
 export const MAX_IMAGES = 12;
@@ -37,46 +37,53 @@ function sanitize(raw: unknown): Personnalisation | null {
   };
 }
 
-export function loadLocal(): Personnalisation | null {
+/** owner = identifiant du compte, ou ANON_OWNER pour un visiteur : jamais de mélange entre comptes. */
+export function loadLocal(owner: string): Personnalisation | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(SETTINGS_KEY_PREFIX + owner);
     return raw ? sanitize(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
 }
 
-export function saveLocal(settings: Personnalisation): boolean {
+export function saveLocal(owner: string, settings: Personnalisation): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    localStorage.setItem(SETTINGS_KEY_PREFIX + owner, JSON.stringify(settings));
     return true;
   } catch {
     // quota dépassé (images trop lourdes) : on garde au moins le thème et les stickers
     try {
       const light = { ...settings, images: settings.images.filter((i) => !i.data) };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(light));
+      localStorage.setItem(SETTINGS_KEY_PREFIX + owner, JSON.stringify(light));
     } catch { /* stockage indisponible */ }
     return false;
   }
 }
 
-export function clearLocal() {
-  try { localStorage.removeItem(STORAGE_KEY); } catch { /* rien */ }
+/** Mémorise les couleurs affichées, pour les appliquer avant l'affichage au prochain chargement. */
+export function saveActiveTheme(settings: Pick<Personnalisation, "vars" | "mode">) {
+  try { localStorage.setItem(ACTIVE_THEME_KEY, JSON.stringify({ vars: settings.vars, mode: settings.mode })); } catch { /* rien */ }
 }
 
-/** Réglages enregistrés sur le compte, ou null (pas connecté, table absente…). */
-export async function loadRemote(): Promise<{ userId: string; settings: Personnalisation | null } | null> {
+/** Identifiant du compte connecté (session locale, sans appel réseau), ou null. */
+export async function currentUserId(): Promise<string | null> {
   try {
-    const supabase = createClient();
-    // getSession lit la session locale (pas d'appel réseau) : suffit pour connaître l'élève
-    const { data: { session } } = await supabase.auth.getSession();
-    const user = session?.user;
-    if (!user) return null;
-    const { data, error } = await supabase.from("site_customizations").select("settings").eq("user_id", user.id).maybeSingle();
-    if (error) return { userId: user.id, settings: null };
-    return { userId: user.id, settings: sanitize(data?.settings) };
+    const { data: { session } } = await createClient().auth.getSession();
+    return session?.user?.id ?? null;
   } catch {
     return null;
+  }
+}
+
+/** Réglages enregistrés sur le compte (null si aucun) ; undefined si la base est injoignable. */
+export async function loadRemote(userId: string): Promise<Personnalisation | null | undefined> {
+  try {
+    const { data, error } = await createClient().from("site_customizations").select("settings").eq("user_id", userId).maybeSingle();
+    if (error) return undefined;
+    return data ? sanitize(data.settings) : null;
+  } catch {
+    return undefined;
   }
 }
 
