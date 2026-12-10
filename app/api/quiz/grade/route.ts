@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { takeAiQuota } from "@/lib/aiQuota";
 
 export const runtime = "nodejs";
 
@@ -29,6 +31,11 @@ function outputText(data: any) {
 }
 
 export async function POST(request: Request) {
+  // Correction IA réservée aux comptes connectés (avant : ouverte à tout Internet, aux frais du site).
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "AUTH_REQUIRED" }, { status: 401 });
+
   let body: GradePayload;
   try {
     body = (await request.json()) as GradePayload;
@@ -49,6 +56,8 @@ export async function POST(request: Request) {
   if (!apiKey) {
     return NextResponse.json({ error: "AI_GRADER_NOT_CONFIGURED" }, { status: 503 });
   }
+  const quotaBlocked = await takeAiQuota(supabase, "quiz");
+  if (quotaBlocked) return quotaBlocked;
 
   const model = process.env.OPENAI_GRADING_MODEL || "gpt-5.6-terra";
 
