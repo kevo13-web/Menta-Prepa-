@@ -14,6 +14,7 @@ import {
   WandSparkles,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { accountKey, dropLegacyKeys } from "@/lib/accountStorage";
 
 const PROGRESS_KEY = "planning-ai-current";
 const PLAN_STORAGE_KEY = "menta-ai-planning-v3";
@@ -140,12 +141,14 @@ export function AdaptivePlanningPanel() {
 
   useEffect(() => {
     try {
-      const auto = window.localStorage.getItem(AUTO_KEY);
+      dropLegacyKeys([PLAN_STORAGE_KEY, AUTO_KEY, AUTO_LAST_KEY]);
+      dropLegacyKeys([RESULT_KEY], "session");
+      const auto = window.localStorage.getItem(accountKey(AUTO_KEY));
       if (auto !== null) setAutoEnabled(auto === "true");
-      const result = window.sessionStorage.getItem(RESULT_KEY);
+      const result = window.sessionStorage.getItem(accountKey(RESULT_KEY));
       if (result) {
         setLastResult(JSON.parse(result) as RebalanceResult);
-        window.sessionStorage.removeItem(RESULT_KEY);
+        window.sessionStorage.removeItem(accountKey(RESULT_KEY));
       }
     } catch {
       // Optional browser persistence.
@@ -227,9 +230,9 @@ export function AdaptivePlanningPanel() {
       };
 
       try {
-        if (data.saved) window.localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(data.saved));
-        window.sessionStorage.setItem(RESULT_KEY, JSON.stringify(result));
-        if (mode === "missed") window.localStorage.setItem(AUTO_LAST_KEY, localDateKey());
+        if (data.saved) window.localStorage.setItem(accountKey(PLAN_STORAGE_KEY), JSON.stringify(data.saved));
+        window.sessionStorage.setItem(accountKey(RESULT_KEY), JSON.stringify(result));
+        if (mode === "missed") window.localStorage.setItem(accountKey(AUTO_LAST_KEY), localDateKey());
       } catch {
         // The server-side save already succeeded.
       }
@@ -244,7 +247,7 @@ export function AdaptivePlanningPanel() {
   useEffect(() => {
     if (!loaded || !saved || !autoEnabled || metrics.overdue === 0 || busyMode || autoTriggered.current) return;
     let last = "";
-    try { last = window.localStorage.getItem(AUTO_LAST_KEY) || ""; } catch { /* noop */ }
+    try { last = window.localStorage.getItem(accountKey(AUTO_LAST_KEY)) || ""; } catch { /* noop */ }
     if (last === localDateKey()) return;
     autoTriggered.current = true;
     void rebalance("missed", `${metrics.overdue} bloc(s) non réalisé(s) sont désormais en retard. Replace-les seulement s’ils restent utiles.`);
@@ -254,7 +257,7 @@ export function AdaptivePlanningPanel() {
   function toggleAuto() {
     const next = !autoEnabled;
     setAutoEnabled(next);
-    try { window.localStorage.setItem(AUTO_KEY, String(next)); } catch { /* noop */ }
+    try { window.localStorage.setItem(accountKey(AUTO_KEY), String(next)); } catch { /* noop */ }
   }
 
   if (!loaded || !saved) return null;

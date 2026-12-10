@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { CalendarWeek, type DaySchedule } from "@/components/CalendarWeek";
 import { createClient } from "@/lib/supabase/client";
+import { accountKey, dropLegacyKeys } from "@/lib/accountStorage";
 import { getTrackSuggestions, studyTypeLabel, studyTypeOptions, type StudyTypeKey } from "@/data/frenchStudyPrograms";
 
 const workStyles = ["Sessions courtes", "Équilibré", "Blocs profonds"];
@@ -142,7 +143,8 @@ export function PlanningGenerator() {
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      dropLegacyKeys([STORAGE_KEY]);
+      const raw = window.localStorage.getItem(accountKey(STORAGE_KEY));
       if (raw) applySaved(JSON.parse(raw) as PersistedPlan);
     } catch {
       // Supabase remains the account source of truth.
@@ -168,7 +170,7 @@ export function PlanningGenerator() {
   async function persistPlan(nextPlan: Plan, nextCompletedIds: string[]) {
     const payload: PersistedPlan = { plan: nextPlan, completedIds: nextCompletedIds, inputs: currentInputs };
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      window.localStorage.setItem(accountKey(STORAGE_KEY), JSON.stringify(payload));
     } catch {
       // Continue with account persistence.
     }

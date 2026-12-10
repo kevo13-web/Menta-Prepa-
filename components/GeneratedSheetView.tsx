@@ -3,6 +3,7 @@
 import { ActiveRecallQuiz } from "@/components/ActiveRecallQuiz";
 import type { FocusSheet } from "@/data/evilStudy";
 import { createClient } from "@/lib/supabase/client";
+import { quizProgressKey } from "@/lib/accountStorage";
 import {
   BookOpen,
   Brain,
@@ -35,7 +36,7 @@ const sourceLabels: Record<string, string> = {
 
 function readQuizMastery(sheet: FocusSheet, fallback: number) {
   if (typeof window === "undefined" || !sheet.quiz?.length) return fallback;
-  const key = `menta-active-recall-v1:${sheet.quiz.map((question) => question.id).join("|")}`;
+  const key = quizProgressKey(sheet.quiz.map((question) => question.id));
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return fallback;

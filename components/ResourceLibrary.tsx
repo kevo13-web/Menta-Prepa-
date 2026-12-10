@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { quizProgressKey } from "@/lib/accountStorage";
 import {
   Archive,
   BookOpenCheck,
@@ -49,7 +50,7 @@ function localMastery(sheet: GeneratedSheet) {
   const quiz = sheet.content?.quiz;
   if (!quiz?.length || typeof window === "undefined") return sheet.mastery || 0;
 
-  const key = `menta-active-recall-v1:${quiz.map((question) => question.id).join("|")}`;
+  const key = quizProgressKey(quiz.map((question) => question.id));
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return sheet.mastery || 0;

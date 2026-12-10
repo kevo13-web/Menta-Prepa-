@@ -15,6 +15,7 @@ import {
   TimerReset,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { accountKey, dropLegacyKeys } from "@/lib/accountStorage";
 
 const PROGRESS_KEY = "planning-ai-current";
 const STORAGE_KEY = "menta-ai-planning-v3";
@@ -93,7 +94,8 @@ export function DailyPlanningPanel() {
     let cancelled = false;
 
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      dropLegacyKeys([STORAGE_KEY]);
+      const raw = window.localStorage.getItem(accountKey(STORAGE_KEY));
       if (raw) setSaved(JSON.parse(raw) as Persisted);
     } catch {
       // Account persistence remains authoritative.
@@ -150,7 +152,7 @@ export function DailyPlanningPanel() {
 
   async function persist(next: Persisted) {
     setSaved(next);
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* optional */ }
+    try { window.localStorage.setItem(accountKey(STORAGE_KEY), JSON.stringify(next)); } catch { /* optional */ }
 
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -201,7 +203,7 @@ export function DailyPlanningPanel() {
         throw new Error("Menta n'a pas réussi à reporter cette tâche.");
       }
       if (data.saved) {
-        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data.saved)); } catch { /* optional */ }
+        try { window.localStorage.setItem(accountKey(STORAGE_KEY), JSON.stringify(data.saved)); } catch { /* optional */ }
       }
       window.location.reload();
     } catch (cause) {
@@ -229,7 +231,7 @@ export function DailyPlanningPanel() {
       const data = await response.json();
       if (!response.ok) throw new Error("Menta n'a pas réussi à libérer ta journée.");
       if (data.saved) {
-        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data.saved)); } catch { /* optional */ }
+        try { window.localStorage.setItem(accountKey(STORAGE_KEY), JSON.stringify(data.saved)); } catch { /* optional */ }
       }
       window.location.reload();
     } catch (cause) {
