@@ -37,8 +37,9 @@ window.SITE_CONTENT = {
     signature: 'FAITE POUR LES SOIRS DE KHÔLLE',
     socials: [
       { label: 'SE CONNECTER ↗', url: '/auth' },
-      { label: 'PLANNING IA ↗', url: '/planning' },
-      { label: 'TARIFS ↗', url: '/tarifs' }
+      { label: 'TARIFS ↗', url: '/tarifs' },
+      { label: 'FAQ ↗', url: '/faq' },
+      { label: 'MENTIONS LÉGALES ↗', url: '/mentions-legales' }
     ]
   },
 

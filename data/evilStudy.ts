@@ -34,7 +34,7 @@ export const evilDemoSheet: FocusSheet = {
   title: "Le mal : privation, positivité, liberté et scandale de la raison",
   subject: "Philosophie",
   type: "Fiche conceptuelle",
-  level: "Doctorat",
+  level: "Exemple",
   demo: true,
   subtitle:
     "Cartographie problématique du mal, de l'ontologie augustinienne à la crise contemporaine de la théodicée.",

@@ -25,7 +25,12 @@ export function Footer() {
             </Link>
           ))}
         </nav>
-        <p className="menta-mono text-[#8f938f]">FAITE POUR LES SOIRS DE KHÔLLE</p>
+        <nav className="menta-footer-links" aria-label="Informations">
+          <Link href="/faq" className="menta-mono">FAQ</Link>
+          <Link href="/mentions-legales" className="menta-mono">MENTIONS LÉGALES</Link>
+          <Link href="/conditions" className="menta-mono">CONDITIONS</Link>
+          <Link href="/confidentialite" className="menta-mono">CONFIDENTIALITÉ</Link>
+        </nav>
       </div>
     </footer>
   );

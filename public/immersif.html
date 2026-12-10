@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Menta Prépa — Planning, fiches et coach IA pour la prépa</title>
   <meta name="description" content="Menta Prépa organise ta prépa : planning qui s’adapte, fiches et quiz générés depuis tes cours, coach IA et minuteur Focus.">
+  <link rel="canonical" href="https://menta-prepa.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Menta Prépa">
+  <meta property="og:url" content="https://menta-prepa.vercel.app/">
+  <meta property="og:title" content="Menta Prépa — Planning, fiches et coach IA pour la prépa">
+  <meta property="og:description" content="Un planning qui s’adapte à ta semaine, des fiches et quiz créés depuis tes cours, un coach IA et un minuteur Focus. Gratuit pour commencer.">
+  <meta property="og:image" content="https://menta-prepa.vercel.app/menta-prepa-hero.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +26,7 @@
   <!-- ══════════ PRELOADER ══════════ -->
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader-inner">
-      <p class="loader-wordmark">Élise Aubert</p>
+      <p class="loader-wordmark">Menta Prépa</p>
       <span class="loader-rule"><i id="loaderBar"></i></span>
     </div>
   </div>
@@ -43,20 +52,20 @@
         </div>
 
         <div class="hero-copy">
-          <p class="hero-kicker mono" id="heroKicker">ÉLISE AUBERT — PHOTOGRAPHE, PARIS</p>
+          <p class="hero-kicker mono" id="heroKicker">MENTA PRÉPA — LA PRÉPA, EN PLUS CLAIR</p>
           <h1 class="hero-title">
-            <span class="hero-line1" id="heroLine1">Des photographies honnêtes,</span>
+            <span class="hero-line1" id="heroLine1">Une prépa exigeante,</span>
             <span class="hero-line2" id="heroLine2">
-              <span class="hl">pour des gens</span>
-              <span class="grow" id="grow1"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Silhouette dans un champ de fleurs au crépuscule"></span>
-              <span class="hl">vrais.</span>
+              <span class="hl">un esprit</span>
+              <span class="grow" id="grow1"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Grande salle de lecture d’une bibliothèque, des étudiants penchés sur leurs livres"></span>
+              <span class="hl">clair.</span>
             </span>
           </h1>
         </div>
 
         <!-- calque plein écran : titre blanc sur l'image -->
         <div class="spot" id="spot" aria-hidden="true">
-          <h2 class="spot-intro" id="spotIntro"><span>Portrait,</span> <span>mode,</span> <span>documentaire</span> <span>—</span> <span>à</span> <span>Paris.</span></h2>
+          <h2 class="spot-intro" id="spotIntro"><span>Planning,</span> <span>fiches,</span> <span>coach</span> <span>IA</span> <span>:</span> <span>ta</span> <span>prépa.</span></h2>
         </div>
 
       </div>
@@ -65,17 +74,17 @@
     <!-- ─── SCÈNE 2 · MANIFESTE (remplissage caractère par caractère) ─── -->
     <section class="scene s-fill" id="manifeste" data-pin="3.5">
       <div class="pin">
-        <p class="fill-text" id="fillText">Élise Aubert photographie des gens vrais, dans des lumières trouvées. Elle cherche l'instant précis où l'on <span class="boxed" id="boxedPhrase">cesse de poser<svg class="box-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="boxPath" d="M50,6 C88,4 98,22 97,50 C96,82 76,96 49,95 C16,94 3,76 4,48 C5,18 20,7 50,6 Z"/></svg></span> — la seconde où le vrai visage revient.</p>
+        <p class="fill-text" id="fillText">La prépa ne manque pas de travail : elle manque de clarté. Menta Prépa transforme ton emploi du temps en séances précises, pour que chaque soir tu saches <span class="boxed" id="boxedPhrase">quoi travailler<svg class="box-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="boxPath" d="M50,6 C88,4 98,22 97,50 C96,82 76,96 49,95 C16,94 3,76 4,48 C5,18 20,7 50,6 Z"/></svg></span> — et pourquoi.</p>
       </div>
     </section>
 
     <!-- ─── SCÈNE 3 · SÉLECTION (panneau blanc, masonry parallaxe) ─── -->
     <section class="collection" id="travaux">
       <header class="coll-head">
-        <p class="mono ash">TRAVAUX CHOISIS</p>
-        <h2 class="coll-title" id="collTitle">Commandes &amp; éditos</h2>
-        <p class="coll-sub">Mode, presse et campagnes, photographiées comme des séries personnelles.</p>
-        <p class="mono ash">HUIT PROJETS — 2019 → 2026</p>
+        <p class="mono ash">LA BOÎTE À OUTILS</p>
+        <h2 class="coll-title" id="collTitle">Quatre outils, une seule semaine</h2>
+        <p class="coll-sub">Tout ce qu’il faut pour tenir le rythme, au même endroit.</p>
+        <p class="mono ash">PLANNING — FICHES — COACH — FOCUS</p>
       </header>
 
       <div id="collGrid"></div>
@@ -86,7 +95,7 @@
       <div class="diag to-lime" aria-hidden="true"></div>
       <section class="scene s-motto" data-pin="4">
         <div class="pin motto-pin">
-          <p class="motto-kicker mono" id="mottoKicker">CE QUI GUIDE CHAQUE IMAGE</p>
+          <p class="motto-kicker mono" id="mottoKicker">CE QUI GUIDE CHAQUE SÉANCE</p>
           <div class="motto-track" id="mottoTrack"></div>
           <p class="motto-hint mono" id="mottoHint"></p>
         </div>
@@ -99,9 +108,9 @@
       <div class="pin">
 
         <div class="night-line" id="nightLine">
-          <span class="hl nw" id="nw1">Un</span>
-          <span class="hl nw" id="nw2">projet,</span>
-          <span class="grow" id="grow2"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Un café pendant un brief"></span>
+          <span class="hl nw" id="nw1">Une</span>
+          <span class="hl nw" id="nw2">semaine,</span>
+          <span class="grow" id="grow2"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Un livre ouvert sur un bureau"></span>
           <span class="hl nw" id="nw3">3 étapes.</span>
         </div>
 
@@ -112,7 +121,7 @@
         <div class="psteps" id="psteps"></div>
 
         <p class="steps-cta" id="stepsCta">
-          <a href="#contact" data-nav id="stepsCtaLink">Réserver une séance →<svg class="cta-oval" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="ctaOval" d="M50,6 C88,4 98,22 97,50 C96,82 76,96 49,95 C16,94 3,76 4,48 C5,18 20,7 50,6 Z"/></svg></a>
+          <a href="#contact" data-nav id="stepsCtaLink">Créer mon planning →<svg class="cta-oval" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="ctaOval" d="M50,6 C88,4 98,22 97,50 C96,82 76,96 49,95 C16,94 3,76 4,48 C5,18 20,7 50,6 Z"/></svg></a>
         </p>
 
         <!-- rideau de lames : essuie le plein écran SANS jamais dézoomer -->
@@ -145,10 +154,10 @@
     <section class="scene s-final" id="final" data-pin="2.6">
       <div class="pin">
         <p class="final-text">
-          <span class="fs" id="fs1">Pas de décor.</span>
-          <span class="fs" id="fs2">Pas de poses.</span>
-          <span class="fs" id="fs3">Pas de filtres.</span><br>
-          <span class="fs" id="fs4">Juste vous, <span class="pill" id="pillPhrase">en vrai.<svg class="pill-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="pillPath" d="M50,6 C88,4 98,22 97,50 C96,82 76,96 49,95 C16,94 3,76 4,48 C5,18 20,7 50,6 Z"/></svg></span></span>
+          <span class="fs" id="fs1">Pas de to-do sans fin.</span>
+          <span class="fs" id="fs2">Pas de planning irréaliste.</span>
+          <span class="fs" id="fs3">Pas de révisions la veille.</span><br>
+          <span class="fs" id="fs4">Juste une semaine <span class="pill" id="pillPhrase">tenable.<svg class="pill-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="pillPath" d="M50,6 C88,4 98,22 97,50 C96,82 76,96 49,95 C16,94 3,76 4,48 C5,18 20,7 50,6 Z"/></svg></span></span>
         </p>
 
         <!-- réserve d'images pour la traînée sous la souris -->
@@ -179,14 +188,14 @@
 
     <!-- ─── FOOTER ─── -->
     <footer class="footer" id="contact">
-      <p class="footer-kicker mono ash reveal">UN PROJET, UNE IMAGE EN TÊTE ?</p>
-      <a class="footer-mail reveal" href="mailto:bonjour@eliseaubert.fr"><span class="footer-mail-text">bonjour@eliseaubert.fr</span></a>
-      <p class="footer-reassurance mono ash reveal">RÉPONSE SOUS 24 H — DEVIS GRATUIT, SANS ENGAGEMENT</p>
-      <h2 class="footer-name" id="footerName" aria-label="Élise Aubert">Élise Aubert</h2>
+      <p class="footer-kicker mono ash reveal">PRÊT À COMMENCER ?</p>
+      <a class="footer-mail reveal" href="/auth"><span class="footer-mail-text">Créer mon compte →</span></a>
+      <p class="footer-reassurance mono ash reveal">GRATUIT POUR COMMENCER — SANS CARTE BANCAIRE</p>
+      <h2 class="footer-name" id="footerName" aria-label="Menta Prépa">Menta Prépa</h2>
       <div class="footer-bottom">
-        <p class="mono ash">© 2026 — PARIS, FRANCE</p>
-        <p class="mono"><a href="https://www.instagram.com/elise.aubert" target="_blank" rel="noopener">INSTAGRAM ↗</a>&nbsp;&nbsp;&nbsp;<a href="https://www.behance.net/eliseaubert" target="_blank" rel="noopener">BEHANCE ↗</a></p>
-        <p class="mono ash">FAITE AVEC DE LA LUMIÈRE</p>
+        <p class="mono ash">© 2026 — MENTA PRÉPA</p>
+        <p class="mono"><a href="/auth">SE CONNECTER ↗</a>&nbsp;&nbsp;&nbsp;<a href="/tarifs">TARIFS ↗</a>&nbsp;&nbsp;&nbsp;<a href="/faq">FAQ ↗</a>&nbsp;&nbsp;&nbsp;<a href="/mentions-legales">MENTIONS LÉGALES ↗</a></p>
+        <p class="mono ash">FAITE POUR LES SOIRS DE KHÔLLE</p>
       </div>
     </footer>
 
@@ -195,12 +204,12 @@
   <!-- ══════════ CHROME FIXE — barre flottante en haut ══════════ -->
 
   <header class="dock" id="dock">
-    <a class="dock-wordmark" href="#hero" data-nav>Élise Aubert</a>
+    <a class="dock-wordmark" href="#hero" data-nav>Menta Prépa</a>
     <nav class="dock-nav" aria-label="Navigation principale">
-      <a class="dock-link mono" href="#travaux" data-nav>TRAVAUX</a>
-      <a class="dock-link mono" href="#explorer" data-nav data-landing="0.8">SÉRIES</a>
+      <a class="dock-link mono" href="#travaux" data-nav>OUTILS</a>
+      <a class="dock-link mono" href="#explorer" data-nav data-landing="0.8">MÉTHODE</a>
     </nav>
-    <a class="dock-cta mono" href="#contact" data-nav>RÉSERVER</a>
+    <a class="dock-cta mono" href="#contact" data-nav>COMMENCER</a>
   </header>
 
   <script src="content.js"></script>

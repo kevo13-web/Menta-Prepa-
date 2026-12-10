@@ -11,8 +11,8 @@ export default function DashboardPage() {
     <>
       <PageHero
         eyebrow="Tableau de bord"
-        title="Mesure ta semaine comme un système de progression."
-        description="Progression, heures travaillées, priorités, échéances et checklist quotidienne : un cockpit étudiant sobre pour garder le cap."
+        title="Ta semaine, en un coup d’œil."
+        description="Séances faites, temps de travail, échéances et fiches à revoir : tout est calculé à partir de ton planning et de tes fiches."
       />
       <section className="px-4 pb-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
