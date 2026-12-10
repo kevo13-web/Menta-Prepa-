@@ -3,6 +3,7 @@
 import { Brain, CheckCircle2, Loader2, RotateCcw, Sparkles, Trophy, XCircle } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import type { RecallQuestion } from "@/data/evilStudy";
+import { dropLegacyQuizKeys, quizProgressKey } from "@/lib/accountStorage";
 
 type GradeStatus = "correct" | "partial" | "incorrect";
 
@@ -115,11 +116,12 @@ export function ActiveRecallQuiz({
   const [progressReady, setProgressReady] = useState(false);
 
   const storageKey = useMemo(
-    () => `menta-active-recall-v1:${questions.map((question) => question.id).join("|")}`,
+    () => quizProgressKey(questions.map((question) => question.id)),
     [questions],
   );
 
   useEffect(() => {
+    dropLegacyQuizKeys();
     try {
       const raw = window.localStorage.getItem(storageKey);
       if (!raw) return;
