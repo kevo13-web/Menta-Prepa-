@@ -40,8 +40,9 @@ export function timeMinutes(value: string) {
 export function minutesLabel(total: number) {
   const hours = Math.floor(total / 60);
   const minutes = Math.round(total % 60);
-  if (!hours) return `${minutes} min`;
-  return minutes ? `${hours} h ${String(minutes).padStart(2, "0")}` : `${hours} h`;
+  /* espaces insécables : « 4 h 10 » ne se coupe jamais en fin de ligne */
+  if (!hours) return `${minutes}\u00a0min`;
+  return minutes ? `${hours}\u00a0h\u00a0${String(minutes).padStart(2, "0")}` : `${hours}\u00a0h`;
 }
 
 export function dayDate(day: Day) {

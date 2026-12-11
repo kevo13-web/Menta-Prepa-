@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { FocusAudioEngine, type FocusCue } from "@/lib/focus/audio";
+import { recordFocus } from "@/lib/focus/log";
 import {
   POMODORO_DEFAULTS,
   advancePomodoroClock,
@@ -160,6 +161,19 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     const result = advancePomodoroClock(previous, now);
     const next = result.clock;
     if (result.transitions) {
+      /* Historique : on note les phases de travail arrivées à leur terme. Après un
+         long sommeil de l'onglet, on ne compte que les deux premières frontières,
+         pour ne pas inventer des heures de travail. */
+      let phase = previous.phase;
+      let completed = previous.completed;
+      let boundary = previous.endAt;
+      for (let i = 0; i < Math.min(result.transitions, 2); i++) {
+        if (phase === "work") recordFocus(boundary, previous.settings.work);
+        const following = nextPomodoroPhase(phase, completed, previous.settings);
+        phase = following.phase;
+        completed = following.completed;
+        boundary += minutesForPomodoroPhase(phase, previous.settings) * 60_000;
+      }
       warnedBoundary.current = null;
       tickedSecond.current = null;
       announce(next.phase === "work" ? "La pause est terminée. C’est le moment de reprendre." : next.phase === "longBreak" ? "Grande pause : tu peux déconnecter quelques minutes." : "Pause courte : prends le temps de souffler.", "transition");
@@ -236,6 +250,12 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
 
   const skip = useCallback(() => {
     const previous = clockRef.current;
+    if (previous.phase === "work") {
+      /* « Suivant » pendant le travail : la séance compte si elle a duré 5 min ou plus. */
+      const left = advancePomodoroClock(previous, Date.now()).clock.secondsLeft;
+      const elapsed = previous.settings.work * 60 - left;
+      if (elapsed >= 300) recordFocus(Date.now(), elapsed / 60);
+    }
     const next = nextPomodoroPhase(previous.phase, previous.completed, previous.settings);
     const secondsLeft = minutesForPomodoroPhase(next.phase, previous.settings) * 60;
     const endAt = previous.running ? Date.now() + secondsLeft * 1000 : null;

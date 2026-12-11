@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   BookOpen,
   Brain,
-  Coffee,
   Expand,
   LibraryBig,
   Minimize2,
@@ -15,8 +14,6 @@ import {
   RotateCcw,
   Search,
   SkipForward,
-  Sparkles,
-  TimerReset,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -29,6 +26,7 @@ import {
 } from "@/components/PomodoroProvider";
 import { ActiveRecallQuiz } from "@/components/ActiveRecallQuiz";
 import { FocusTaskBanner } from "@/components/FocusTaskBanner";
+import { FocusStats } from "@/components/focus/FocusStats";
 import { evilDemoSheet, type FocusSheet } from "@/data/evilStudy";
 
 const phaseCopy: Record<PomodoroPhase, { label: string; eyebrow: string; hint: string }> = {
@@ -132,7 +130,7 @@ export default function FocusPage() {
   }
 
   const phaseAccent =
-    phase === "work" ? "rgb(var(--c-info))" : phase === "shortBreak" ? "rgb(var(--c-success))" : "rgb(var(--c-warn))";
+    phase === "work" ? "rgb(var(--c-accent))" : phase === "shortBreak" ? "rgb(var(--c-success))" : "rgb(var(--c-warn))";
 
   if (!ready) {
     return <section className="app-page min-h-screen" />;
@@ -148,44 +146,13 @@ export default function FocusPage() {
           : "app-page pb-14"
       }`}
     >
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute rounded-full bg-line/30 blur-3xl"
-        animate={
-          immersive
-            ? { width: "52vw", height: "52vw", left: "-12vw", top: "-18vw", opacity: 0.7 }
-            : { width: 288, height: 288, left: -96, top: 80, opacity: 1 }
-        }
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      />
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute rounded-full bg-line/22 blur-3xl"
-        animate={
-          immersive
-            ? { width: "46vw", height: "46vw", right: "-12vw", top: "14vh", opacity: 0.72 }
-            : { width: 320, height: 320, right: -64, top: "33%", opacity: 1 }
-        }
-        transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-      />
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute rounded-full bg-success/25 blur-3xl"
-        animate={
-          immersive
-            ? { width: "42vw", height: "42vw", left: "28vw", bottom: "-22vw", opacity: 0.75 }
-            : { width: 256, height: 256, left: "33%", bottom: 0, opacity: 1 }
-        }
-        transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-      />
-
       {!immersive ? <div className="relative"><FocusTaskBanner /></div> : null}
       <motion.div
         layout
         className={`relative w-full ${
           immersive
             ? `grid min-h-screen max-w-none items-stretch ${sheetsOpen ? "lg:grid-cols-[minmax(0,1fr)_minmax(430px,600px)]" : "grid-cols-1"}`
-            : "grid gap-8 lg:grid-cols-[1.15fr_.85fr] lg:items-start"
+            : "grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,.8fr)] lg:items-start"
         }`}
         transition={{ layout: { duration: 0.68, ease: [0.22, 1, 0.36, 1] } }}
       >
@@ -194,7 +161,7 @@ export default function FocusPage() {
           className={`focus-card ${
             immersive
               ? "relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-surface/16 px-5 py-8 backdrop-blur-[2px] sm:px-10"
-              : "glass rounded-[4px] p-5 sm:p-8 lg:p-10"
+              : "focus-panel"
           }`}
           transition={{ layout: { duration: 0.68, ease: [0.22, 1, 0.36, 1] } }}
         >
@@ -210,17 +177,13 @@ export default function FocusPage() {
               {!immersive ? (
                 <motion.div
                   key="focus-title"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.28 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
                 >
-                  <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-muted">
-                    <Sparkles className="h-4 w-4 text-info" /> {phaseCopy[phase].eyebrow}
-                  </div>
-                  <h1 className="display-serif text-4xl font-semibold text-fg2 sm:text-5xl">
-                    Menta Focus
-                  </h1>
+                  <h1 className="app-page-title">Focus</h1>
+                  <p className="app-page-desc">{phaseCopy[phase].eyebrow}. {phaseCopy[phase].hint}</p>
                 </motion.div>
               ) : (
                 <motion.div
@@ -236,9 +199,11 @@ export default function FocusPage() {
             </AnimatePresence>
 
             <div className="flex items-center gap-2">
-              <div className="rounded-full border border-fg/10 bg-surface/70 px-4 py-2 text-sm font-semibold text-fg2 shadow-sm backdrop-blur-xl">
-                {completed} pomodoro{completed > 1 ? "s" : ""} terminé{completed > 1 ? "s" : ""}
-              </div>
+              {immersive ? (
+                <div className="rounded-full border border-fg/10 bg-surface/70 px-4 py-2 text-sm font-semibold text-fg2 backdrop-blur-xl">
+                  {completed} pomodoro{completed > 1 ? "s" : ""} terminé{completed > 1 ? "s" : ""}
+                </div>
+              ) : null}
 
               {immersive ? (
                 <>
@@ -296,14 +261,14 @@ export default function FocusPage() {
               />
 
               <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 300 300" aria-hidden="true">
-                <circle cx="150" cy="150" r="132" fill="none" stroke="rgba(var(--c-info),.08)" strokeWidth="10" />
+                <circle cx="150" cy="150" r="132" fill="none" stroke="rgb(var(--c-line))" strokeWidth="6" />
                 <circle
                   cx="150"
                   cy="150"
                   r="132"
                   fill="none"
                   stroke={phaseAccent}
-                  strokeWidth="10"
+                  strokeWidth="6"
                   strokeLinecap="round"
                   strokeDasharray={circumference}
                   strokeDashoffset={dashOffset}
@@ -318,56 +283,68 @@ export default function FocusPage() {
                 transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               >
                 <div
-                  className={`mb-2 font-bold uppercase tracking-[0.28em] ${immersive ? "text-base sm:text-lg" : "text-sm"}`}
+                  className={`mb-2 font-semibold ${immersive ? "text-base sm:text-lg" : "text-[15px]"}`}
                   style={{ color: phaseAccent }}
                 >
                   {phaseCopy[phase].label}
                 </div>
                 <div
-                  className={`tabular-nums font-semibold leading-none tracking-[-0.07em] text-fg2 ${
+                  className={`focus-time tabular-nums leading-none text-fg ${
                     immersive
                       ? sheetsOpen
                         ? "text-[clamp(4rem,10vmin,7.5rem)]"
                         : "text-[clamp(5.5rem,17vmin,11.5rem)]"
-                      : "text-[4.7rem] sm:text-[5.7rem]"
+                      : "text-[4.5rem] sm:text-[5.25rem]"
                   }`}
                 >
                   {formatPomodoroTime(secondsLeft)}
                 </div>
-                <p className="mx-auto mt-5 max-w-[360px] leading-6 text-muted">
-                  {phaseCopy[phase].hint}
-                </p>
+                {immersive ? (
+                  <p className="mx-auto mt-5 max-w-[360px] leading-6 text-muted">
+                    {phaseCopy[phase].hint}
+                  </p>
+                ) : null}
               </motion.div>
             </motion.div>
 
             <motion.div
               layout
-              className={`flex flex-wrap justify-center gap-3 ${immersive ? "mt-2 sm:mt-4" : "mt-7"}`}
+              className={`flex flex-wrap justify-center gap-2 ${immersive ? "mt-2 sm:mt-4" : "mt-7"}`}
             >
               {!running ? (
                 immersive ? (
-                  <button type="button" onClick={start} className="focus-primary inline-flex min-h-12 items-center gap-2 rounded-[4px] px-6 py-3 font-semibold shadow-lg">
-                    <Play className="h-5 w-5" /> Reprendre
+                  <button type="button" onClick={start} className="btn btn-primary focus-btn">
+                    <Play className="h-4 w-4" aria-hidden /> Reprendre
                   </button>
                 ) : (
-                  <button type="button" onClick={activateFocus} className="focus-primary inline-flex min-h-12 items-center gap-2 rounded-[4px] px-6 py-3 font-semibold shadow-lg">
-                    <Expand className="h-5 w-5" /> Activer le mode focus
-                  </button>
+                  <>
+                    <button type="button" onClick={start} className="btn btn-primary focus-btn">
+                      <Play className="h-4 w-4" aria-hidden /> Démarrer
+                    </button>
+                    <button type="button" onClick={activateFocus} className="btn btn-ghost focus-btn">
+                      <Expand className="h-4 w-4" aria-hidden /> Plein écran
+                    </button>
+                  </>
                 )
               ) : (
-                <button type="button" onClick={pause} className="inline-flex min-h-12 items-center gap-2 rounded-[4px] bg-accent px-6 py-3 font-semibold text-on-accent shadow-lg transition hover:scale-[1.03]">
-                  <Pause className="h-5 w-5" /> Pause
+                <button type="button" onClick={pause} className="btn btn-primary focus-btn">
+                  <Pause className="h-4 w-4" aria-hidden /> Pause
                 </button>
               )}
 
-              <button type="button" onClick={reset} className="inline-flex min-h-12 items-center gap-2 rounded-[4px] border border-line/15 bg-surface/75 px-4 py-3 font-semibold text-fg2 shadow-sm backdrop-blur-xl transition hover:scale-[1.03] hover:bg-surface">
-                <RotateCcw className="h-4 w-4" /> Recommencer
+              <button type="button" onClick={reset} className="btn btn-ghost focus-btn">
+                <RotateCcw className="h-4 w-4" aria-hidden /> Recommencer
               </button>
-              <button type="button" onClick={skip} className="inline-flex min-h-12 items-center gap-2 rounded-[4px] border border-line/15 bg-surface/75 px-4 py-3 font-semibold text-fg2 shadow-sm backdrop-blur-xl transition hover:scale-[1.03] hover:bg-surface">
-                <SkipForward className="h-4 w-4" /> Suivant
+              <button type="button" onClick={skip} className="btn btn-ghost focus-btn">
+                <SkipForward className="h-4 w-4" aria-hidden /> Suivant
               </button>
             </motion.div>
 
+            {!immersive ? (
+              <p className="focus-count mt-4">
+                {completed ? `${completed} pomodoro${completed > 1 ? "s" : ""} terminé${completed > 1 ? "s" : ""} dans ce cycle. ` : ""}Le chrono continue si tu changes de page.
+              </p>
+            ) : null}
             {immersive ? (
               <p className="mt-4 text-xs font-medium text-muted">
                 Tu peux quitter ce mode et naviguer ailleurs : le chrono continuera en arrière-plan.
@@ -463,44 +440,26 @@ export default function FocusPage() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 60, scale: 0.96 }}
               transition={{ duration: 0.35 }}
-              className="space-y-5"
+              className="space-y-5 lg:pt-[92px]"
             >
-              <div className="glass rounded-[4px] p-6 sm:p-7">
-                <div className="mb-6 flex items-center gap-3">
-                  <div className="grid h-11 w-11 place-items-center rounded-[4px] bg-surface text-info">
-                    <TimerReset className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-2xl font-semibold text-fg2">Ton rythme</h2>
-                    <p className="text-sm text-muted">Personnalise le Pomodoro selon ta séance.</p>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                  <Setting label="Travail" value={settings.work} suffix="min" min={5} max={120} onChange={(value) => updateSetting("work", value)} disabled={running} tone="blue" />
-                  <Setting label="Pause courte" value={settings.shortBreak} suffix="min" min={1} max={30} onChange={(value) => updateSetting("shortBreak", value)} disabled={running} tone="mint" />
-                  <Setting label="Grande pause" value={settings.longBreak} suffix="min" min={5} max={60} onChange={(value) => updateSetting("longBreak", value)} disabled={running} tone="coral" />
-                  <Setting label="Grande pause après" value={settings.longBreakEvery} suffix="cycles" min={2} max={8} onChange={(value) => updateSetting("longBreakEvery", value)} disabled={running} tone="sun" />
-                </div>
-              </div>
-
-              <div className="rounded-[4px] border border-success/20 bg-gradient-to-br from-surface via-surface/85 to-paper p-6 shadow-[0_18px_55px_rgba(var(--c-shade),.09)]">
-                <div className="flex items-start gap-3">
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[4px] bg-surface text-muted shadow-sm">
-                    <Coffee className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-fg2">Le cycle se gère tout seul</h3>
-                    <p className="mt-1 text-sm leading-6 text-muted">
-                      Après chaque session de travail, Menta lance une pause courte. Tous les {settings.longBreakEvery} pomodoros, la grande pause prend automatiquement le relais.
-                    </p>
-                  </div>
+              <div className="focus-rhythm">
+                <h2 className="today-h2">Ton rythme</h2>
+                <p className="focus-rhythm-desc">
+                  Après chaque phase de travail, une pause courte se lance ; tous les {settings.longBreakEvery} pomodoros, une grande pause.
+                  {running ? " Mets en pause pour modifier." : ""}
+                </p>
+                <div className="focus-settings">
+                  <Setting label="Travail" value={settings.work} suffix="min" min={5} max={120} onChange={(value) => updateSetting("work", value)} disabled={running} />
+                  <Setting label="Pause courte" value={settings.shortBreak} suffix="min" min={1} max={30} onChange={(value) => updateSetting("shortBreak", value)} disabled={running} />
+                  <Setting label="Grande pause" value={settings.longBreak} suffix="min" min={5} max={60} onChange={(value) => updateSetting("longBreak", value)} disabled={running} />
+                  <Setting label="Grande pause tous les" value={settings.longBreakEvery} suffix="cycles" min={2} max={8} onChange={(value) => updateSetting("longBreakEvery", value)} disabled={running} />
                 </div>
               </div>
             </motion.aside>
           ) : null}
         </AnimatePresence>
       </motion.div>
+      {!immersive ? <FocusStats /> : null}
     </section>
   );
 }
@@ -630,7 +589,6 @@ function Setting({
   min,
   max,
   disabled,
-  tone,
   onChange,
 }: {
   label: string;
@@ -639,31 +597,15 @@ function Setting({
   min: number;
   max: number;
   disabled: boolean;
-  tone: "blue" | "mint" | "coral" | "sun";
   onChange: (value: number) => void;
 }) {
-  const tones = {
-    blue: "from-surface to-paper border-line",
-    mint: "from-surface to-paper border-line",
-    coral: "from-surface to-paper border-line",
-    sun: "from-surface to-paper border-line",
-  };
-
   return (
-    <label className={`rounded-[4px] border bg-gradient-to-br p-4 ${tones[tone]} ${disabled ? "opacity-60" : ""}`}>
-      <span className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-muted">{label}</span>
-      <div className="flex items-end gap-2">
-        <input
-          type="number"
-          min={min}
-          max={max}
-          value={value}
-          disabled={disabled}
-          onChange={(event) => onChange(Number(event.target.value))}
-          className="w-full min-w-0 bg-transparent text-3xl font-semibold text-fg2 outline-none disabled:cursor-not-allowed"
-        />
-        <span className="pb-1 text-sm font-semibold text-muted">{suffix}</span>
-      </div>
+    <label className={`focus-setting ${disabled ? "is-disabled" : ""}`}>
+      <span>{label}</span>
+      <span className="focus-setting-input">
+        <input type="number" inputMode="numeric" min={min} max={max} value={value} disabled={disabled} onChange={(event) => onChange(Number(event.target.value))} />
+        <span>{suffix}</span>
+      </span>
     </label>
   );
 }
