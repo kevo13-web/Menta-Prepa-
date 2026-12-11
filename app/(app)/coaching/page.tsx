@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { CoachChat } from "@/components/CoachChat";
 import { AppPage } from "@/components/app/AppPage";
 
@@ -9,8 +10,10 @@ export const metadata: Metadata = {
 
 export default function CoachingPage() {
   return (
-    <AppPage title="Coach" description="Méthode, organisation, khôlles, oraux : il connaît ton cursus et te guide par étapes, sans faire le travail à ta place.">
-      <CoachChat />
+    <AppPage className="is-coach" title="Coach" description="Méthode, organisation, khôlles, oraux : il connaît ton cursus et te guide par étapes, sans faire le travail à ta place.">
+      <Suspense fallback={null}>
+        <CoachChat />
+      </Suspense>
     </AppPage>
   );
 }
