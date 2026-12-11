@@ -1,7 +1,8 @@
 "use client";
 
+import { ProgressBar } from "@/components/ProgressBar";
 import { Brain, CheckCircle2, Loader2, RotateCcw, Sparkles, Trophy, XCircle } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { RecallQuestion } from "@/data/evilStudy";
 import { dropLegacyQuizKeys, quizProgressKey } from "@/lib/accountStorage";
 
@@ -105,6 +106,7 @@ export function ActiveRecallQuiz({
   questions: RecallQuestion[];
   title: string;
 }) {
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const [queue, setQueue] = useState(() => questions.map((_, index) => index));
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -199,6 +201,8 @@ export function ActiveRecallQuiz({
       setMastered((previous) => [...previous, currentIndex]);
     }
     setFeedback(result);
+    /* la correction prend le focus : elle est lue tout de suite au lecteur d'écran */
+    requestAnimationFrame(() => feedbackRef.current?.focus());
   }
 
   function next() {
@@ -276,9 +280,7 @@ export function ActiveRecallQuiz({
           <span>{mastered.length}/{questions.length} notions maîtrisées</span>
           <span>{progress}%</span>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-gradient-to-r from-line to-success transition-all duration-500" style={{ width: `${progress}%` }} />
-        </div>
+        <ProgressBar value={progress} label="Progression du quiz" className="mt-2" barClassName="bg-gradient-to-r from-line to-success" />
       </div>
 
       <div className="mt-5 flex-1 overflow-y-auto pr-1">
@@ -291,12 +293,16 @@ export function ActiveRecallQuiz({
               {currentAttempt > 0 ? `Reprise ${currentAttempt}` : `Question ${Math.min(uniqueSeen + 1, questions.length)}`}
             </span>
           </div>
-          <h4 className="mt-4 display-serif text-xl font-semibold leading-snug text-fg2">{current.prompt}</h4>
-          <p className="mt-3 text-xs leading-5 text-muted">Aucun QCM : formule ta réponse de mémoire, avec tes propres mots. La correction juge le sens, pas une liste de mots-clés.</p>
+          <h3 id="quiz-question" className="mt-4 display-serif text-xl font-semibold leading-snug text-fg2">{current.prompt}</h3>
+          <p id="quiz-consigne" className="mt-3 text-xs leading-5 text-muted">Aucun QCM : formule ta réponse de mémoire, avec tes propres mots. La correction juge le sens, pas une liste de mots-clés.</p>
         </div>
 
         <form onSubmit={submit} className="mt-4">
           <textarea
+            name="reponse"
+            aria-labelledby="quiz-question"
+            aria-describedby="quiz-consigne"
+            autoComplete="off"
             value={answer}
             onChange={(event) => setAnswer(event.target.value)}
             disabled={Boolean(feedback) || grading}
@@ -317,7 +323,7 @@ export function ActiveRecallQuiz({
         </form>
 
         {feedback ? (
-          <div className={`mt-4 rounded-[4px] border p-4 ${statusStyles.shell}`}>
+          <div ref={feedbackRef} tabIndex={-1} role="status" className={`mt-4 rounded-[4px] border p-4 focus:outline-none ${statusStyles.shell}`}>
             <div className={`flex items-center gap-2 text-sm font-bold ${statusStyles.text}`}>
               {feedback.status === "correct" ? <CheckCircle2 className="h-5 w-5" /> : feedback.status === "partial" ? <Brain className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
               {feedback.status === "correct"

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useDialog } from "@/lib/useDialog";
 import { Bell, BellOff, Check, ChevronDown, Volume2, VolumeX, X } from "lucide-react";
 import { usePomodoro, type FocusAnnouncement } from "@/components/PomodoroProvider";
 
@@ -9,6 +10,7 @@ export function FocusAudioControls() {
   const pathname = usePathname();
   const { ready, phase, running, countdown, audioSettings, audioReady, announcement, updateAudioSetting, enableAudio, testAudio } = usePomodoro();
   const [open, setOpen] = useState(false);
+  const panelRef = useDialog<HTMLDivElement>(open, () => setOpen(false), { trap: false });
   const [notice, setNotice] = useState<FocusAnnouncement | null>(null);
   const [audioError, setAudioError] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -60,17 +62,17 @@ export function FocusAudioControls() {
         ) : null}
 
         {showPanel ? (
-          <div className="pointer-events-auto rounded-[4px] border border-line/18 bg-surface/98 p-4 shadow-[0_18px_55px_rgba(var(--c-shade),.16)] backdrop-blur-xl">
+          <div ref={panelRef} id="reglages-sons" role="region" aria-label="Réglages des sons Focus" className="pointer-events-auto rounded-[4px] border border-line/18 bg-surface/98 p-4 shadow-[0_18px_55px_rgba(var(--c-shade),.16)] backdrop-blur-xl">
             <div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold text-fg2">Sons et transitions</h3><p className="mt-1 text-xs leading-5 text-muted">Un signal doux avant et au début de chaque nouvelle phase.</p></div><button type="button" onClick={() => setOpen(false)} aria-label="Fermer les réglages sonores" className="rounded-[4px] p-1.5 text-muted hover:bg-surface"><X className="h-4 w-4" /></button></div>
             <label className="mt-4 flex items-center justify-between gap-3 rounded-[4px] bg-paper p-3"><span className="flex items-center gap-2 text-sm font-semibold text-fg2">{audioSettings.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />} Sons activés</span><input type="checkbox" className="h-5 w-5 accent-[rgb(var(--c-line))]" checked={audioSettings.enabled} onChange={(event) => { updateAudioSetting("enabled", event.target.checked); setAudioError(false); }} /></label>
-            <label className="mt-4 block text-xs font-semibold text-fg2">Prévenir avant la transition</label><select value={audioSettings.warningSeconds} onChange={(event) => updateAudioSetting("warningSeconds", Number(event.target.value))} className="mt-2 min-h-10 w-full rounded-[4px] border border-line bg-surface px-3 text-sm text-fg2 outline-none focus:border-line"><option value={0}>Sans compte à rebours</option><option value={3}>3 secondes</option><option value={5}>5 secondes</option><option value={10}>10 secondes</option><option value={15}>15 secondes</option><option value={30}>30 secondes</option></select>
-            <label className="mt-4 flex justify-between text-xs font-semibold text-fg2"><span>Volume</span><span>{audioSettings.volume}%</span></label><input type="range" min={0} max={100} step={5} value={audioSettings.volume} onChange={(event) => updateAudioSetting("volume", Number(event.target.value))} className="mt-2 w-full accent-[rgb(var(--c-line))]" aria-label="Volume des sons Focus" />
+            <label htmlFor="sons-preavis" className="mt-4 block text-xs font-semibold text-fg2">Prévenir avant la transition</label><select id="sons-preavis" name="preavis" value={audioSettings.warningSeconds} onChange={(event) => updateAudioSetting("warningSeconds", Number(event.target.value))} className="mt-2 min-h-10 w-full rounded-[4px] border border-line bg-surface px-3 text-sm text-fg2 outline-none"><option value={0}>Sans compte à rebours</option><option value={3}>3 secondes</option><option value={5}>5 secondes</option><option value={10}>10 secondes</option><option value={15}>15 secondes</option><option value={30}>30 secondes</option></select>
+            <label htmlFor="sons-volume" className="mt-4 flex justify-between text-xs font-semibold text-fg2"><span>Volume</span><span>{audioSettings.volume}&nbsp;%</span></label><input id="sons-volume" type="range" min={0} max={100} step={5} aria-valuetext={`${audioSettings.volume} %`} value={audioSettings.volume} onChange={(event) => updateAudioSetting("volume", Number(event.target.value))} className="mt-2 w-full accent-[rgb(var(--c-line))]" aria-label="Volume des sons Focus" />
             <div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={() => void preview()} disabled={testing} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-[4px] bg-accent px-3 text-xs font-semibold text-on-accent disabled:opacity-50"><Bell className="h-4 w-4" /> {testing ? "Test…" : "Tester le son"}</button>{audioSettings.enabled && !audioReady ? <button type="button" onClick={() => void activateSound()} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-[4px] border border-line/20 px-3 text-xs font-semibold text-muted">Activer l’audio</button> : null}</div>
             <p className="mt-3 text-[11px] leading-5 text-muted">{audioError ? "Le navigateur bloque l’audio. Vérifie le son de l’appareil, puis réessaie après une interaction avec la page." : audioSettings.enabled && audioReady ? "Audio prêt. Les signaux continuent lorsque tu navigues dans Menta, tant que l’onglet reste ouvert." : audioSettings.enabled ? "Clique sur Activer l’audio ou démarre le timer pour autoriser les sons." : "Les sons sont coupés. Le décompte visuel reste disponible."}</p>
           </div>
         ) : null}
 
-        {onFocusPage ? <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} className="pointer-events-auto ml-auto inline-flex min-h-10 items-center gap-2 rounded-full border border-line/15 bg-surface/95 px-4 text-xs font-semibold text-fg2 shadow-[0_8px_24px_rgba(var(--c-shade),.1)] backdrop-blur-xl hover:bg-surface">{audioSettings.enabled ? <Volume2 className="h-4 w-4" /> : <BellOff className="h-4 w-4" />} Sons Focus <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} /></button> : null}
+        {onFocusPage ? <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="reglages-sons" className="pointer-events-auto ml-auto inline-flex min-h-10 items-center gap-2 rounded-full border border-line/15 bg-surface/95 px-4 text-xs font-semibold text-fg2 shadow-[0_8px_24px_rgba(var(--c-shade),.1)] backdrop-blur-xl hover:bg-surface">{audioSettings.enabled ? <Volume2 className="h-4 w-4" /> : <BellOff className="h-4 w-4" />} Sons Focus <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} /></button> : null}
       </div>
     </>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { readParam, writeParam } from "@/lib/urlState";
+import { ProgressBar } from "@/components/ProgressBar";
 import { ActiveRecallQuiz } from "@/components/ActiveRecallQuiz";
 import type { FocusSheet } from "@/data/evilStudy";
 import { createClient } from "@/lib/supabase/client";
@@ -84,7 +86,14 @@ export function GeneratedSheetView({ sheet, meta = {} }: { sheet: FocusSheet; me
   function changeMode(next: "read" | "quiz") {
     if (mode === "quiz" && next === "read") void syncMastery();
     setMode(next);
+    writeParam("mode", next === "quiz" ? "quiz" : null);
   }
+
+  /* ?mode=quiz ouvre directement le quiz (lien partageable) */
+  useEffect(() => {
+    if (readParam("mode") === "quiz" && sheet.quiz?.length) setMode("quiz");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function toggleFavorite() {
     const next = !favorite;
@@ -126,11 +135,12 @@ export function GeneratedSheetView({ sheet, meta = {} }: { sheet: FocusSheet; me
               <button
                 type="button"
                 onClick={() => void toggleFavorite()}
-                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border px-4 text-sm font-semibold shadow-sm transition hover:-translate-y-0.5 ${favorite ? "border-warn/30 bg-surface text-warn" : "border-fg bg-surface/80 text-muted hover:text-warn"}`}
+                aria-pressed={favorite}
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border px-4 text-sm font-semibold shadow-sm transition motion-safe:hover:-translate-y-0.5 ${favorite ? "border-warn/30 bg-surface text-warn" : "border-fg bg-surface/80 text-muted hover:text-warn"}`}
               >
                 <Heart className={`h-4 w-4 ${favorite ? "fill-current" : ""}`} /> {favorite ? "Favori" : "Ajouter aux favoris"}
               </button>
-              <Link href="/focus" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border border-fg bg-surface/80 px-4 text-sm font-semibold text-muted shadow-sm transition hover:-translate-y-0.5 hover:bg-surface">
+              <Link href="/focus" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border border-fg bg-surface/80 px-4 text-sm font-semibold text-muted shadow-sm transition motion-safe:hover:-translate-y-0.5 hover:bg-surface">
                 <Timer className="h-4 w-4" /> Ouvrir en Focus
               </Link>
             </div>
@@ -140,7 +150,7 @@ export function GeneratedSheetView({ sheet, meta = {} }: { sheet: FocusSheet; me
             <div className="rounded-[4px] border border-fg/10 bg-surface/65 p-4 shadow-sm backdrop-blur-xl">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.13em] text-info"><Target className="h-4 w-4" /> Maîtrise</div>
               <div className="mt-3 flex items-end justify-between gap-3"><span className="text-3xl font-bold text-fg2">{mastery}%</span><span className="pb-1 text-xs font-semibold text-muted">{masteryCopy}</span></div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-gradient-to-r from-line via-line to-success transition-all duration-700" style={{ width: `${mastery}%` }} /></div>
+              <ProgressBar value={mastery} label="Maîtrise de la fiche" className="mt-3" barClassName="bg-gradient-to-r from-line via-line to-success" />
             </div>
             <div className="rounded-[4px] border border-fg/10 bg-surface/65 p-4 shadow-sm backdrop-blur-xl">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.13em] text-success"><ListTree className="h-4 w-4" /> Structure</div>
@@ -155,10 +165,10 @@ export function GeneratedSheetView({ sheet, meta = {} }: { sheet: FocusSheet; me
           </div>
 
           <div className="mt-7 grid max-w-2xl grid-cols-2 gap-2 rounded-[4px] bg-surface/58 p-1.5 shadow-inner">
-            <button type="button" onClick={() => changeMode("read")} className={`min-h-11 rounded-[4px] px-4 text-sm font-semibold transition ${mode === "read" ? "bg-surface text-fg2 shadow-sm" : "text-muted hover:text-fg2"}`}>
+            <button type="button" onClick={() => changeMode("read")} aria-pressed={mode === "read"} className={`min-h-11 rounded-[4px] px-4 text-sm font-semibold transition ${mode === "read" ? "bg-surface text-fg2 shadow-sm" : "text-muted hover:text-fg2"}`}>
               <span className="inline-flex items-center gap-2"><BookOpen className="h-4 w-4" /> Lire la fiche</span>
             </button>
-            <button type="button" onClick={() => changeMode("quiz")} disabled={!sheet.quiz?.length} className={`min-h-11 rounded-[4px] px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${mode === "quiz" ? "bg-accent text-on-accent shadow-sm" : "text-muted hover:bg-surface/60"}`}>
+            <button type="button" onClick={() => changeMode("quiz")} disabled={!sheet.quiz?.length} aria-pressed={mode === "quiz"} className={`min-h-11 rounded-[4px] px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${mode === "quiz" ? "bg-accent text-on-accent shadow-sm" : "text-muted hover:bg-surface/60"}`}>
               <span className="inline-flex items-center gap-2"><Brain className="h-4 w-4" /> Tester mes connaissances</span>
             </button>
           </div>
@@ -184,7 +194,7 @@ export function GeneratedSheetView({ sheet, meta = {} }: { sheet: FocusSheet; me
                 ))}
               </nav>
               {sheet.quiz?.length ? (
-                <button type="button" onClick={() => setMode("quiz")} className="mt-6 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-accent px-3 text-xs font-semibold text-on-accent shadow-sm">
+                <button type="button" onClick={() => changeMode("quiz")} className="mt-6 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-accent px-3 text-xs font-semibold text-on-accent shadow-sm">
                   <Brain className="h-4 w-4" /> Lancer le quiz
                 </button>
               ) : null}
@@ -246,7 +256,7 @@ export function GeneratedSheetView({ sheet, meta = {} }: { sheet: FocusSheet; me
               <div className="mt-10 rounded-[4px] bg-gradient-to-r from-line to-line p-6 text-fg shadow-[0_20px_55px_rgba(var(--c-info),.24)] sm:p-8">
                 <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
                   <div><p className="text-xs font-bold uppercase tracking-[0.17em] text-fg/70">Passage à l'action</p><h2 className="mt-2 display-serif text-2xl font-semibold sm:text-3xl">Transforme la lecture en maîtrise.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-fg/75">Réponds de mémoire. L'IA distingue les réponses justes, presque justes et réellement à revoir.</p></div>
-                  <button type="button" onClick={() => setMode("quiz")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] bg-surface px-5 py-3 text-sm font-semibold text-muted shadow-sm transition hover:scale-[1.02]"><Brain className="h-4 w-4" /> Tester ce que j'ai retenu</button>
+                  <button type="button" onClick={() => changeMode("quiz")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] bg-surface px-5 py-3 text-sm font-semibold text-muted shadow-sm transition hover:scale-[1.02]"><Brain className="h-4 w-4" /> Tester ce que j'ai retenu</button>
                 </div>
               </div>
             ) : null}

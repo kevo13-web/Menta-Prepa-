@@ -1,5 +1,6 @@
 "use client";
 
+import { ProgressBar } from "@/components/ProgressBar";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -86,6 +87,7 @@ function isWork(block: Block) {
 
 export function DailyPlanningPanel() {
   const [saved, setSaved] = useState<Persisted | null>(null);
+  const [confirmNoTime, setConfirmNoTime] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -256,7 +258,7 @@ export function DailyPlanningPanel() {
 
         <div className="min-w-[220px] rounded-[4px] border border-fg/10 bg-surface/8 p-4 backdrop-blur-xl">
           <div className="flex items-center justify-between text-xs font-semibold text-info"><span>Journée accomplie</span><span>{progress}%</span></div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-success transition-all" style={{ width: `${progress}%` }} /></div>
+          <ProgressBar value={progress} label="Progression de la journée" className="mt-3" />
           <p className="mt-2 text-[10px] text-fg2">{done}/{tasks.length} blocs de travail terminés</p>
         </div>
       </div>
@@ -271,8 +273,8 @@ export function DailyPlanningPanel() {
               {priority.reason ? <p className="mt-3 text-xs leading-5 text-fg2">{priority.reason}</p> : null}
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
-              <Link href="/focus" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] bg-success px-4 py-2.5 text-sm font-extrabold text-fg2 shadow-sm transition hover:-translate-y-0.5"><Play className="h-4 w-4" /> Commencer en Focus</Link>
-              <button type="button" disabled={Boolean(busy)} onClick={() => void complete(priority)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] bg-surface px-4 py-2.5 text-sm font-bold text-fg2 transition hover:-translate-y-0.5 disabled:opacity-50">{busy === `complete-${priority.id}` ? <RefreshCw className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Terminé</button>
+              <Link href="/focus" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] bg-success px-4 py-2.5 text-sm font-extrabold text-fg2 shadow-sm transition motion-safe:hover:-translate-y-0.5"><Play className="h-4 w-4" /> Commencer en Focus</Link>
+              <button type="button" disabled={Boolean(busy)} onClick={() => void complete(priority)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] bg-surface px-4 py-2.5 text-sm font-bold text-fg2 transition motion-safe:hover:-translate-y-0.5 disabled:opacity-50">{busy === `complete-${priority.id}` ? <RefreshCw className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Terminé</button>
               <button type="button" disabled={Boolean(busy)} onClick={() => void postpone(priority)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border border-fg/16 bg-surface/8 px-4 py-2.5 text-sm font-bold text-fg transition hover:bg-surface/14 disabled:opacity-50">{busy === `postpone-${priority.id}` ? <RefreshCw className="h-4 w-4 animate-spin" /> : <TimerReset className="h-4 w-4" />} Reporter</button>
             </div>
           </div>
@@ -286,12 +288,12 @@ export function DailyPlanningPanel() {
             return (
               <div key={block.id} className={`rounded-[4px] border p-4 transition ${isDone ? "border-success/18 bg-success/8 opacity-75" : "border-fg/10 bg-surface/7"}`}>
                 <div className="flex items-start gap-3">
-                  <button type="button" disabled={isDone || Boolean(busy)} onClick={() => void complete(block)} className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border transition ${isDone ? "border-success bg-success text-fg2" : "border-fg/25 bg-surface/8 text-fg hover:bg-surface/14"}`} aria-label={isDone ? "Tâche terminée" : "Marquer comme terminée"}>{isDone ? <Check className="h-4 w-4" /> : <span className="h-2 w-2 rounded-full bg-line" />}</button>
+                  <button type="button" disabled={isDone || Boolean(busy)} onClick={() => void complete(block)} className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border transition ${isDone ? "border-success bg-success text-fg2" : "border-fg/25 bg-surface/8 text-fg hover:bg-surface/14"}`} aria-label={isDone ? `${block.label} : terminée` : `Marquer « ${block.label} » comme terminée`}>{isDone ? <Check className="h-4 w-4" /> : <span className="h-2 w-2 rounded-full bg-line" />}</button>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold text-fg2"><span>{block.time}</span><span>· {block.duration} min</span>{block.subject ? <span className="rounded-full bg-line px-2 py-0.5">{block.subject}</span> : null}</div>
                     <p className={`mt-1 text-sm font-bold leading-5 ${isDone ? "line-through text-success" : "text-fg"}`}>{block.label}</p>
                   </div>
-                  {!isDone ? <button type="button" disabled={Boolean(busy)} onClick={() => void postpone(block)} className="inline-flex items-center gap-1 rounded-full bg-line px-2.5 py-1 text-[10px] font-bold text-info transition hover:bg-surface/14 disabled:opacity-50"><FastForward className="h-3 w-3" /> Reporter</button> : null}
+                  {!isDone ? <button type="button" disabled={Boolean(busy)} onClick={() => void postpone(block)} aria-label={`Reporter « ${block.label} »`} className="inline-flex items-center gap-1 rounded-full bg-line px-2.5 py-1 text-[10px] font-bold text-info transition hover:bg-surface/14 disabled:opacity-50"><FastForward className="h-3 w-3" /> Reporter</button> : null}
                 </div>
               </div>
             );
@@ -301,10 +303,11 @@ export function DailyPlanningPanel() {
 
       <div className="mt-5 flex flex-col gap-3 border-t border-fg/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 text-xs text-fg2"><Sparkles className="h-4 w-4 text-sun" /> Menta adapte la suite quand ta journée change réellement.</div>
-        <button type="button" disabled={Boolean(busy) || remaining.length === 0} onClick={() => void noTimeToday()} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[4px] border border-warn/30 bg-line/12 px-4 py-2 text-xs font-bold text-warn transition hover:bg-line/18 disabled:opacity-40">{busy === "no-time" ? <RefreshCw className="h-4 w-4 animate-spin" /> : <FastForward className="h-4 w-4" />} Je n’ai pas le temps aujourd’hui</button>
+        <button type="button" disabled={Boolean(busy) || remaining.length === 0} onClick={() => { if (confirmNoTime) void noTimeToday(); else setConfirmNoTime(true); }} onBlur={() => setConfirmNoTime(false)} aria-describedby={confirmNoTime ? "confirmer-journee" : undefined} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[4px] border border-warn/30 bg-line/12 px-4 py-2 text-xs font-bold text-warn transition hover:bg-line/18 disabled:opacity-40">{busy === "no-time" ? <RefreshCw className="h-4 w-4 animate-spin" /> : <FastForward className="h-4 w-4" />} {confirmNoTime ? `Confirmer : reporter les ${remaining.length} tâche${remaining.length > 1 ? "s" : ""} restante${remaining.length > 1 ? "s" : ""}` : "Je n’ai pas le temps aujourd’hui"}</button>
+        {confirmNoTime ? <p id="confirmer-journee" role="status" className="text-[11px] text-fg2">Menta replacera tout ce qui reste aujourd’hui sur les jours suivants. Clique à nouveau pour confirmer.</p> : null}
       </div>
 
-      {error ? <p className="mt-4 rounded-[4px] border border-warn/24 bg-line/12 p-3 text-xs leading-5 text-warn">{error}</p> : null}
+      {error ? <p role="alert" className="mt-4 rounded-[4px] border border-warn/24 bg-line/12 p-3 text-xs leading-5 text-warn">{error}</p> : null}
     </section>
   );
 }

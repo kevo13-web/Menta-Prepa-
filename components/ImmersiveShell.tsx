@@ -159,7 +159,13 @@ export function ImmersiveShell({ children }: { children: React.ReactNode }) {
   const exitTo = useCallback(
     async (href: string, hard: boolean) => {
       const main = mainRef.current;
-      if (!main || busy.current) return;
+      if (!main) return;
+      /* un clic pendant une transition n'est jamais perdu : on navigue tout de suite */
+      if (busy.current) {
+        if (hard) window.location.assign(href);
+        else router.push(href, { scroll: false });
+        return;
+      }
       busy.current = true;
       const target = new URL(href, window.location.href).pathname;
       dirRef.current = rank(target) < rank(window.location.pathname) ? 1 : -1;
@@ -213,8 +219,20 @@ export function ImmersiveShell({ children }: { children: React.ReactNode }) {
   }, [exitTo]);
 
   /* changement de rubrique effectif : entrée + apparitions */
+  const firstRender = useRef(true);
   useEffect(() => {
     let cleanup: (() => void) | undefined;
+    /* après une navigation, le focus va au titre de la nouvelle page
+       (sinon il reste sur le lien cliqué, qui n'existe plus) */
+    if (firstRender.current) firstRender.current = false;
+    else {
+      const main = mainRef.current;
+      const heading = main?.querySelector<HTMLElement>("h1");
+      if (heading) {
+        if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      } else main?.focus({ preventScroll: true });
+    }
     const run = async () => {
       if (pendingEnter.current) {
         pendingEnter.current = false;
@@ -229,5 +247,5 @@ export function ImmersiveShell({ children }: { children: React.ReactNode }) {
     };
   }, [pathname, enter, reveal]);
 
-  return <main ref={mainRef} className="slide-main">{children}</main>;
+  return <main ref={mainRef} id="contenu" tabIndex={-1} className="slide-main">{children}</main>;
 }
