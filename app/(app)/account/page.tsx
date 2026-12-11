@@ -18,21 +18,27 @@ type AccountPageProps = {
 export default async function AccountPage({ searchParams }: AccountPageProps) {
   const params = await searchParams;
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  /* getClaims vérifie le jeton de session sans aller-retour réseau quand c'est possible
+     (getUser interrogeait le serveur d'authentification à chaque ouverture). */
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const claims = claimsData?.claims;
+  if (!claims?.sub) redirect("/auth");
+  const userId = claims.sub;
+  const userEmail = typeof claims.email === "string" ? claims.email : "";
 
-  if (!user) redirect("/auth");
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("email, full_name, plan, subscription_status, current_period_end, stripe_customer_id, study_type, study_track, school_level, specialties, study_options")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  const { data: learner } = await supabase
-    .from("learner_profiles")
-    .select("priorities, updated_at")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  /* Les deux lectures partent en même temps au lieu de s'attendre l'une l'autre. */
+  const [{ data: profile }, { data: learner }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("email, full_name, plan, subscription_status, current_period_end, stripe_customer_id, study_type, study_track, school_level, specialties, study_options")
+      .eq("id", userId)
+      .maybeSingle(),
+    supabase
+      .from("learner_profiles")
+      .select("priorities, updated_at")
+      .eq("user_id", userId)
+      .maybeSingle(),
+  ]);
 
   const planLabels: Record<string, string> = {
     gratuit: "Gratuit",
@@ -69,7 +75,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
               <div><p className="text-sm text-muted">Compte</p><h2 className="font-serif text-2xl text-frost">{profile?.full_name || "Étudiant Menta"}</h2></div>
             </div>
             <p className="mt-6 text-sm text-muted">Email</p>
-            <p className="mt-1 font-medium text-frost">{profile?.email || user.email}</p>
+            <p className="mt-1 font-medium text-frost">{profile?.email || userEmail}</p>
           </div>
 
           <div className="rounded-[4px] border border-line bg-surface/70 p-6 shadow-sm">
