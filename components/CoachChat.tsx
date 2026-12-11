@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { BookOpen, Brain, CheckCircle2, ExternalLink, GraduationCap, Loader2, MessageCircle, Plus, Send, ShieldCheck, Trash2 } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ArrowUp, BookOpen, ExternalLink, Loader2, Plus, Trash2 } from "lucide-react";
 
 type Mode = "mentor" | "method" | "oral" | "exam" | "organization";
 type CoachSource = { id: string; title: string; organization: string; url: string; kind: "evidence" | "directory"; year?: number };
@@ -16,10 +17,16 @@ type CoachData = { profile: CoachProfile | null; sessions: CoachSession[]; messa
 
 const modes: { id: Mode; label: string; description: string }[] = [
   { id: "mentor", label: "Mentor", description: "Conseils et stratégie personnelle" },
-  { id: "method", label: "Méthode", description: "Comprendre, rédiger et progresser" },
-  { id: "oral", label: "Oral", description: "Simulation, questions et relances" },
-  { id: "exam", label: "Concours & examens", description: "Préparation adaptée aux épreuves" },
+  { id: "method", label: "Méthode", description: "Comprendre un point, rédiger, progresser" },
+  { id: "oral", label: "Khôlle et oral", description: "Simulation, questions et relances" },
+  { id: "exam", label: "Concours", description: "Préparation adaptée aux épreuves" },
   { id: "organization", label: "Organisation", description: "Priorités et travail réalisable" },
+];
+const suggestions = [
+  { mode: "method" as Mode, text: "Je bloque sur un exercice. Guide-moi par indices, sans me donner la solution." },
+  { mode: "oral" as Mode, text: "Fais-moi passer une khôlle sur mon dernier chapitre." },
+  { mode: "organization" as Mode, text: "J’ai un DS samedi et une khôlle mardi : aide-moi à organiser ma soirée." },
+  { mode: "mentor" as Mode, text: "Je n’arrive pas à me mettre au travail ce soir." },
 ];
 const errors: Record<string, string> = {
   AUTH_REQUIRED: "Connecte-toi pour utiliser ton coach.",
@@ -31,7 +38,7 @@ const errors: Record<string, string> = {
   SESSION_NOT_FOUND: "Cette conversation n'est plus disponible sur ton compte.",
   AI_UNAVAILABLE: "L'IA est momentanément indisponible. Ton message n'a pas été décompté ; tu peux réessayer.",
 };
-const actionHrefs: Record<string, string> = { focus: "/focus", planning: "/planning", fiches: "/fiches", revisions: "/dashboard#revisions" };
+const actionHrefs: Record<string, string> = { focus: "/focus", planning: "/planning", fiches: "/fiches", revisions: "/fiches#revisions" };
 
 async function readResponse(response: Response) {
   const data = await response.json().catch(() => ({}));
@@ -97,9 +104,11 @@ export function CoachChat() {
     setError("");
   }
 
-  async function send(event?: FormEvent<HTMLFormElement>, suggested?: string) {
+  async function send(event?: FormEvent<HTMLFormElement>, suggested?: string, forcedMode?: Mode) {
     event?.preventDefault();
     const message = (suggested ?? input).trim();
+    const sendMode = forcedMode ?? mode;
+    if (forcedMode) setMode(forcedMode);
     if (busy || !message || message.length > 4000 || !data) return;
     setBusy(true);
     setError("");
@@ -110,7 +119,7 @@ export function CoachChat() {
     try {
       const result = await readResponse(await fetch("/api/coaching", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, mode, useAcademicContext, sessionId, requestId: crypto.randomUUID() }),
+        body: JSON.stringify({ message, mode: sendMode, useAcademicContext, sessionId, requestId: crypto.randomUUID() }),
       }));
       setSessionId(result.sessionId);
       setMessages([...previous, { id: localId, role: "user", content: message }, result.message]);
@@ -135,54 +144,173 @@ export function CoachChat() {
     finally { setBusy(false); }
   }
 
+  /* Question envoyée depuis Aujourd'hui ou la palette (Ctrl K) : on la place dans
+     la zone de saisie, prête à partir. On ne l'envoie pas toute seule : un lien
+     ne doit jamais consommer le quota de l'élève à sa place. */
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const askedRef = useRef(false);
+  const focusPending = useRef(false);
+  useEffect(() => {
+    const q = searchParams.get("q")?.trim();
+    if (!q || askedRef.current) return;
+    askedRef.current = true;
+    setInput(q.slice(0, 4000));
+    focusPending.current = true;
+    router.replace(pathname, { scroll: false });
+  }, [searchParams, router, pathname]);
+  useEffect(() => {
+    if (loading || !data || !focusPending.current) return;
+    focusPending.current = false;
+    const box = composer.current;
+    if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+  }, [loading, data]);
+
   const quota = data?.quota;
   const profile = data?.profile;
-  const profileLabel = [profile?.study_track, profile?.school_level, ...(profile?.specialties || [])].filter(Boolean).join(" · ");
+  const profileLabel = [profile?.study_track, profile?.school_level].filter(Boolean).join(", ");
+  const options = [...(profile?.specialties || []), ...(profile?.study_options || [])].filter(Boolean).join(", ");
+  const sessions = data?.sessions || [];
+  const current = sessions.find((item) => item.id === sessionId);
+  const quotaLeft = quota ? Math.max(0, quota.limit - quota.used) : null;
+  const currentMode = modes.find((item) => item.id === mode);
+
+  const sessionList = (
+    <ul className="coach-sessions" aria-label="Tes conversations">
+      {sessions.map((session) => (
+        <li key={session.id} className={sessionId === session.id ? "is-current" : undefined}>
+          <button type="button" disabled={busy} onClick={() => void openSession(session)} title={session.title} aria-current={sessionId === session.id ? "true" : undefined} className="coach-session">
+            <span className="truncate">{session.title}</span>
+            <span className="coach-session-meta">{modes.find((item) => item.id === session.mode)?.label} · {formatDay(session.updated_at)}</span>
+          </button>
+          <button type="button" disabled={busy} onClick={() => void deleteSession(session.id)} aria-label={`Supprimer « ${session.title} »`} className="coach-session-del"><Trash2 className="h-3.5 w-3.5" /></button>
+        </li>
+      ))}
+      {!sessions.length && !loading && <li className="coach-muted">Tes conversations apparaîtront ici. Elles restent privées.</li>}
+    </ul>
+  );
 
   return (
-    <div className="overflow-hidden rounded-[4px] border border-line bg-surface/90 shadow-[0_20px_65px_rgba(var(--c-shade),.07)]">
-      <div className="grid lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="border-b border-line bg-paper p-5 lg:border-b-0 lg:border-r">
-          <div className="flex items-center gap-2 text-muted"><Brain className="h-5 w-5" /><span className="text-sm font-bold">Ton espace de coaching</span></div>
-          <button type="button" onClick={newSession} disabled={busy} className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-accent px-4 text-sm font-semibold text-on-accent disabled:opacity-50"><Plus className="h-4 w-4" /> Nouvelle conversation</button>
-          <div className="mt-6 space-y-1"><p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-muted">Historique privé</p>
-            {data?.sessions.map((session) => <div key={session.id} className={`flex items-center gap-1 rounded-[4px] ${sessionId === session.id ? "bg-surface" : "hover:bg-surface"}`}><button type="button" disabled={busy} onClick={() => void openSession(session)} title={session.title} aria-current={sessionId === session.id ? "true" : undefined} className="min-w-0 flex-1 truncate px-3 py-3 text-left text-xs font-medium text-fg2">{session.title}</button><button type="button" disabled={busy} onClick={() => void deleteSession(session.id)} aria-label={`Supprimer ${session.title}`} className="p-2 text-muted hover:text-warn"><Trash2 className="h-3.5 w-3.5" /></button></div>)}
-            {!data?.sessions.length && <p className="text-xs leading-5 text-muted">Tes conversations apparaîtront ici.</p>}
-          </div>
-          <div className="mt-6 rounded-[4px] border border-line bg-surface p-4"><p className="text-xs font-semibold text-fg2">Ton quota mensuel</p><p className="mt-2 text-2xl font-bold text-fg2">{quota ? `${quota.used} / ${quota.limit}` : "—"}</p><p className="mt-1 text-xs text-muted">réponses de coaching</p></div>
-        </aside>
-        <div className="flex min-w-0 flex-col">
-          <div className="border-b border-line bg-gradient-to-r from-paper via-surface to-surface p-5 sm:p-7">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted"><GraduationCap className="h-4 w-4" /> Menta Coach</div>
-            <h2 className="mt-2 display-serif text-2xl font-semibold text-fg2 sm:text-3xl">Un accompagnement qui connaît ton parcours.</h2>
-            <p className="mt-2 text-sm leading-6 text-muted">{profileLabel || "Ton cursus sera utilisé pour adapter les méthodes et les conseils à tes études."}</p>
-            <div className="mt-4 flex flex-wrap gap-2">{modes.map((item) => <button type="button" key={item.id} onClick={() => setMode(item.id)} disabled={busy} aria-pressed={mode === item.id} aria-describedby="coach-mode-description" className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${mode === item.id ? "border-line bg-accent text-on-accent" : "border-line bg-surface text-muted hover:border-line"}`}>{item.label}</button>)}</div>
-            <p id="coach-mode-description" className="mt-2 text-xs leading-5 text-muted">{modes.find((item) => item.id === mode)?.description}</p>
-            <label className="mt-4 flex items-start gap-2 text-xs leading-5 text-muted"><input type="checkbox" checked={useAcademicContext} onChange={(event) => setUseAcademicContext(event.target.checked)} disabled={busy} className="mt-0.5 accent-[rgb(var(--c-line))]" /><span><strong>Utiliser mes fiches et mon planning</strong><br />Autorise Menta à consulter tes priorités et tes fiches les moins maîtrisées pour cette réponse.</span></label>
-          </div>
-          <div ref={messagesBox} data-lenis-prevent className="max-h-[650px] min-h-[360px] space-y-5 overflow-y-auto bg-paper p-5 sm:p-7" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation avec Menta Coach">
-            {loading && <div className="flex items-center gap-2 text-sm text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Chargement de ton espace…</div>}
-            {!loading && messages.length === 0 && <div className="mx-auto max-w-xl py-8 text-center"><div className="mx-auto grid h-14 w-14 place-items-center rounded-[4px] bg-surface text-info"><MessageCircle className="h-7 w-7" /></div><h3 className="mt-4 text-xl font-semibold text-fg2">Qu'est-ce qu'on travaille aujourd'hui ?</h3><p className="mt-3 text-sm leading-6 text-muted">Dis-moi ton objectif, ta difficulté ou ton échéance. Le coach adaptera sa réponse à ton cursus, sans inventer ce qu'il ne sait pas.</p><div className="mt-5 flex flex-wrap justify-center gap-2">{["Aide-moi à organiser mes révisions", "Fais-moi passer un oral sur mon cours", "Comment améliorer ma méthode pour mes épreuves ?"].map((suggestion) => <button type="button" key={suggestion} onClick={() => void send(undefined, suggestion)} disabled={busy} className="rounded-full border border-line bg-surface px-4 py-2 text-xs font-medium text-muted hover:bg-paper">{suggestion}</button>)}</div></div>}
-            {messages.map((message) => <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}><div className={`min-w-0 max-w-[92%] rounded-[4px] px-4 py-3 text-sm leading-7 sm:max-w-[85%] ${message.role === "user" ? "bg-surface text-fg2" : "border border-line bg-surface text-fg2"}`}>
-              {message.role === "assistant" && <p className="mb-2 flex items-center gap-2 text-xs font-bold text-muted"><Brain className="h-4 w-4" /> Menta Coach</p>}
-              <div className="whitespace-pre-wrap break-words">{message.content}</div>
-              {message.uncertainty && <p className="mt-3 rounded-[4px] bg-surface px-3 py-2 text-xs leading-5 text-sun">À vérifier : {message.uncertainty}</p>}
-              {!!message.sources?.length && <div className="mt-4 border-t border-line pt-3"><p className="mb-2 text-xs font-bold text-muted">Sources utilisées</p>{message.sources.map((source) => <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer" className="mb-2 flex items-start gap-2 text-xs leading-5 text-muted hover:underline"><ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{source.title} · {source.organization}{source.year ? ` (${source.year})` : ""}<span className="sr-only"> (nouvel onglet)</span></span></a>)}</div>}
-              {!!message.actions?.length && <div className="mt-4 space-y-2">{message.actions.filter((action) => action.label).map((action, index) => <div key={`${action.label}-${index}`} className="rounded-[4px] bg-paper p-3"><p className="text-xs font-semibold text-fg2">{action.label}</p><p className="mt-1 text-xs leading-5 text-muted">{action.detail}</p>{actionHrefs[action.kind] && <Link href={actionHrefs[action.kind]} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-muted">Ouvrir {action.kind === "fiches" ? "mes fiches" : action.kind === "planning" ? "mon planning" : action.kind === "revisions" ? "mes révisions" : "Focus"} →</Link>}</div>)}</div>}
-              {message.follow_up && <p className="mt-3 text-xs italic text-muted">{message.follow_up}</p>}
-              {!!(message.memory?.remembered.length || message.memory?.cards.length) && <div className="mt-3 rounded-[4px] border border-dashed border-line px-3 py-2 text-xs leading-5 text-muted"><p className="flex items-center gap-1.5 font-semibold text-muted"><Brain className="h-3.5 w-3.5" /> Noté pour la suite</p>{message.memory!.remembered.map((item, index) => <p key={`m-${index}`}>· {item.content}</p>)}{message.memory!.cards.map((card, index) => <p key={`c-${index}`}>· Carte de révision : {card.notion}</p>)}<Link href="/account/memoire" className="mt-1 inline-block font-semibold hover:underline">Voir ou modifier ce que Menta retient →</Link></div>}
-            </div></div>)}
-            {busy && <div className="flex items-center gap-2 text-sm text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Menta prépare une réponse adaptée…</div>}
-            <div ref={messagesEnd} />
-          </div>
-          <div className="border-t border-line bg-surface p-4 sm:p-5">
-            {error && <div role="alert" className="mb-3 rounded-[4px] bg-surface p-3 text-sm text-warn">{error}{error.includes("cursus") && <Link href="/account/cursus" className="ml-2 font-semibold underline">Compléter mon cursus</Link>}</div>}
-            <form onSubmit={(event) => void send(event)} className="flex items-end gap-2"><textarea name="message" aria-label="Ton message au coach (Entrée pour envoyer, Maj + Entrée pour aller à la ligne)" autoComplete="off" value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} rows={2} maxLength={4000} disabled={busy || loading || !data} placeholder="Explique ta difficulté, ton objectif ou l'épreuve à préparer…" className="min-h-14 min-w-0 flex-1 resize-y rounded-[4px] border border-line bg-paper p-3 text-sm leading-6 text-fg2 outline-none disabled:opacity-50" /><button type="submit" disabled={busy || loading || !input.trim() || !data} aria-label="Envoyer le message" className="grid h-12 w-12 shrink-0 place-items-center rounded-[4px] bg-accent text-on-accent disabled:opacity-40">{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}</button></form>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted"><span>Un coach IA peut se tromper. Vérifie les informations importantes.</span><button type="button" onClick={() => setShowSources(!showSources)} aria-expanded={showSources} aria-controls="coach-ressources" className="flex items-center gap-1 font-semibold text-muted hover:text-fg2"><BookOpen className="h-3.5 w-3.5" /> {showSources ? "Masquer les ressources" : "Voir mes ressources"}</button></div>
-          </div>
-          {showSources && <div id="coach-ressources" className="border-t border-line bg-paper p-5"><p className="text-sm font-semibold text-fg2">Ressources proposées pour ton cursus</p><p className="mt-1 text-xs leading-5 text-muted">Les répertoires donnent accès aux documents officiels ; leur présence ne signifie pas que chaque rapport a été analysé.</p><div className="mt-4 grid gap-3 sm:grid-cols-2">{data?.sources.map((source) => <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer" className="rounded-[4px] border border-line bg-surface p-3 text-xs leading-5 text-fg2 hover:border-line"><span className="font-semibold">{source.title}<span className="sr-only"> (nouvel onglet)</span></span><span className="mt-1 block text-muted">{source.organization}{source.year ? ` · ${source.year}` : ""}</span></a>)}</div></div>}
+    <div className="coach">
+      <aside className="coach-rail" aria-label="Conversations et contexte">
+        <button type="button" onClick={newSession} disabled={busy} className="btn btn-ghost w-full justify-start"><Plus className="h-4 w-4" aria-hidden /> Nouvelle conversation</button>
+        <div className="coach-rail-desktop">
+          <h2 className="coach-rail-title">Conversations</h2>
+          {sessionList}
         </div>
-      </div>
+        <details className="coach-rail-mobile">
+          <summary>Conversations{sessions.length ? ` (${sessions.length})` : ""}</summary>
+          {sessionList}
+        </details>
+        <section className="coach-context" aria-labelledby="coach-context-title">
+          <h2 id="coach-context-title" className="coach-rail-title">Ce que le coach sait de toi</h2>
+          <dl>
+            <div><dt>Cursus</dt><dd>{profileLabel || <Link href="/account/cursus" className="coach-link">À compléter</Link>}</dd></div>
+            {options && <div><dt>Options</dt><dd>{options}</dd></div>}
+            <div><dt>Ce mois-ci</dt><dd>{quota ? <>{quotaLeft} réponse{quotaLeft === 1 ? "" : "s"} restante{quotaLeft === 1 ? "" : "s"} <span className="coach-muted">sur {quota.limit}</span></> : "—"}</dd></div>
+          </dl>
+          <p className="coach-context-links"><Link href="/account/memoire" className="coach-link">Ce qu’il retient</Link><Link href="/account/profil-menta" className="coach-link">Ton profil de travail</Link></p>
+        </section>
+      </aside>
+
+      <section className="coach-main" aria-label={current ? current.title : "Nouvelle conversation"}>
+        <div ref={messagesBox} data-lenis-prevent className="coach-thread" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation avec le coach" aria-busy={busy || loading}>
+          {loading && <div className="coach-thread-inner" aria-hidden><div className="sk h-4 w-2/3" /><div className="sk mt-3 h-4 w-1/2" /><div className="sk mt-3 h-4 w-3/5" /></div>}
+          {!loading && messages.length === 0 && (
+            <div className="coach-empty">
+              <h2 className="coach-empty-title">Qu’est-ce qui te bloque ?</h2>
+              <p className="coach-empty-text">Un exercice, une khôlle à préparer, une soirée à organiser. Le coach part de ton cursus et te guide par étapes : il te donne des indices, pas la solution.</p>
+              <ul className="coach-suggestions">
+                {suggestions.map((item) => (
+                  <li key={item.text}><button type="button" disabled={busy || !data} onClick={() => void send(undefined, item.text, item.mode)}>{item.text}</button></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {!loading && messages.length > 0 && (
+            <div className="coach-thread-inner">
+              {messages.map((message) => message.role === "user" ? (
+                <div key={message.id} className="coach-msg is-user"><div className="coach-user-text">{message.content}</div></div>
+              ) : (
+                <article key={message.id} className="coach-msg is-coach">
+                  <div className="coach-answer">{message.content}</div>
+                  {message.uncertainty && <p className="coach-note is-check"><strong>À vérifier.</strong> {message.uncertainty}</p>}
+                  {!!message.actions?.filter((action) => action.label).length && (
+                    <ul className="coach-actions">
+                      {message.actions.filter((action) => action.label).map((action, index) => (
+                        <li key={`${action.label}-${index}`}>
+                          <div className="min-w-0"><p className="coach-action-label">{action.label}</p>{action.detail && <p className="coach-action-detail">{action.detail}</p>}</div>
+                          {actionHrefs[action.kind] && <Link href={actionHrefs[action.kind]} className="btn btn-ghost shrink-0">{action.kind === "fiches" ? "Mes fiches" : action.kind === "planning" ? "Planning" : action.kind === "revisions" ? "Réviser" : "Lancer Focus"}</Link>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {message.follow_up && <p className="coach-followup">{message.follow_up}</p>}
+                  {!!(message.memory?.remembered.length || message.memory?.cards.length) && (
+                    <div className="coach-note">
+                      <p><strong>Noté pour la suite.</strong></p>
+                      <ul>{message.memory!.remembered.map((item, index) => <li key={`m-${index}`}>{item.content}</li>)}{message.memory!.cards.map((card, index) => <li key={`c-${index}`}>Carte de révision : {card.notion}</li>)}</ul>
+                      <Link href="/account/memoire" className="coach-link">Voir ou corriger ce que le coach retient</Link>
+                    </div>
+                  )}
+                  {!!message.sources?.length && (
+                    <details className="coach-sources">
+                      <summary>{message.sources.length} source{message.sources.length > 1 ? "s" : ""}</summary>
+                      <ul>{message.sources.map((source) => <li key={source.id}><a href={source.url} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden /><span>{source.title}, {source.organization}{source.year ? ` (${source.year})` : ""}<span className="sr-only"> (nouvel onglet)</span></span></a></li>)}</ul>
+                    </details>
+                  )}
+                </article>
+              ))}
+              {busy && <p className="coach-pending"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Le coach réfléchit à ta situation…</p>}
+            </div>
+          )}
+          <div ref={messagesEnd} />
+        </div>
+
+        <div className="coach-composer">
+          {error && <div role="alert" className="coach-error">{error}{error.includes("cursus") && <> <Link href="/account/cursus" className="coach-link">Compléter mon cursus</Link></>}</div>}
+          <form onSubmit={(event) => void send(event)} className="coach-form">
+            <label htmlFor="coach-input" className="sr-only">Ton message au coach (Entrée pour envoyer, Maj + Entrée pour aller à la ligne)</label>
+            <textarea id="coach-input" ref={composer} name="message" autoComplete="off" value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} rows={2} maxLength={4000} disabled={busy || loading || !data} placeholder="Explique où tu bloques, ce que tu as déjà essayé, ou l’épreuve à préparer…" />
+            <div className="coach-form-bar">
+              <label className="coach-mode" title={currentMode?.description}>
+                <span className="sr-only">Mode du coach</span>
+                <select value={mode} onChange={(event) => setMode(event.target.value as Mode)} disabled={busy} aria-describedby="coach-mode-description">
+                  {modes.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                </select>
+              </label>
+              <span id="coach-mode-description" className="coach-mode-desc">{currentMode?.description}</span>
+              <label className="coach-context-toggle" title="Autorise le coach à consulter tes priorités de la semaine et tes fiches les moins maîtrisées pour cette réponse.">
+                <input type="checkbox" checked={useAcademicContext} onChange={(event) => setUseAcademicContext(event.target.checked)} disabled={busy} />
+                <span>Utiliser mon planning et mes fiches</span>
+              </label>
+              <button type="submit" disabled={busy || loading || !input.trim() || !data} className="btn btn-primary coach-send">{busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ArrowUp className="h-4 w-4" aria-hidden />} Envoyer</button>
+            </div>
+          </form>
+          <div className="coach-foot">
+            <span>Le coach peut se tromper : vérifie ce qui compte.</span>
+            <button type="button" onClick={() => setShowSources(!showSources)} aria-expanded={showSources} aria-controls="coach-ressources" className="coach-link"><BookOpen className="h-3.5 w-3.5" aria-hidden /> {showSources ? "Masquer les ressources" : "Ressources pour ton cursus"}</button>
+          </div>
+          {showSources && (
+            <div id="coach-ressources" className="coach-resources">
+              <p className="coach-muted">Les répertoires mènent aux documents officiels ; leur présence ne veut pas dire que chaque rapport a été analysé.</p>
+              <ul>{data?.sources.map((source) => <li key={source.id}><a href={source.url} target="_blank" rel="noopener noreferrer"><span>{source.title}<span className="sr-only"> (nouvel onglet)</span></span><span className="coach-muted">{source.organization}{source.year ? `, ${source.year}` : ""}</span></a></li>)}</ul>
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
+}
+
+function formatDay(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const today = new Date();
+  const diff = Math.round((new Date(today.toDateString()).getTime() - new Date(date.toDateString()).getTime()) / 864e5);
+  if (diff === 0) return "aujourd’hui";
+  if (diff === 1) return "hier";
+  return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 }
