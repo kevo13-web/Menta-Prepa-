@@ -17,25 +17,31 @@ export function CheckoutButton({ plan, featured = false }: CheckoutButtonProps) 
     setLoading(true);
     setError("");
 
-    const response = await fetch("/api/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan }),
-    });
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan }),
+      });
 
-    if (response.status === 401) {
-      router.push(`/auth?message=${encodeURIComponent("Connecte-toi avant de choisir ton abonnement.")}`);
-      return;
-    }
+      if (response.status === 401) {
+        router.push(`/auth?message=${encodeURIComponent("Connecte-toi avant de choisir ton abonnement.")}`);
+        return;
+      }
 
-    const data = await response.json();
-    if (!response.ok || !data.url) {
-      setError(data.error ?? "Impossible d’ouvrir le paiement.");
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.url) {
+        setError(data.error ?? "Impossible d’ouvrir le paiement. Réessaie dans un instant.");
+        setLoading(false);
+        return;
+      }
+
+      window.location.href = data.url;
+    } catch {
+      /* coupure réseau : le bouton ne reste plus bloqué sur « Ouverture… » */
+      setError("Connexion impossible. Vérifie ton accès à internet, puis réessaie.");
       setLoading(false);
-      return;
     }
-
-    window.location.href = data.url;
   }
 
   return (
@@ -44,13 +50,14 @@ export function CheckoutButton({ plan, featured = false }: CheckoutButtonProps) 
         type="button"
         onClick={checkout}
         disabled={loading}
+        aria-busy={loading}
         className={featured
           ? "min-h-11 w-full rounded-full bg-surface2 px-5 py-2.5 text-sm font-semibold text-fg transition hover:bg-surface2 disabled:opacity-60"
           : "min-h-11 w-full rounded-full border border-line bg-surface/70 px-5 py-2.5 text-sm font-semibold text-frost transition hover:bg-surface disabled:opacity-60"}
       >
         {loading ? "Ouverture du paiement…" : "Choisir cette offre"}
       </button>
-      {error ? <p className="mt-2 text-center text-xs text-red-600">{error}</p> : null}
+      {error ? <p role="alert" className="mt-2 text-center text-xs text-red-600">{error}</p> : null}
     </div>
   );
 }

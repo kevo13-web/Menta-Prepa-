@@ -27,6 +27,8 @@ export function useDialog<T extends HTMLElement>(open: boolean, onClose: () => v
     first?.focus({ preventScroll: true });
 
     const onKey = (event: KeyboardEvent) => {
+      /* un composant intérieur a déjà traité la touche (ex. Échap sur un sticker) */
+      if (event.defaultPrevented) return;
       if (event.key === "Escape") {
         event.stopPropagation();
         closeRef.current();

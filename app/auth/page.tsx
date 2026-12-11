@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BrainCircuit, Chrome, Lock, Mail } from "lucide-react";
 import { signIn, signInWithGoogle, signUp } from "@/app/auth/actions";
 import { CurriculumFields } from "@/components/CurriculumFields";
+import { PasswordInput } from "@/components/PasswordInput";
 
 export const metadata: Metadata = {
   title: "Connexion | Menta Prépa",
@@ -18,7 +19,7 @@ function EmailField({ name = "email", autoComplete = "email" }: { name?: string;
       Email
       <span className="flex items-center gap-2 rounded-[4px] border border-line bg-paper px-3 focus-within:border-mint/60">
         <Mail className="h-4 w-4 text-muted" />
-        <input name={name} type="email" required autoComplete={autoComplete} placeholder="toi@ecole.fr" className="min-h-12 flex-1 bg-transparent text-sm text-frost outline-none placeholder:text-muted" />
+        <input name={name} type="email" required autoComplete={autoComplete} spellCheck={false} autoCapitalize="none" inputMode="email" placeholder="toi@ecole.fr" className="min-h-12 flex-1 bg-transparent text-sm text-frost outline-none placeholder:text-muted" />
       </span>
     </label>
   );
@@ -26,13 +27,13 @@ function EmailField({ name = "email", autoComplete = "email" }: { name?: string;
 
 function PasswordField({ autoComplete }: { autoComplete: string }) {
   return (
-    <label className="grid gap-2 text-sm text-frost">
-      Mot de passe
+    <div className="grid gap-2 text-sm text-frost">
+      <label htmlFor={`password-${autoComplete}`}>Mot de passe</label>
       <span className="flex items-center gap-2 rounded-[4px] border border-line bg-paper px-3 focus-within:border-mint/60">
         <Lock className="h-4 w-4 text-muted" />
-        <input name="password" type="password" required minLength={8} autoComplete={autoComplete} placeholder="8 caractères minimum" className="min-h-12 flex-1 bg-transparent text-sm text-frost outline-none placeholder:text-muted" />
+        <PasswordInput id={`password-${autoComplete}`} autoComplete={autoComplete} />
       </span>
-    </label>
+    </div>
   );
 }
 

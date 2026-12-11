@@ -95,6 +95,7 @@ export function PlanningGenerator() {
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"track" | "subjects" | "freeHours" | "goal", string>>>({});
   const [copied, setCopied] = useState(false);
   const [customizing, setCustomizing] = useState(false);
 
@@ -107,7 +108,12 @@ export function PlanningGenerator() {
 
   const subjects = useMemo(() => parseSubjects(subjectsInput), [subjectsInput]);
   const trackSuggestions = useMemo(() => getTrackSuggestions(studyType), [studyType]);
-  const today = useMemo(() => titleCase(new Date().toLocaleDateString("fr-FR", { weekday: "long" })), []);
+  /* le jour courant est calculé côté navigateur seulement : évite un écart
+     serveur/navigateur (fuseau horaire, minuit) à l'hydratation */
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    setToday(titleCase(new Intl.DateTimeFormat("fr-FR", { weekday: "long" }).format(new Date())));
+  }, []);
 
   const currentInputs: Inputs = {
     studyType,
@@ -229,6 +235,18 @@ export function PlanningGenerator() {
   }
 
   async function generatePlan() {
+    /* le bouton reste actif : on dit précisément ce qui manque, à côté du champ */
+    const missing: typeof fieldErrors = {};
+    if (!track.trim()) missing.track = "Indique ta filière ou ton année.";
+    if (subjects.length === 0) missing.subjects = "Ajoute au moins une matière, séparées par des virgules.";
+    if (!freeHours.trim()) missing.freeHours = "Indique au moins un créneau où tu peux travailler, ex. 18h-21h.";
+    if (!goal.trim()) missing.goal = "Écris ce que tu veux avoir accompli cette semaine.";
+    setFieldErrors(missing);
+    const first = (["track", "subjects", "freeHours", "goal"] as const).find((key) => missing[key]);
+    if (first) {
+      document.getElementById(`pg-${first}`)?.focus();
+      return;
+    }
     setLoading(true);
     setError("");
     try {
@@ -318,7 +336,8 @@ export function PlanningGenerator() {
                   <select value={studyType} onChange={(event) => changeStudyType(event.target.value as StudyTypeKey)} className={fieldClass}>{studyTypeOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
                 </label>
                 <label className="grid gap-2 text-sm font-semibold text-fg2">Filière / année
-                  <input list="menta-study-tracks" value={track} onChange={(event) => setTrack(event.target.value)} className={fieldClass} placeholder="Ex. L2 — Droit" />
+                  <input id="pg-track" aria-invalid={fieldErrors.track ? true : undefined} aria-describedby={fieldErrors.track ? "pg-track-erreur" : undefined} name="filiere" autoComplete="off" list="menta-study-tracks" value={track} onChange={(event) => setTrack(event.target.value)} className={fieldClass} placeholder="Ex. L2 — Droit" />
+                  {fieldErrors.track ? <span id="pg-track-erreur" role="alert" className="text-xs font-medium text-warn">{fieldErrors.track}</span> : null}
                   <datalist id="menta-study-tracks">{trackSuggestions.map((item) => <option key={item} value={item} />)}</datalist>
                 </label>
               </div>
@@ -326,7 +345,8 @@ export function PlanningGenerator() {
             </section>
 
             <label className="grid gap-2 text-sm font-semibold text-fg2">Matières / UE principales
-              <input value={subjectsInput} onChange={(event) => setSubjectsInput(event.target.value)} className={fieldClass} placeholder="Droit civil, statistiques, anatomie…" />
+              <input id="pg-subjects" aria-invalid={fieldErrors.subjects ? true : undefined} aria-describedby={fieldErrors.subjects ? "pg-subjects-erreur" : undefined} name="matieres" autoComplete="off" value={subjectsInput} onChange={(event) => setSubjectsInput(event.target.value)} className={fieldClass} placeholder="Droit civil, statistiques, anatomie…" />
+              {fieldErrors.subjects ? <span id="pg-subjects-erreur" role="alert" className="text-xs font-medium text-warn">{fieldErrors.subjects}</span> : null}
             </label>
 
             <section className="rounded-[4px] border border-success/20 bg-paper p-4">
@@ -341,24 +361,24 @@ export function PlanningGenerator() {
               </div>
 
               {timetableMode === "text" ? (
-                <textarea value={timetableText} onChange={(event) => setTimetableText(event.target.value)} rows={4} className={`${fieldClass} mt-3 w-full resize-none`} placeholder="Lundi 8h-10h droit civil, 10h-12h TD…" />
+                <textarea name="emploi-du-temps" aria-label="Emploi du temps, écrit librement" autoComplete="off" value={timetableText} onChange={(event) => setTimetableText(event.target.value)} rows={4} className={`${fieldClass} mt-3 w-full resize-none`} placeholder="Lundi 8h-10h droit civil, 10h-12h TD…" />
               ) : (
                 <label className="mt-3 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-[4px] border-2 border-dashed border-success/30 bg-surface/65 p-4 text-center transition hover:bg-surface">
                   <Upload className="h-5 w-5 text-muted" />
                   <span className="mt-2 text-xs font-bold text-fg2">{timetableFile ? timetableFile.name : timetableMode === "photo" ? "Choisir une photo de l’emploi du temps" : "Choisir un PDF"}</span>
                   <span className="mt-1 text-[10px] text-muted">{timetableMode === "photo" ? "JPG, PNG ou WebP" : "PDF · 20 Mo maximum"}</span>
-                  <input type="file" className="hidden" accept={timetableMode === "photo" ? "image/jpeg,image/png,image/webp" : "application/pdf"} onChange={(event) => setTimetableFile(event.target.files?.[0] || null)} />
+                  <input type="file" name="emploi-du-temps-fichier" className="sr-only" accept={timetableMode === "photo" ? "image/jpeg,image/png,image/webp" : "application/pdf"} onChange={(event) => setTimetableFile(event.target.files?.[0] || null)} />
                 </label>
               )}
 
-              <button type="button" onClick={() => void analyzeTimetable()} disabled={analyzing || (timetableMode === "text" ? !timetableText.trim() : !timetableFile)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-success px-4 py-2 text-xs font-bold text-fg shadow-sm transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">{analyzing ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Brain className="h-3.5 w-3.5" />}{analyzing ? "Menta lit l’emploi du temps…" : "Analyser mon emploi du temps"}</button>
+              <button type="button" onClick={() => void analyzeTimetable()} disabled={analyzing || (timetableMode === "text" ? !timetableText.trim() : !timetableFile)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-success px-4 py-2 text-xs font-bold text-fg shadow-sm transition motion-safe:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">{analyzing ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Brain className="h-3.5 w-3.5" />}{analyzing ? "Menta lit l’emploi du temps…" : "Analyser mon emploi du temps"}</button>
 
               {analysisError ? <p className="mt-3 rounded-[4px] bg-surface p-3 text-[11px] leading-5 text-muted">{analysisError}</p> : null}
               {analysis ? <div className="mt-3 rounded-[4px] border border-success/18 bg-surface/75 p-3"><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold uppercase tracking-[0.13em] text-success">Emploi du temps compris</span><span className="text-[10px] font-semibold text-muted">Confiance {Math.round(analysis.confidence * 100)}%</span></div><p className="mt-2 text-xs leading-5 text-muted">{analysis.summary}</p>{analysis.warnings?.length ? <p className="mt-2 text-[10px] leading-4 text-warn">À vérifier : {analysis.warnings.join(" · ")}</p> : null}</div> : null}
             </section>
 
             <label className="grid gap-2 text-sm font-semibold text-fg2">Emploi du temps reconnu / contraintes fixes
-              <textarea value={courseHours} onChange={(event) => setCourseHours(event.target.value)} rows={3} className={`${fieldClass} resize-none`} placeholder="Les cours analysés apparaissent ici et restent modifiables." />
+              <textarea name="contraintes" autoComplete="off" value={courseHours} onChange={(event) => setCourseHours(event.target.value)} rows={3} className={`${fieldClass} resize-none`} placeholder="Les cours analysés apparaissent ici et restent modifiables." />
             </label>
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
@@ -366,27 +386,29 @@ export function PlanningGenerator() {
                 <select value={workStyle} onChange={(event) => setWorkStyle(event.target.value)} className={fieldClass}>{workStyles.map((item) => <option key={item}>{item}</option>)}</select>
               </label>
               <label className="grid gap-2 text-sm font-semibold text-fg2">Disponibilités de travail
-                <textarea value={freeHours} onChange={(event) => setFreeHours(event.target.value)} rows={2} className={`${fieldClass} resize-none`} placeholder="18h-21h, samedi matin…" />
+                <textarea id="pg-freeHours" aria-invalid={fieldErrors.freeHours ? true : undefined} aria-describedby={fieldErrors.freeHours ? "pg-freeHours-erreur" : undefined} name="disponibilites" autoComplete="off" value={freeHours} onChange={(event) => setFreeHours(event.target.value)} rows={2} className={`${fieldClass} resize-none`} placeholder="18h-21h, samedi matin…" />
+                {fieldErrors.freeHours ? <span id="pg-freeHours-erreur" role="alert" className="text-xs font-medium text-warn">{fieldErrors.freeHours}</span> : null}
               </label>
             </div>
 
             <label className="grid gap-2 text-sm font-semibold text-fg2">Échéances prioritaires
-              <textarea value={deadlines} onChange={(event) => setDeadlines(event.target.value)} rows={2} className={`${fieldClass} resize-none`} placeholder="Partiels, DS, khôlles, concours, dossiers…" />
+              <textarea name="echeances" autoComplete="off" value={deadlines} onChange={(event) => setDeadlines(event.target.value)} rows={2} className={`${fieldClass} resize-none`} placeholder="Partiels, DS, khôlles, concours, dossiers…" />
             </label>
 
             <div>
-              <div className="mb-2 flex items-center justify-between text-sm font-semibold text-fg2"><span>Niveau de fatigue</span><span className="inline-flex items-center gap-1 rounded-full bg-line px-2.5 py-1 text-xs text-warn"><BatteryMedium className="h-3.5 w-3.5" /> {fatigue}/5</span></div>
-              <div className="grid grid-cols-5 gap-2">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" onClick={() => setFatigue(value)} className={`min-h-10 rounded-[4px] border text-sm font-bold transition ${fatigue === value ? "border-warn/40 bg-surface text-warn shadow-sm" : "border-line bg-paper text-muted hover:border-line"}`}>{value}</button>)}</div>
+              <div className="mb-2 flex items-center justify-between text-sm font-semibold text-fg2"><span id="pg-fatigue-label">Niveau de fatigue</span><span className="inline-flex items-center gap-1 rounded-full bg-line px-2.5 py-1 text-xs text-warn"><BatteryMedium className="h-3.5 w-3.5" /> {fatigue}/5</span></div>
+              <div className="grid grid-cols-5 gap-2" role="group" aria-labelledby="pg-fatigue-label">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" aria-pressed={fatigue === value} aria-label={`Fatigue ${value} sur 5`} onClick={() => setFatigue(value)} className={`min-h-10 rounded-[4px] border text-sm font-bold transition ${fatigue === value ? "border-warn/40 bg-surface text-warn shadow-sm" : "border-line bg-paper text-muted hover:border-line"}`}>{value}</button>)}</div>
               <div className="mt-1.5 flex justify-between text-[10px] text-muted"><span>Très en forme</span><span>Épuisé</span></div>
             </div>
 
             <label className="grid gap-2 text-sm font-semibold text-fg2">Objectif de la semaine
-              <textarea value={goal} onChange={(event) => setGoal(event.target.value)} rows={3} className={`${fieldClass} resize-none`} placeholder="Ce que tu veux absolument avoir accompli dimanche soir" />
+              <textarea id="pg-goal" aria-invalid={fieldErrors.goal ? true : undefined} aria-describedby={fieldErrors.goal ? "pg-goal-erreur" : undefined} name="objectif" autoComplete="off" value={goal} onChange={(event) => setGoal(event.target.value)} rows={3} className={`${fieldClass} resize-none`} placeholder="Ce que tu veux absolument avoir accompli dimanche soir" />
+              {fieldErrors.goal ? <span id="pg-goal-erreur" role="alert" className="text-xs font-medium text-warn">{fieldErrors.goal}</span> : null}
             </label>
 
-            {error ? <div className="rounded-[4px] border border-warn/30 bg-surface p-3 text-xs leading-5 text-muted">{error}</div> : null}
+            {error ? <div role="alert" className="rounded-[4px] border border-warn/30 bg-surface p-3 text-xs leading-5 text-muted">{error}</div> : null}
 
-            <button type="button" onClick={() => void generatePlan()} disabled={loading || subjects.length === 0 || !freeHours.trim() || !goal.trim() || !track.trim()} className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-[4px] bg-accent px-5 py-3.5 text-sm font-bold text-on-accent shadow-[0_14px_30px_rgba(var(--c-info),.25)] transition hover:-translate-y-0.5 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-55">{loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 transition group-hover:rotate-12" />}{loading ? "Menta construit ta semaine…" : plan ? "Réoptimiser ma semaine" : "Générer mon planning IA"}</button>
+            <button type="button" onClick={() => void generatePlan()} disabled={loading} aria-busy={loading} className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-[4px] bg-accent px-5 py-3.5 text-sm font-bold text-on-accent shadow-[0_14px_30px_rgba(var(--c-info),.25)] transition motion-safe:hover:-translate-y-0.5 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-55">{loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 transition motion-safe:group-hover:rotate-12" />}{loading ? "Menta construit ta semaine…" : plan ? "Réoptimiser ma semaine" : "Générer mon planning IA"}</button>
           </div>
         </div>
       </aside>
@@ -395,7 +417,7 @@ export function PlanningGenerator() {
         <AnimatePresence mode="wait">
           {loading ? (
             <motion.div key="loading" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="overflow-hidden rounded-[4px] border border-line/15 bg-gradient-to-br from-paper via-surface to-surface p-7 shadow-[0_20px_60px_rgba(var(--c-shade),.08)]">
-              <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-[4px] bg-accent text-on-accent"><Brain className="h-5 w-5 animate-pulse" /></span><div><p className="text-xs font-bold uppercase tracking-[0.17em] text-info">Analyse stratégique</p><h2 className="display-serif text-2xl font-semibold text-fg2">Menta arbitre tes priorités</h2></div></div>
+              <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-[4px] bg-accent text-on-accent"><Brain className="h-5 w-5 motion-safe:animate-pulse" /></span><div><p className="text-xs font-bold uppercase tracking-[0.17em] text-info">Analyse stratégique</p><h2 className="display-serif text-2xl font-semibold text-fg2">Menta arbitre tes priorités</h2></div></div>
               <div className="mt-6 grid gap-3 sm:grid-cols-3">{["Lecture du cursus et des contraintes", "Priorisation des échéances", "Équilibrage charge / récupération"].map((label, index) => <div key={label} className="rounded-[4px] bg-surface/75 p-4 text-sm font-semibold text-muted shadow-sm"><span className="mb-2 block text-xs font-bold text-info">0{index + 1}</span>{label}</div>)}</div>
             </motion.div>
           ) : plan ? (
@@ -404,7 +426,7 @@ export function PlanningGenerator() {
                 <div className="absolute right-[-80px] top-[-90px] h-64 w-64 rounded-full bg-success/12 blur-3xl" />
                 <div className="relative flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                   <div className="max-w-2xl"><div className="flex flex-wrap gap-2"><span className="inline-flex items-center gap-2 rounded-full bg-line px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.17em] text-muted shadow-sm"><Zap className="h-3.5 w-3.5" /> Stratégie Menta AI</span><span className="rounded-full bg-line px-3 py-1.5 text-[10px] font-bold text-muted shadow-sm">{studyTypeLabel(studyType)} · {track}</span></div><h2 className="mt-4 display-serif text-3xl font-semibold leading-tight text-fg2 sm:text-4xl">{plan.summary}</h2><p className="mt-3 text-sm leading-6 text-muted">{plan.strategy}</p></div>
-                  <div className="flex shrink-0 flex-wrap gap-2"><button type="button" onClick={() => void copyPlan()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line/15 bg-surface/78 px-4 py-2 text-xs font-bold text-muted shadow-sm transition hover:-translate-y-0.5"><Clipboard className="h-3.5 w-3.5" /> {copied ? "Copié" : "Copier"}</button><button type="button" onClick={() => setCustomizing((value) => !value)} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold shadow-sm transition hover:-translate-y-0.5 ${customizing ? "bg-success text-fg" : "border border-fg/20 bg-surface/78 text-success"}`}><Pencil className="h-3.5 w-3.5" /> {customizing ? "Terminer" : "Personnaliser"}</button><button type="button" onClick={() => void generatePlan()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-sm transition hover:-translate-y-0.5"><RefreshCw className="h-3.5 w-3.5" /> Rééquilibrer</button></div>
+                  <div className="flex shrink-0 flex-wrap gap-2"><button type="button" onClick={() => void copyPlan()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line/15 bg-surface/78 px-4 py-2 text-xs font-bold text-muted shadow-sm transition motion-safe:hover:-translate-y-0.5"><Clipboard className="h-3.5 w-3.5" /> {copied ? "Copié" : "Copier"}</button><button type="button" onClick={() => setCustomizing((value) => !value)} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold shadow-sm transition motion-safe:hover:-translate-y-0.5 ${customizing ? "bg-success text-fg" : "border border-fg/20 bg-surface/78 text-success"}`}><Pencil className="h-3.5 w-3.5" /> {customizing ? "Terminer" : "Personnaliser"}</button><button type="button" onClick={() => void generatePlan()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-sm transition motion-safe:hover:-translate-y-0.5"><RefreshCw className="h-3.5 w-3.5" /> Rééquilibrer</button></div>
                 </div>
 
                 <div className="relative mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><Metric icon={<TrendingUp className="h-4 w-4" />} label="Progression" value={`${progress}%`} note={`${completedWork}/${workBlocks.length} blocs`} tone="blue" /><Metric icon={<Clock3 className="h-4 w-4" />} label="Travail prévu" value={`${plan.weekly_hours} h`} note="hors cours" tone="mint" /><Metric icon={<BatteryMedium className="h-4 w-4" />} label="Charge" value={titleCase(plan.workload)} note={`fatigue ${fatigue}/5`} tone="coral" /><Metric icon={<Target className="h-4 w-4" />} label="Priorité absolue" value={plan.priority} note="à sécuriser d’abord" tone="sun" compact /></div>
@@ -413,7 +435,7 @@ export function PlanningGenerator() {
               {customizing ? <div className="rounded-[4px] border border-success/22 bg-surface px-4 py-3 text-xs leading-5 text-fg2"><strong>Mode personnalisation.</strong> Clique sur un jour pour l’ouvrir en grand. Tu peux modifier les heures, durées, matières, types de blocs, objectifs, supprimer des tâches ou en ajouter. Les changements sont sauvegardés.</div> : null}
 
               <section className="grid gap-4 lg:grid-cols-[1.15fr_.85fr]">
-                <div className="rounded-[4px] border border-success/22 bg-surface p-5 shadow-[0_14px_40px_rgba(var(--c-shade),.05)]"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-success"><CheckCircle2 className="h-4 w-4" /> Aujourd’hui · {today}</div>{nextTask ? <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-semibold text-muted">Prochain bloc recommandé</p><h3 className="mt-1 display-serif text-2xl font-semibold text-fg2">{nextTask.label}</h3><p className="mt-2 text-sm text-muted">{nextTask.time} · {nextTask.duration} min{nextTask.subject ? ` · ${nextTask.subject}` : ""}</p></div><Link href="/focus" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[4px] bg-success px-4 py-2.5 text-sm font-bold text-fg shadow-sm transition hover:-translate-y-0.5"><Zap className="h-4 w-4" /> Commencer en Focus</Link></div> : <p className="mt-4 text-sm leading-6 text-muted">Aucun bloc de travail restant pour aujourd’hui. Garde l’énergie pour la suite de la semaine.</p>}</div>
+                <div className="rounded-[4px] border border-success/22 bg-surface p-5 shadow-[0_14px_40px_rgba(var(--c-shade),.05)]"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-success"><CheckCircle2 className="h-4 w-4" /> Aujourd’hui · {today}</div>{nextTask ? <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-semibold text-muted">Prochain bloc recommandé</p><h3 className="mt-1 display-serif text-2xl font-semibold text-fg2">{nextTask.label}</h3><p className="mt-2 text-sm text-muted">{nextTask.time} · {nextTask.duration} min{nextTask.subject ? ` · ${nextTask.subject}` : ""}</p></div><Link href="/focus" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[4px] bg-success px-4 py-2.5 text-sm font-bold text-fg shadow-sm transition motion-safe:hover:-translate-y-0.5"><Zap className="h-4 w-4" /> Commencer en Focus</Link></div> : <p className="mt-4 text-sm leading-6 text-muted">Aucun bloc de travail restant pour aujourd’hui. Garde l’énergie pour la suite de la semaine.</p>}</div>
                 <div className="rounded-[4px] border border-sun/32 bg-surface p-5 shadow-[0_14px_40px_rgba(var(--c-shade),.05)]"><div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-sun"><Brain className="h-4 w-4" /> Coaching de semaine</div><div className="mt-4 space-y-2.5">{plan.coaching.slice(0, 3).map((advice) => <p key={advice} className="rounded-[4px] bg-surface/60 px-3 py-2 text-xs leading-5 text-fg2">{advice}</p>)}</div></div>
               </section>
 
@@ -432,7 +454,7 @@ export function PlanningGenerator() {
 }
 
 function SourceButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
-  return <button type="button" onClick={onClick} className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[4px] border px-2 text-xs font-bold transition ${active ? "border-success/35 bg-surface text-success shadow-sm" : "border-transparent bg-surface text-muted hover:bg-surface/80"}`}>{icon}{label}</button>;
+  return <button type="button" onClick={onClick} aria-pressed={active} className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[4px] border px-2 text-xs font-bold transition ${active ? "border-success/35 bg-surface text-success shadow-sm" : "border-transparent bg-surface text-muted hover:bg-surface/80"}`}>{icon}{label}</button>;
 }
 
 function Metric({ icon, label, value, note, tone, compact = false }: { icon: React.ReactNode; label: string; value: string; note: string; tone: "blue" | "mint" | "coral" | "sun"; compact?: boolean }) {

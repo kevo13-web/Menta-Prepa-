@@ -33,7 +33,7 @@ export function PremiumButton({
   onClick,
 }: PremiumButtonProps) {
   const classes = cn(
-    "group inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] px-5 py-2.5 text-sm font-semibold transition-all duration-300",
+    "group inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] px-5 py-2.5 text-sm font-semibold transition-[color,background-color,border-color,box-shadow] duration-300",
     variantClasses[variant],
     className,
   );
@@ -41,13 +41,13 @@ export function PremiumButton({
   const content = (
     <>
       <span>{children}</span>
-      <Icon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+      <Icon aria-hidden="true" className="h-4 w-4 transition-transform duration-300 motion-safe:group-hover:translate-x-0.5" />
     </>
   );
 
   if (href) {
     return (
-      <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
+      <motion.div className="inline-flex" whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
         <Link href={href} className={classes}>
           {content}
         </Link>

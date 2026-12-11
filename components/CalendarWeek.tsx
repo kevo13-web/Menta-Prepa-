@@ -52,6 +52,7 @@ const editField = "rounded-[4px] border border-line bg-surface/85 px-3 py-2 text
 
 export function CalendarWeek({ days, completedIds = [], onToggle, today, editable = false, onDaysChange }: CalendarWeekProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [lastDeleted, setLastDeleted] = useState<{ dayIndex: number; blockIndex: number; block: ScheduleBlock } | null>(null);
 
   function changeDay(index: number, patch: Partial<DaySchedule>) {
     if (!onDaysChange) return;
@@ -68,10 +69,25 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
 
   function deleteBlock(dayIndex: number, blockIndex: number) {
     if (!onDaysChange) return;
+    const removed = days[dayIndex]?.blocks[blockIndex];
+    if (removed) setLastDeleted({ dayIndex, blockIndex, block: removed });
     onDaysChange(days.map((day, index) => index !== dayIndex ? day : {
       ...day,
       blocks: day.blocks.filter((_, indexBlock) => indexBlock !== blockIndex),
     }));
+  }
+
+  /* annulation de la dernière suppression (aucune action destructive sans retour possible) */
+  function undoDelete() {
+    if (!onDaysChange || !lastDeleted) return;
+    const { dayIndex, blockIndex, block } = lastDeleted;
+    onDaysChange(days.map((day, index) => {
+      if (index !== dayIndex) return day;
+      const blocks = [...day.blocks];
+      blocks.splice(Math.min(blockIndex, blocks.length), 0, block);
+      return { ...day, blocks };
+    }));
+    setLastDeleted(null);
   }
 
   function addBlock(dayIndex: number) {
@@ -99,7 +115,7 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
       <section className="overflow-hidden rounded-[4px] border border-line/18 bg-gradient-to-br from-paper via-surface to-surface p-5 shadow-[0_20px_58px_rgba(var(--c-shade),.09)] sm:p-7">
         <div className="flex flex-col gap-5 border-b border-line/10 pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <button type="button" onClick={() => setSelectedIndex(null)} className="inline-flex items-center gap-2 rounded-full bg-line px-3 py-1.5 text-xs font-bold text-muted shadow-sm transition hover:-translate-y-0.5"><ArrowLeft className="h-3.5 w-3.5" /> Toute la semaine</button>
+            <button type="button" onClick={() => setSelectedIndex(null)} className="inline-flex items-center gap-2 rounded-full bg-line px-3 py-1.5 text-xs font-bold text-muted shadow-sm transition motion-safe:hover:-translate-y-0.5"><ArrowLeft className="h-3.5 w-3.5" /> Toute la semaine</button>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <h3 className="display-serif text-4xl font-semibold text-fg2">{day.day}</h3>
               {day.date ? <span className="rounded-full bg-line px-3 py-1 text-xs font-semibold text-muted">{day.date}</span> : null}
@@ -126,9 +142,9 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
                 {editable ? (
                   <div className="grid gap-3">
                     <div className="grid grid-cols-[1fr_90px_auto] gap-2">
-                      <input value={block.time} onChange={(event) => changeBlock(selectedIndex, blockIndex, { time: event.target.value })} className={editField} aria-label="Heure" />
-                      <input type="number" min={10} max={180} value={block.duration} onChange={(event) => changeBlock(selectedIndex, blockIndex, { duration: Math.max(10, Number(event.target.value) || 10) })} className={editField} aria-label="Durée" />
-                      <button type="button" onClick={() => deleteBlock(selectedIndex, blockIndex)} className="grid h-9 w-9 place-items-center rounded-[4px] border border-warn/25 bg-surface/80 text-warn transition hover:bg-surface" aria-label="Supprimer le bloc"><Trash2 className="h-4 w-4" /></button>
+                      <input type={/^\d{2}:\d{2}$/.test(block.time) ? "time" : "text"} value={block.time} onChange={(event) => changeBlock(selectedIndex, blockIndex, { time: event.target.value })} className={editField} aria-label="Heure de début" />
+                      <input type="number" min={10} max={180} value={block.duration} onChange={(event) => changeBlock(selectedIndex, blockIndex, { duration: Math.max(10, Number(event.target.value) || 10) })} className={editField} aria-label="Durée en minutes" inputMode="numeric" />
+                      <button type="button" onClick={() => deleteBlock(selectedIndex, blockIndex)} className="grid h-9 w-9 place-items-center rounded-[4px] border border-warn/25 bg-surface/80 text-warn transition hover:bg-surface" aria-label={`Supprimer le bloc « ${block.label || "sans nom"} »`}><Trash2 className="h-4 w-4" /></button>
                     </div>
                     <input value={block.label} onChange={(event) => changeBlock(selectedIndex, blockIndex, { label: event.target.value })} className={editField} aria-label="Nom du bloc" />
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -142,13 +158,13 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
                 ) : (
                   <div className="flex items-start gap-3">
                     {block.type !== "repos" && onToggle ? (
-                      <button type="button" onClick={() => onToggle(block.id)} aria-label={completed ? "Marquer comme non réalisé" : "Marquer comme réalisé"} className="mt-1 shrink-0 transition hover:scale-110">{completed ? <Check className="h-5 w-5 rounded-full bg-success p-0.5 text-fg" /> : <Circle className="h-5 w-5 text-muted" />}</button>
+                      <button type="button" onClick={() => onToggle(block.id)} role="checkbox" aria-checked={completed} aria-label={`${block.label} réalisé`} className="mt-1 shrink-0 transition motion-safe:hover:scale-110">{completed ? <Check className="h-5 w-5 rounded-full bg-success p-0.5 text-fg" /> : <Circle className="h-5 w-5 text-muted" />}</button>
                     ) : <Sparkles className="mt-1 h-5 w-5 shrink-0 opacity-45" />}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted"><span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{block.time}</span><span>· {block.duration} min</span>{block.subject ? <span className="rounded-full bg-line px-2 py-0.5">{block.subject}</span> : null}</div>
                       <h4 className={cn("mt-2 text-base font-bold leading-6", completed && "line-through")}>{block.label}</h4>
                       {block.reason ? <p className="mt-2 text-xs leading-5 opacity-70">{block.reason}</p> : null}
-                      {canFocus && !completed ? <Link href="/focus" className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-line px-3 py-1.5 text-xs font-bold shadow-sm transition hover:-translate-y-0.5"><Play className="h-3.5 w-3.5" /> Lancer en Focus</Link> : null}
+                      {canFocus && !completed ? <Link href="/focus" className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-line px-3 py-1.5 text-xs font-bold shadow-sm transition motion-safe:hover:-translate-y-0.5"><Play className="h-3.5 w-3.5" /> Lancer en Focus</Link> : null}
                     </div>
                   </div>
                 )}
@@ -157,6 +173,12 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
           })}
         </div>
 
+        {lastDeleted && lastDeleted.dayIndex === selectedIndex ? (
+          <p role="status" className="mt-5 flex flex-wrap items-center gap-3 rounded-[4px] border border-line bg-surface px-4 py-3 text-sm text-fg2">
+            Bloc « {lastDeleted.block.label || "sans nom"} » supprimé.
+            <button type="button" onClick={undoDelete} className="font-semibold text-accent underline-offset-2 hover:underline">Annuler</button>
+          </p>
+        ) : null}
         {editable ? <button type="button" onClick={() => addBlock(selectedIndex)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-[4px] border border-dashed border-line/35 bg-surface/65 px-4 py-2.5 text-sm font-bold text-muted transition hover:bg-surface"><Plus className="h-4 w-4" /> Ajouter un bloc</button> : null}
       </section>
     );

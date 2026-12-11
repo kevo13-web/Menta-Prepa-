@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarClock, Check, Lightbulb, RefreshCw, Repeat2, Sparkles, X } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { cn } from "@/lib/utils";
@@ -33,6 +33,23 @@ export function ReviewSession() {
   const [saving, setSaving] = useState(false);
   const [tally, setTally] = useState<Record<Result, number>>({ retrouve: 0, avec_indice: 0, pas_encore: 0 });
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const pendingArchive = useRef<{ cardId: string; index: number; timer: number } | null>(null);
+  const [undoable, setUndoable] = useState(false);
+  const questionRef = useRef<HTMLParagraphElement>(null);
+  const checkRef = useRef<HTMLDivElement>(null);
+
+  const flushArchive = useCallback(() => {
+    const pending = pendingArchive.current;
+    if (!pending) return;
+    window.clearTimeout(pending.timer);
+    pendingArchive.current = null;
+    setUndoable(false);
+    void fetch("/api/reviews", { method: "DELETE", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cardId: pending.cardId }) });
+  }, []);
+
+  /* si l'élève quitte la page pendant le délai, le retrait est quand même envoyé */
+  useEffect(() => () => flushArchive(), [flushArchive]);
 
   const load = useCallback(async () => {
     const response = await fetch("/api/reviews", { cache: "no-store" });
@@ -68,13 +85,26 @@ export function ReviewSession() {
     setIndex((i) => i + 1); setHintShown(false); setChecking(false);
   };
 
-  const archive = async () => {
+  /* retrait différé de quelques secondes : l'élève peut annuler */
+  const archive = () => {
     if (!card || saving) return;
-    setSaving(true);
-    await fetch("/api/reviews", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cardId: card.id }) });
-    setSaving(false);
+    flushArchive();
+    const timer = window.setTimeout(flushArchive, 6000);
+    pendingArchive.current = { cardId: card.id, index, timer };
+    setUndoable(true);
     setFeedback("Carte retirée de tes révisions.");
     setIndex((i) => i + 1); setHintShown(false); setChecking(false);
+  };
+
+  const undoArchive = () => {
+    const pending = pendingArchive.current;
+    if (!pending) return;
+    window.clearTimeout(pending.timer);
+    pendingArchive.current = null;
+    setUndoable(false);
+    setFeedback("Carte remise dans tes révisions.");
+    setIndex(pending.index);
+    requestAnimationFrame(() => questionRef.current?.focus());
   };
 
   return (
@@ -89,7 +119,14 @@ export function ReviewSession() {
         <p className="flex items-center gap-1.5 text-xs text-muted"><Repeat2 className="h-3.5 w-3.5" />{data.masteredCount} maîtrisée{data.masteredCount > 1 ? "s" : ""} · {data.upcomingCount} programmée{data.upcomingCount > 1 ? "s" : ""}</p>
       </div>
 
-      {feedback ? <p className="mt-4 rounded-[4px] bg-surface px-3 py-2 text-sm text-fg2">{feedback}</p> : null}
+      <div role="status" aria-live="polite">
+        {feedback ? (
+          <p className="mt-4 flex flex-wrap items-center gap-3 rounded-[4px] bg-surface px-3 py-2 text-sm text-fg2">
+            {feedback}
+            {undoable ? <button type="button" onClick={undoArchive} className="font-semibold text-mint underline-offset-2 hover:underline">Annuler</button> : null}
+          </p>
+        ) : null}
+      </div>
 
       {card ? (
         <div className="mt-5 rounded-[4px] border border-line bg-paper/90 p-5">
@@ -97,26 +134,26 @@ export function ReviewSession() {
             <span>{card.subject ? `${card.subject} · ` : ""}{card.notion}</span>
             <span>{index + 1} / {data.cards.length} · environ 1 min</span>
           </div>
-          <p className="mt-3 text-lg leading-7 text-frost">{card.question}</p>
+          <p ref={questionRef} tabIndex={-1} className="mt-3 text-lg leading-7 text-frost focus:outline-none">{card.question}</p>
           {!checking ? <p className="mt-2 text-xs text-muted">Réponds de tête ou sur une feuille avant de vérifier. Un trou, ça arrive : c’est utile.</p> : null}
           {hintShown && card.hint ? <p className="mt-4 flex gap-2 rounded-[4px] bg-surface p-3 text-sm text-sun"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0" />{card.hint}</p> : null}
           {checking ? (
-            <>
+            <div ref={checkRef} tabIndex={-1} className="focus:outline-none">
               {card.check_hint ? <p className="mt-4 rounded-[4px] bg-surface p-3 text-sm leading-6 text-fg2"><span className="font-semibold text-frost">Pour vérifier : </span>{card.check_hint}</p> : null}
               <p className="mt-4 text-sm text-muted">Alors, comment ça s’est passé ?</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                {!hintShown ? <button disabled={saving} onClick={() => grade("retrouve")} className={cn(btn, "bg-accent text-paper hover:bg-accent-strong")}><Check className="h-4 w-4" />Retrouvé</button> : null}
-                <button disabled={saving} onClick={() => grade("avec_indice")} className={cn(btn, "border border-line bg-surface text-frost hover:bg-surface2")}>{hintShown ? "Retrouvé avec l’indice" : "En partie"}</button>
-                <button disabled={saving} onClick={() => grade("pas_encore")} className={cn(btn, "border border-line bg-surface text-frost hover:bg-surface2")}>Pas encore</button>
+                {!hintShown ? <button type="button" disabled={saving} onClick={() => grade("retrouve")} className={cn(btn, "bg-accent text-paper hover:bg-accent-strong")}><Check className="h-4 w-4" />Retrouvé</button> : null}
+                <button type="button" disabled={saving} onClick={() => grade("avec_indice")} className={cn(btn, "border border-line bg-surface text-frost hover:bg-surface2")}>{hintShown ? "Retrouvé avec l’indice" : "En partie"}</button>
+                <button type="button" disabled={saving} onClick={() => grade("pas_encore")} className={cn(btn, "border border-line bg-surface text-frost hover:bg-surface2")}>Pas encore</button>
               </div>
-            </>
+            </div>
           ) : (
             <div className="mt-5 flex flex-wrap gap-2">
-              {card.hint && !hintShown ? <button onClick={() => setHintShown(true)} className={cn(btn, "border border-line bg-surface text-frost hover:bg-surface2")}><Lightbulb className="h-4 w-4" />Un indice</button> : null}
-              <button onClick={() => setChecking(true)} className={cn(btn, "bg-accent text-paper hover:bg-accent-strong")}>J’ai ma réponse, je vérifie</button>
+              {card.hint && !hintShown ? <button type="button" onClick={() => { setHintShown(true); requestAnimationFrame(() => questionRef.current?.focus()); }} className={cn(btn, "border border-line bg-surface text-frost hover:bg-surface2")}><Lightbulb className="h-4 w-4" />Un indice</button> : null}
+              <button type="button" onClick={() => { setChecking(true); requestAnimationFrame(() => checkRef.current?.focus()); }} className={cn(btn, "bg-accent text-paper hover:bg-accent-strong")}>J’ai ma réponse, je vérifie</button>
             </div>
           )}
-          <button disabled={saving} onClick={archive} className="mt-4 inline-flex items-center gap-1 text-xs text-muted hover:underline"><X className="h-3 w-3" />Retirer cette carte</button>
+          <button type="button" disabled={saving} onClick={archive} className="mt-4 inline-flex items-center gap-1 text-xs text-muted hover:underline"><X className="h-3 w-3" />Retirer cette carte</button>
         </div>
       ) : (
         <div className="mt-5 rounded-[4px] border border-line bg-paper/90 p-5 text-sm leading-6 text-muted">
@@ -127,7 +164,7 @@ export function ReviewSession() {
           ) : (
             <p>Quand tu bloques sur une notion avec le <Link href="/coaching" className="font-semibold text-mint hover:underline">coach</Link>, il en fait une petite carte de révision, que tu revois ici le lendemain, puis à quelques jours, puis à quelques semaines.</p>
           )}
-          {done && data.dueCount > data.cards.length ? <button onClick={() => void load()} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-mint hover:underline"><RefreshCw className="h-3.5 w-3.5" />Encore quelques cartes</button> : null}
+          {done && data.dueCount > data.cards.length ? <button type="button" onClick={() => void load()} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-mint hover:underline"><RefreshCw className="h-3.5 w-3.5" />Encore quelques cartes</button> : null}
         </div>
       )}
 

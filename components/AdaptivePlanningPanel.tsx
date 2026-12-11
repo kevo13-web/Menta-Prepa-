@@ -284,7 +284,7 @@ export function AdaptivePlanningPanel() {
           <p className="mt-2 text-sm leading-6 text-muted">Une tâche ratée n’est plus perdue : Menta décide s’il faut la déplacer, la raccourcir ou l’abandonner, sans créer une journée impossible le lendemain.</p>
         </div>
 
-        <button type="button" onClick={toggleAuto} className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[4px] border px-4 py-2.5 text-xs font-bold shadow-sm transition ${autoEnabled ? "border-success/28 bg-surface text-success" : "border-line bg-surface/75 text-muted"}`}>
+        <button type="button" role="switch" aria-checked={autoEnabled} onClick={toggleAuto} className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[4px] border px-4 py-2.5 text-xs font-bold shadow-sm transition ${autoEnabled ? "border-success/28 bg-surface text-success" : "border-line bg-surface/75 text-muted"}`}>
           {autoEnabled ? <ToggleRight className="h-5 w-5" /> : <ToggleLeft className="h-5 w-5" />}
           Auto {autoEnabled ? "activé" : "désactivé"}
         </button>
@@ -316,19 +316,19 @@ export function AdaptivePlanningPanel() {
         <div className="rounded-[4px] border border-fg/10 bg-surface/70 p-4 shadow-sm">
           <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted">Actions rapides</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <button type="button" disabled={Boolean(busyMode)} onClick={() => void rebalance("manual", "Réoptimise la semaine restante avec les informations déjà connues.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] bg-accent px-4 py-2.5 text-xs font-bold text-on-accent shadow-sm transition hover:-translate-y-0.5 disabled:opacity-50">
+            <button type="button" disabled={Boolean(busyMode)} onClick={() => void rebalance("manual", "Réoptimise la semaine restante avec les informations déjà connues.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] bg-accent px-4 py-2.5 text-xs font-bold text-on-accent shadow-sm transition motion-safe:hover:-translate-y-0.5 disabled:opacity-50">
               {busyMode === "manual" ? <RefreshCw className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />} Rééquilibrer maintenant
             </button>
-            <button type="button" disabled={Boolean(busyMode) || metrics.todayRemaining === 0} onClick={() => void rebalance("no_time_today", "Je ne peux plus travailler aujourd’hui. Replace intelligemment ce qui reste.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border border-warn/24 bg-surface px-4 py-2.5 text-xs font-bold text-warn transition hover:-translate-y-0.5 disabled:opacity-45">
+            <button type="button" disabled={Boolean(busyMode) || metrics.todayRemaining === 0} onClick={() => void rebalance("no_time_today", "Je ne peux plus travailler aujourd’hui. Replace intelligemment ce qui reste.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border border-warn/24 bg-surface px-4 py-2.5 text-xs font-bold text-warn transition motion-safe:hover:-translate-y-0.5 disabled:opacity-45">
               {busyMode === "no_time_today" ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Clock3 className="h-4 w-4" />} Pas le temps aujourd’hui
             </button>
           </div>
         </div>
 
         <div className="rounded-[4px] border border-fg/10 bg-surface/70 p-4 shadow-sm">
-          <div className="flex items-center justify-between gap-3"><p className="text-[10px] font-bold uppercase tracking-[0.15em] text-warn">Énergie réelle</p><span className="inline-flex items-center gap-1 rounded-full bg-line px-2.5 py-1 text-[10px] font-bold text-warn"><BatteryMedium className="h-3.5 w-3.5" /> {fatigue}/5</span></div>
-          <div className="mt-3 grid grid-cols-5 gap-2">
-            {[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" onClick={() => setFatigue(value)} className={`min-h-9 rounded-[4px] border text-xs font-bold transition ${fatigue === value ? "border-warn/40 bg-surface text-warn" : "border-line bg-surface text-muted"}`}>{value}</button>)}
+          <div className="flex items-center justify-between gap-3"><p id="energie-label" className="text-[10px] font-bold uppercase tracking-[0.15em] text-warn">Énergie réelle</p><span className="inline-flex items-center gap-1 rounded-full bg-line px-2.5 py-1 text-[10px] font-bold text-warn"><BatteryMedium className="h-3.5 w-3.5" /> {fatigue}/5</span></div>
+          <div className="mt-3 grid grid-cols-5 gap-2" role="group" aria-labelledby="energie-label">
+            {[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" aria-pressed={fatigue === value} aria-label={`Fatigue ${value} sur 5`} onClick={() => setFatigue(value)} className={`min-h-9 rounded-[4px] border text-xs font-bold transition ${fatigue === value ? "border-warn/40 bg-surface text-warn" : "border-line bg-surface text-muted"}`}>{value}</button>)}
           </div>
           <button type="button" disabled={Boolean(busyMode)} onClick={() => void rebalance("fatigue", `Adapte la semaine au nouveau niveau de fatigue : ${fatigue}/5.`)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[4px] border border-warn/22 bg-surface px-4 py-2 text-xs font-bold text-warn transition hover:bg-paper disabled:opacity-50">
             {busyMode === "fatigue" ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <BatteryMedium className="h-3.5 w-3.5" />} Adapter la charge
@@ -337,17 +337,17 @@ export function AdaptivePlanningPanel() {
       </div>
 
       <div className="mt-4 rounded-[4px] border border-fg/10 bg-surface/70 p-4 shadow-sm">
-        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-sun">Nouvelle contrainte ou échéance</p>
+        <label htmlFor="nouvelle-contrainte" className="block text-[10px] font-bold uppercase tracking-[0.15em] text-sun">Nouvelle contrainte ou échéance</label>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <input value={constraint} onChange={(event) => setConstraint(event.target.value)} placeholder="Ex. khôlle déplacée à jeudi 14h, DS ajouté vendredi, rendez-vous mardi soir…" className="min-h-11 flex-1 rounded-[4px] border border-line bg-paper px-3.5 py-2.5 text-xs text-fg2 outline-none focus:border-sun focus:ring-4 focus:ring-sun/10" />
-          <button type="button" disabled={Boolean(busyMode) || !constraint.trim()} onClick={() => void rebalance("constraint", constraint.trim())} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] bg-surface2 px-4 py-2.5 text-xs font-extrabold text-fg2 shadow-sm transition hover:-translate-y-0.5 disabled:opacity-45">
+          <input id="nouvelle-contrainte" name="contrainte" autoComplete="off" value={constraint} onChange={(event) => setConstraint(event.target.value)} placeholder="Ex. khôlle déplacée à jeudi 14h, DS ajouté vendredi, rendez-vous mardi soir…" className="min-h-11 flex-1 rounded-[4px] border border-line bg-paper px-3.5 py-2.5 text-xs text-fg2 outline-none focus:border-sun focus:ring-4 focus:ring-sun/10" />
+          <button type="button" disabled={Boolean(busyMode) || !constraint.trim()} onClick={() => void rebalance("constraint", constraint.trim())} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] bg-surface2 px-4 py-2.5 text-xs font-extrabold text-fg2 shadow-sm transition motion-safe:hover:-translate-y-0.5 disabled:opacity-45">
             {busyMode === "constraint" ? <RefreshCw className="h-4 w-4 animate-spin" /> : <CalendarSync className="h-4 w-4" />} Recalculer autour de ça
           </button>
         </div>
       </div>
 
       {busyMode ? <p className="mt-4 text-center text-xs font-semibold text-muted">Menta vérifie les créneaux, les échéances et la charge avant de déplacer quoi que ce soit…</p> : null}
-      {error ? <p className="mt-4 rounded-[4px] border border-warn/25 bg-surface p-3 text-xs leading-5 text-muted">{error}</p> : null}
+      {error ? <p role="alert" className="mt-4 rounded-[4px] border border-warn/25 bg-surface p-3 text-xs leading-5 text-muted">{error}</p> : null}
     </section>
   );
 }

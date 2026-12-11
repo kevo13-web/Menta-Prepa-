@@ -42,11 +42,11 @@ export function PageHero({ eyebrow, title, description }: PageHeroProps) {
   return (
     <section ref={ref} className="menta-hero" data-no-reveal style={reduced ? { height: "auto" } : undefined}>
       <div className="menta-hero-pin">
-        <motion.div className="menta-hero-media" style={reduced ? { clipPath: "inset(60% 0 0 0)" } : { clipPath: clip }} aria-hidden={false}>
+        <motion.div className="menta-hero-media" style={reduced ? { clipPath: "inset(60% 0 0 0)" } : { clipPath: clip }}>
           <picture>
             <source media="(max-width: 700px)" srcSet={srcMobile(image.id)} />
             <source media="(max-width: 1300px)" srcSet={src(image.id, 1300)} />
-            <motion.img src={src(image.id)} alt={image.alt} style={reduced ? undefined : { scale }} decoding="async" />
+            <motion.img src={src(image.id)} alt={image.alt} width={1800} height={1200} {...{ fetchpriority: "high" }} style={reduced ? undefined : { scale }} decoding="async" />
           </picture>
           <motion.div className="menta-hero-veil" style={{ opacity: veil }} />
         </motion.div>
