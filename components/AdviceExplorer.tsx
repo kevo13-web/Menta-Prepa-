@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, BookOpen, Clock, X } from "lucide-react";
 import { adviceSections } from "@/data/adviceArticles";
 import { cn } from "@/lib/utils";
+import { useDialog } from "@/lib/useDialog";
 
 type Article = (typeof adviceSections)[number]["articles"][number] & {
   category: string;
@@ -14,6 +15,22 @@ export function AdviceExplorer() {
   const categories = ["Tous", ...adviceSections.map((section) => section.category)];
   const [active, setActive] = useState("Tous");
   const [selected, setSelected] = useState<Article | null>(null);
+  const dialogRef = useDialog<HTMLElement>(Boolean(selected), () => setSelected(null));
+
+  /* la catégorie choisie vit dans l'URL (?categorie=…) pour être partageable */
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("categorie");
+    if (fromUrl && categories.includes(fromUrl)) setActive(fromUrl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const chooseCategory = (category: string) => {
+    setActive(category);
+    const url = new URL(window.location.href);
+    if (category === "Tous") url.searchParams.delete("categorie");
+    else url.searchParams.set("categorie", category);
+    window.history.replaceState(window.history.state, "", url);
+  };
 
   const articles = useMemo(() => {
     return adviceSections.flatMap((section) =>
@@ -31,7 +48,8 @@ export function AdviceExplorer() {
             <button
               key={category}
               type="button"
-              onClick={() => setActive(category)}
+              onClick={() => chooseCategory(category)}
+              aria-pressed={active === category}
               className={cn(
                 "shrink-0 rounded-full border px-4 py-2 text-sm transition",
                 active === category
@@ -52,7 +70,7 @@ export function AdviceExplorer() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.035 }}
-            className="group rounded-[4px] border border-line bg-paper/95 p-6 shadow-[0_12px_35px_rgba(var(--c-shade),0.05)] transition duration-300 hover:-translate-y-1 hover:border-line hover:shadow-[0_18px_45px_rgba(var(--c-shade),0.09)]"
+            className="group rounded-[4px] border border-line bg-paper/95 p-6 shadow-[0_12px_35px_rgba(var(--c-shade),0.05)] transition duration-300 motion-safe:hover:-translate-y-1 hover:border-line hover:shadow-[0_18px_45px_rgba(var(--c-shade),0.09)]"
           >
             <div className="mb-6 flex items-center justify-between gap-3">
               <span className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted">
@@ -71,6 +89,7 @@ export function AdviceExplorer() {
             <button
               type="button"
               onClick={() => setSelected(article)}
+              aria-label={`Lire « ${article.title} »`}
               className="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-4 py-2 text-sm font-semibold text-frost transition group-hover:border-line group-hover:bg-surface"
             >
               Lire
@@ -87,10 +106,14 @@ export function AdviceExplorer() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            onClick={(event) => { if (event.target === event.currentTarget) setSelected(null); }}
           >
             <motion.article
+              ref={dialogRef}
               role="dialog"
               aria-modal="true"
+              aria-labelledby="conseil-titre"
+              tabIndex={-1}
               initial={{ scale: 0.96, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.96, y: 20 }}
@@ -100,12 +123,12 @@ export function AdviceExplorer() {
                 type="button"
                 aria-label="Fermer"
                 onClick={() => setSelected(null)}
-                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:text-frost"
+                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:text-frost"
               >
                 <X className="h-4 w-4" />
               </button>
               <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted">{selected.category}</p>
-              <h2 className="mt-4 max-w-xl font-serif text-3xl font-semibold text-frost">{selected.title}</h2>
+              <h2 id="conseil-titre" className="mt-4 max-w-xl font-serif text-3xl font-semibold text-frost">{selected.title}</h2>
               <p className="mt-4 text-muted">{selected.summary}</p>
               <div className="mt-7 space-y-6 border-t border-line pt-6 text-sm leading-7 text-frost/85">
                 {selected.sections.map((block, blockIndex) => (

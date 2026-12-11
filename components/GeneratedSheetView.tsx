@@ -1,5 +1,6 @@
 "use client";
 
+import { ProgressBar } from "@/components/ProgressBar";
 import { ActiveRecallQuiz } from "@/components/ActiveRecallQuiz";
 import type { FocusSheet } from "@/data/evilStudy";
 import { createClient } from "@/lib/supabase/client";
@@ -140,7 +141,7 @@ export function GeneratedSheetView({ sheet, meta = {} }: { sheet: FocusSheet; me
             <div className="rounded-[4px] border border-fg/10 bg-surface/65 p-4 shadow-sm backdrop-blur-xl">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.13em] text-info"><Target className="h-4 w-4" /> Maîtrise</div>
               <div className="mt-3 flex items-end justify-between gap-3"><span className="text-3xl font-bold text-fg2">{mastery}%</span><span className="pb-1 text-xs font-semibold text-muted">{masteryCopy}</span></div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-gradient-to-r from-line via-line to-success transition-all duration-700" style={{ width: `${mastery}%` }} /></div>
+              <ProgressBar value={mastery} label="Maîtrise de la fiche" className="mt-3" barClassName="bg-gradient-to-r from-line via-line to-success" />
             </div>
             <div className="rounded-[4px] border border-fg/10 bg-surface/65 p-4 shadow-sm backdrop-blur-xl">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.13em] text-success"><ListTree className="h-4 w-4" /> Structure</div>

@@ -1,7 +1,9 @@
 "use client";
 
+import { ProgressBar } from "@/components/ProgressBar";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { readParam, writeParam } from "@/lib/urlState";
 import { quizProgressKey } from "@/lib/accountStorage";
 import {
   Archive,
@@ -68,6 +70,18 @@ export function ResourceLibrary() {
   const [smartFilter, setSmartFilter] = useState<SmartFilter>("all");
   const [activeFolder, setActiveFolder] = useState("Tous les dossiers");
   const [query, setQuery] = useState("");
+
+  /* filtres repris de l'URL (?matiere=…&filtre=…&dossier=…&q=…) */
+  useEffect(() => {
+    const subject = readParam("matiere");
+    const filter = readParam("filtre");
+    const folder = readParam("dossier");
+    const q = readParam("q");
+    if (subject) setActiveSubject(subject);
+    if (filter === "favorites" || filter === "learning" || filter === "mastered") setSmartFilter(filter);
+    if (folder) setActiveFolder(folder);
+    if (q) setQuery(q);
+  }, []);
   const [generated, setGenerated] = useState<GeneratedSheet[]>([]);
   const [editingSheetId, setEditingSheetId] = useState<string | null>(null);
   const [folderDraft, setFolderDraft] = useState("");
@@ -199,7 +213,8 @@ export function ResourceLibrary() {
               <button
                 key={subject}
                 type="button"
-                onClick={() => setActiveSubject(subject)}
+                onClick={() => { setActiveSubject(subject); writeParam("matiere", subject === "Toutes" ? null : subject); }}
+                aria-pressed={activeSubject === subject}
                 className={cn(
                   "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition",
                   activeSubject === subject
@@ -212,11 +227,15 @@ export function ResourceLibrary() {
             ))}
           </div>
 
-          <label className="flex min-h-11 items-center gap-2 rounded-[4px] border border-line bg-paper px-3 text-sm text-muted focus-within:border-line focus-within:ring-4 focus-within:ring-line/8">
+          <label className="flex min-h-11 items-center gap-2 rounded-[4px] border border-line bg-paper px-3 text-sm text-muted">
             <Search className="h-4 w-4 text-info" />
+            <span className="sr-only">Rechercher une fiche</span>
             <input
+              type="search"
+              name="recherche-fiches"
+              autoComplete="off"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => { setQuery(event.target.value); writeParam("q", event.target.value.trim() || null); }}
               placeholder="Titre, chapitre, matière…"
               className="w-full bg-transparent text-frost outline-none placeholder:text-muted xl:w-64"
             />
@@ -226,10 +245,10 @@ export function ResourceLibrary() {
         {generated.length > 0 ? (
           <div className="mt-4 flex flex-col gap-3 border-t border-line/8 pt-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex gap-2 overflow-x-auto pb-1">
-              <SmartButton active={smartFilter === "all"} onClick={() => setSmartFilter("all")} icon={<SlidersHorizontal className="h-3.5 w-3.5" />}>Toutes</SmartButton>
-              <SmartButton active={smartFilter === "favorites"} onClick={() => setSmartFilter("favorites")} icon={<Heart className="h-3.5 w-3.5" />}>Favoris</SmartButton>
-              <SmartButton active={smartFilter === "learning"} onClick={() => setSmartFilter("learning")} icon={<Brain className="h-3.5 w-3.5" />}>À maîtriser</SmartButton>
-              <SmartButton active={smartFilter === "mastered"} onClick={() => setSmartFilter("mastered")} icon={<Check className="h-3.5 w-3.5" />}>Maîtrisées</SmartButton>
+              <SmartButton active={smartFilter === "all"} onClick={() => { setSmartFilter("all"); writeParam("filtre", null); }} icon={<SlidersHorizontal className="h-3.5 w-3.5" />}>Toutes</SmartButton>
+              <SmartButton active={smartFilter === "favorites"} onClick={() => { setSmartFilter("favorites"); writeParam("filtre", "favorites"); }} icon={<Heart className="h-3.5 w-3.5" />}>Favoris</SmartButton>
+              <SmartButton active={smartFilter === "learning"} onClick={() => { setSmartFilter("learning"); writeParam("filtre", "learning"); }} icon={<Brain className="h-3.5 w-3.5" />}>À maîtriser</SmartButton>
+              <SmartButton active={smartFilter === "mastered"} onClick={() => { setSmartFilter("mastered"); writeParam("filtre", "mastered"); }} icon={<Check className="h-3.5 w-3.5" />}>Maîtrisées</SmartButton>
             </div>
 
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -238,7 +257,8 @@ export function ResourceLibrary() {
                 <button
                   key={folder}
                   type="button"
-                  onClick={() => setActiveFolder(folder)}
+                  onClick={() => { setActiveFolder(folder); writeParam("dossier", folder === "Tous les dossiers" ? null : folder); }}
+                  aria-pressed={activeFolder === folder}
                   className={`shrink-0 rounded-[4px] px-3 py-1.5 text-xs font-semibold transition ${activeFolder === folder ? "bg-surface text-success" : "text-muted hover:bg-surface"}`}
                 >
                   {folder}
@@ -304,9 +324,7 @@ export function ResourceLibrary() {
                           <span>Maîtrise</span>
                           <span className={sheet.mastery >= 80 ? "text-success" : sheet.mastery >= 40 ? "text-sun" : "text-info"}>{sheet.mastery}%</span>
                         </div>
-                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
-                          <div className="h-full rounded-full bg-gradient-to-r from-line via-line to-success transition-all duration-700" style={{ width: `${sheet.mastery}%` }} />
-                        </div>
+                        <ProgressBar value={sheet.mastery} label={`Maîtrise de « ${sheet.title} »`} className="mt-2" barClassName="bg-gradient-to-r from-line via-line to-success" />
                         <p className="mt-2 text-[10px] font-medium text-muted">{sheet.mastery >= 80 ? "Solide — continue à entretenir" : sheet.mastery > 0 ? "En cours de maîtrise" : "Quiz pas encore commencé"}</p>
                       </div>
 
@@ -314,19 +332,19 @@ export function ResourceLibrary() {
                         <div className="mt-4 rounded-[4px] border border-line/12 bg-surface/85 p-4 shadow-sm">
                           <div className="flex items-center justify-between gap-3">
                             <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Classer la fiche</p>
-                            <button type="button" onClick={() => setEditingSheetId(null)} className="text-muted"><X className="h-4 w-4" /></button>
+                            <button type="button" onClick={() => setEditingSheetId(null)} aria-label="Fermer le classement" className="rounded-[4px] p-1 text-muted hover:bg-paper hover:text-fg2"><X className="h-4 w-4" /></button>
                           </div>
-                          <label className="mt-3 block text-[11px] font-semibold text-muted">Dossier</label>
-                          <input value={folderDraft} onChange={(event) => setFolderDraft(event.target.value)} placeholder="Ex. Philosophie ENS" className="mt-1.5 min-h-10 w-full rounded-[4px] border border-line bg-surface px-3 text-sm text-fg2 outline-none focus:border-line/45" />
-                          <label className="mt-3 block text-[11px] font-semibold text-muted">Chapitre</label>
-                          <input value={chapterDraft} onChange={(event) => setChapterDraft(event.target.value)} placeholder="Ex. Le mal — théodicée" className="mt-1.5 min-h-10 w-full rounded-[4px] border border-line bg-surface px-3 text-sm text-fg2 outline-none focus:border-line/45" />
+                          <label htmlFor={`dossier-${sheet.id}`} className="mt-3 block text-[11px] font-semibold text-muted">Dossier</label>
+                          <input id={`dossier-${sheet.id}`} name="dossier" autoComplete="off" value={folderDraft} onChange={(event) => setFolderDraft(event.target.value)} placeholder="Ex. Philosophie ENS" className="mt-1.5 min-h-10 w-full rounded-[4px] border border-line bg-surface px-3 text-sm text-fg2 outline-none " />
+                          <label htmlFor={`chapitre-${sheet.id}`} className="mt-3 block text-[11px] font-semibold text-muted">Chapitre</label>
+                          <input id={`chapitre-${sheet.id}`} name="chapitre" autoComplete="off" value={chapterDraft} onChange={(event) => setChapterDraft(event.target.value)} placeholder="Ex. Le mal — théodicée" className="mt-1.5 min-h-10 w-full rounded-[4px] border border-line bg-surface px-3 text-sm text-fg2 outline-none " />
                           <button type="button" disabled={saving} onClick={() => void saveOrganization(sheet)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-success px-3 text-sm font-semibold text-fg disabled:opacity-50"><Check className="h-4 w-4" /> {saving ? "Enregistrement…" : "Enregistrer"}</button>
                         </div>
                       ) : null}
 
                       <div className="mt-5 flex items-center gap-2">
                         <Link href={`/fiches/${sheet.id}`} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-[4px] bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-sm transition hover:bg-accent-strong"><Brain className="h-4 w-4" /> Lire & se tester</Link>
-                        <button type="button" onClick={() => startOrganizing(sheet)} className="inline-flex min-h-10 items-center justify-center rounded-[4px] border border-line bg-surface/80 px-3 text-xs font-semibold text-muted transition hover:border-line hover:text-muted">Classer</button>
+                        <button type="button" onClick={() => startOrganizing(sheet)} aria-label={`Classer « ${sheet.title} »`} className="inline-flex min-h-10 items-center justify-center rounded-[4px] border border-line bg-surface/80 px-3 text-xs font-semibold text-muted transition hover:border-fg/30 hover:bg-surface hover:text-fg2">Classer</button>
                       </div>
                     </div>
                   </article>
@@ -376,7 +394,7 @@ export function ResourceLibrary() {
 
 function SmartButton({ active, onClick, icon, children }: { active: boolean; onClick: () => void; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={`inline-flex shrink-0 items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-semibold transition ${active ? "bg-accent text-on-accent shadow-sm" : "bg-paper text-muted hover:bg-surface"}`}>
+    <button type="button" onClick={onClick} aria-pressed={active} className={`inline-flex shrink-0 items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-semibold transition ${active ? "bg-accent text-on-accent shadow-sm" : "bg-paper text-muted hover:bg-surface"}`}>
       {icon}{children}
     </button>
   );

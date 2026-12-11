@@ -181,7 +181,7 @@ export function CurriculumFields({
         ) : (
           <label className="grid gap-2 text-sm font-semibold text-fg2">
             Filière / année
-            <input name="study_track" list="menta-signup-tracks" value={track} onChange={(event) => setTrack(event.target.value)} className={fieldClass} placeholder="Ex. L2 — Droit" required />
+            <input name="study_track" list="menta-signup-tracks" autoComplete="off" value={track} onChange={(event) => setTrack(event.target.value)} className={fieldClass} placeholder="Ex. L2 — Droit" required />
             <datalist id="menta-signup-tracks">{suggestions.map((item) => <option key={item} value={item} />)}</datalist>
           </label>
         )}
@@ -214,14 +214,15 @@ export function CurriculumFields({
           {cpgeProgram?.optionGroups?.map((group) => {
             const selectedInGroup = studyOptions.filter((item) => group.options.includes(item));
             return (
-              <div key={group.id} className="mt-5 border-t border-line pt-4">
+              <fieldset key={group.id} className="mt-5 border-t border-line pt-4" aria-describedby={group.help ? `aide-${group.id}` : undefined}>
+                <legend className="sr-only">{group.label}</legend>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-fg2">{group.label}</p>
-                  <span className="rounded-full bg-line px-2.5 py-1 text-[10px] font-bold text-muted">
+                  <p className="text-sm font-semibold text-fg2" aria-hidden="true">{group.label}</p>
+                  <span aria-live="polite" className="rounded-full bg-line px-2.5 py-1 text-[10px] font-bold text-muted">
                     {group.mode === "single" ? (group.min ? "1 choix requis" : "facultatif") : group.min === group.max ? `${selectedInGroup.length}/${group.max} requis` : group.max ? `${selectedInGroup.length}/${group.max} max.` : `${selectedInGroup.length} sélectionnée(s)`}
                   </span>
                 </div>
-                {group.help ? <p className="mt-1 text-[10px] leading-4 text-muted">{group.help}</p> : null}
+                {group.help ? <p id={`aide-${group.id}`} className="mt-1 text-[10px] leading-4 text-muted">{group.help}</p> : null}
                 <div className="mt-3 grid max-h-64 gap-2 overflow-y-auto sm:grid-cols-2">
                   {group.options.map((option) => {
                     const checked = studyOptions.includes(option);
@@ -234,13 +235,13 @@ export function CurriculumFields({
                     );
                   })}
                 </div>
-              </div>
+              </fieldset>
             );
           })}
 
           <label className="mt-5 grid gap-2 border-t border-line pt-4 text-sm font-semibold text-fg2">
             Option locale ou particularité de ton lycée <span className="font-normal text-muted">(facultatif)</span>
-            <input name="local_study_option" value={localOption} onChange={(event) => setLocalOption(event.target.value)} className={fieldClass} placeholder="Ex. préparation Chartes B, LV rare, option spécifique proposée par mon lycée…" />
+            <input name="local_study_option" autoComplete="off" value={localOption} onChange={(event) => setLocalOption(event.target.value)} className={fieldClass} placeholder="Ex. préparation Chartes B, LV rare, option spécifique proposée par mon lycée…" />
             <span className="text-[10px] font-normal leading-4 text-muted">La réglementation est nationale, mais l’offre d’options varie réellement selon les lycées : Menta te laisse donc enregistrer aussi ton cas précis.</span>
           </label>
         </div>
@@ -265,16 +266,17 @@ export function CurriculumFields({
       {isLycee ? <input type="hidden" name="study_track" value={submittedTrack} /> : null}
 
       {isLycee && (isGeneral || isSecondeGeneral) ? (
-        <div className="mt-5">
+        <fieldset className="mt-5" aria-describedby="aide-specialites">
+          <legend className="sr-only">{isSecondeGeneral ? "Spécialités envisagées" : "Enseignements de spécialité"}</legend>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-sm font-semibold text-fg2">
+            <p className="text-sm font-semibold text-fg2" aria-hidden="true">
               {isSecondeGeneral ? "Spécialités envisagées" : "Enseignements de spécialité"}
-            </label>
-            <span className="rounded-full bg-line px-2.5 py-1 text-[10px] font-bold text-muted">
+            </p>
+            <span aria-live="polite" className="rounded-full bg-line px-2.5 py-1 text-[10px] font-bold text-muted">
               {specialties.length}/{specialtyLimit} {isSecondeGeneral ? "max." : "sélectionnées"}
             </span>
           </div>
-          <p className="mt-1 text-[11px] leading-5 text-muted">
+          <p id="aide-specialites" className="mt-1 text-[11px] leading-5 text-muted">
             {isSecondeGeneral
               ? "Facultatif en seconde : indique jusqu’à 3 spécialités que tu envisages pour que Menta prépare déjà ton parcours."
               : schoolLevel === "Première générale"
@@ -294,7 +296,7 @@ export function CurriculumFields({
               );
             })}
           </div>
-        </div>
+        </fieldset>
       ) : null}
     </div>
   );

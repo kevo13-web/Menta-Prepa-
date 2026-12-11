@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { navItems } from "@/data/siteData";
 import { cn } from "@/lib/utils";
+import { useDialog } from "@/lib/useDialog";
 import { formatPomodoroTime, usePomodoro } from "@/components/PomodoroProvider";
 
 /* Barre flottante identique au « dock » de la page d'accueil immersive :
@@ -14,6 +15,7 @@ export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);
+  const sheetRef = useDialog<HTMLDivElement>(open, () => setOpen(false), { trap: false });
   const { running, secondsLeft, ready } = usePomodoro();
   const links = navItems.filter((item) => item.href !== "/");
 
@@ -29,7 +31,7 @@ export function Navbar() {
 
       <nav className="menta-dock-nav" aria-label="Navigation principale">
         {links.map((item) => (
-          <Link key={item.href} href={item.href} className={cn("menta-dock-link", (pathname === item.href || pathname.startsWith(item.href + "/")) && "is-active")}>
+          <Link key={item.href} href={item.href} aria-current={pathname === item.href || pathname.startsWith(item.href + "/") ? "page" : undefined} className={cn("menta-dock-link", (pathname === item.href || pathname.startsWith(item.href + "/")) && "is-active")}>
             {item.label}
           </Link>
         ))}
@@ -38,7 +40,7 @@ export function Navbar() {
       <Link href="/focus" className={cn("menta-dock-focus", pathname === "/focus" && "is-active")} aria-label={ready && running ? `Focus en cours, ${formatPomodoroTime(secondsLeft)} restantes` : "Mode Focus"}>
         {ready && running ? (
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+            <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-accent opacity-60" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
           </span>
         ) : (
@@ -49,14 +51,14 @@ export function Navbar() {
 
       <Link href="/account" className="menta-dock-cta">Mon compte</Link>
 
-      <button type="button" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} onClick={() => setOpen((v) => !v)} className="menta-dock-burger">
+      <button type="button" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} aria-controls="menu-mobile" onClick={() => setOpen((v) => !v)} className="menta-dock-burger">
         {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
       </button>
 
       {open ? (
-        <div className="menta-dock-sheet">
+        <div ref={sheetRef} id="menu-mobile" className="menta-dock-sheet">
           {links.map((item) => (
-            <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={cn("menta-dock-sheet-link", pathname === item.href && "is-active")}>
+            <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={pathname === item.href ? "page" : undefined} className={cn("menta-dock-sheet-link", pathname === item.href && "is-active")}>
               {item.label}
             </Link>
           ))}

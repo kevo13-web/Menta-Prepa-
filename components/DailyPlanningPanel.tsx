@@ -1,5 +1,6 @@
 "use client";
 
+import { ProgressBar } from "@/components/ProgressBar";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -256,7 +257,7 @@ export function DailyPlanningPanel() {
 
         <div className="min-w-[220px] rounded-[4px] border border-fg/10 bg-surface/8 p-4 backdrop-blur-xl">
           <div className="flex items-center justify-between text-xs font-semibold text-info"><span>Journée accomplie</span><span>{progress}%</span></div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-success transition-all" style={{ width: `${progress}%` }} /></div>
+          <ProgressBar value={progress} label="Progression de la journée" className="mt-3" />
           <p className="mt-2 text-[10px] text-fg2">{done}/{tasks.length} blocs de travail terminés</p>
         </div>
       </div>

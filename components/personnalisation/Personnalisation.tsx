@@ -163,7 +163,10 @@ export function Personnalisation() {
         </button>
       )}
       {!editing && status && (
-        <p className="perso-ui perso-toast" role="status" onClick={() => setStatus("")}>{status}</p>
+        <p className="perso-ui perso-toast" role="status">
+          {status}{" "}
+          <button type="button" className="perso-link" onClick={() => setStatus("")} aria-label="Fermer le message">×</button>
+        </p>
       )}
       {draft && (
         <EditorPanel

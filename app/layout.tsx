@@ -11,6 +11,7 @@ import { Navbar } from "@/components/Navbar";
 import { PomodoroProvider } from "@/components/PomodoroProvider";
 import { FocusAudioControls } from "@/components/FocusAudioControls";
 import { Personnalisation } from "@/components/personnalisation/Personnalisation";
+import { MotionProvider } from "@/components/MotionProvider";
 
 const SITE_TITLE = "Menta Prépa — Planning, fiches et coach IA pour la prépa";
 const SITE_DESCRIPTION =
@@ -43,6 +44,8 @@ export default function RootLayout({
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
       </head>
       <body>
+        <a href="#contenu" className="skip-link">Aller au contenu</a>
+        <MotionProvider>
         <PomodoroProvider>
           <Navbar />
           <ImmersiveShell>{children}</ImmersiveShell>
@@ -50,6 +53,7 @@ export default function RootLayout({
           <FocusAudioControls />
         </PomodoroProvider>
         <Personnalisation />
+        </MotionProvider>
       </body>
     </html>
   );

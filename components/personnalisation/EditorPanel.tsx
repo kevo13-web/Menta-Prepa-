@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { ImagePlus, Loader2, RotateCcw, Trash2, Wallpaper as WallpaperIcon } from "lucide-react";
 import { THEMES, customTheme, tripletToHex, type Mode } from "@/lib/personnalisation/themes";
 import type { Personnalisation, WallItem } from "@/lib/personnalisation/types";
+import { useDialog } from "@/lib/useDialog";
 import { MAX_IMAGES, MAX_LOCAL_IMAGES, addImage, defaultSettings, newId } from "@/lib/personnalisation/store";
 
 const STICKERS: { label: string; list: string[] }[] = [
@@ -13,7 +14,21 @@ const STICKERS: { label: string; list: string[] }[] = [
   { label: "Humeur", list: ["😌", "🤓", "😎", "🥳", "🫶", "❤️", "💚", "💜", "🐱", "🐶", "🦊", "🐼"] },
 ];
 
+/* nom lu par les lecteurs d'écran (sinon « Ajouter 📚 » est lu de façon imprévisible) */
+export const STICKER_NAMES: Record<string, string> = {
+  "📚": "livres", "✏️": "crayon", "📝": "bloc-notes", "📐": "équerre", "🧪": "tube à essai", "🔬": "microscope",
+  "🧠": "cerveau", "🎓": "toque de diplômé", "📖": "livre ouvert", "🖋️": "stylo plume", "📌": "punaise", "🗂️": "classeur",
+  "☕": "café", "🍵": "thé", "⚡": "éclair", "🔥": "flamme", "💪": "biceps", "🚀": "fusée",
+  "🎯": "cible", "🏆": "trophée", "⏳": "sablier", "⭐": "étoile", "✨": "étincelles", "🌟": "étoile brillante",
+  "🌿": "feuillage", "🌱": "pousse", "🌸": "fleur de cerisier", "🌻": "tournesol", "🍃": "feuilles au vent", "🌙": "lune",
+  "☀️": "soleil", "🌈": "arc-en-ciel", "☁️": "nuage", "🌊": "vague", "🍀": "trèfle", "🌵": "cactus",
+  "😌": "visage serein", "🤓": "visage studieux", "😎": "visage à lunettes de soleil", "🥳": "visage festif", "🫶": "mains en cœur", "❤️": "cœur rouge",
+  "💚": "cœur vert", "💜": "cœur violet", "🐱": "chat", "🐶": "chien", "🦊": "renard", "🐼": "panda",
+};
+
 type Tab = "couleurs" | "stickers" | "images";
+const TABS: Tab[] = ["couleurs", "stickers", "images"];
+const TAB_LABELS: Record<Tab, string> = { couleurs: "Couleurs", stickers: "Stickers", images: "Images" };
 
 type Props = {
   draft: Personnalisation;
@@ -37,6 +52,22 @@ export function EditorPanel({ draft, urls, userId, update, onImageReady, onCance
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  /* panneau non modal (on édite la page derrière) : Échap = Annuler, focus géré */
+  const panelRef = useDialog<HTMLDivElement>(true, onCancel, { trap: false });
+  const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ couleurs: null, stickers: null, images: null });
+
+  const onTabKey = (event: React.KeyboardEvent) => {
+    const i = TABS.indexOf(tab);
+    let next: Tab | null = null;
+    if (event.key === "ArrowRight") next = TABS[(i + 1) % TABS.length];
+    else if (event.key === "ArrowLeft") next = TABS[(i - 1 + TABS.length) % TABS.length];
+    else if (event.key === "Home") next = TABS[0];
+    else if (event.key === "End") next = TABS[TABS.length - 1];
+    if (!next) return;
+    event.preventDefault();
+    setTab(next);
+    tabRefs.current[next]?.focus();
+  };
 
   const customAccent = draft.custom?.accent ?? tripletToHex(draft.vars.accent);
   const customMode: Mode = draft.custom?.mode ?? draft.mode;
@@ -103,20 +134,31 @@ export function EditorPanel({ draft, urls, userId, update, onImageReady, onCance
   const reset = () => update((d) => ({ ...defaultSettings(), images: d.images }));
 
   return (
-    <div className="perso-ui perso-panel" role="dialog" aria-label="Personnaliser mon site">
+    <div ref={panelRef} className="perso-ui perso-panel" role="dialog" aria-label="Personnaliser mon site" tabIndex={-1}>
       <div className="perso-panel-head">
         <button type="button" className="perso-link" onClick={onCancel}>Annuler</button>
-        <div className="perso-tabs" role="tablist">
-          {(["couleurs", "stickers", "images"] as Tab[]).map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} className="perso-tab" onClick={() => setTab(t)}>
-              {t === "couleurs" ? "Couleurs" : t === "stickers" ? "Stickers" : "Images"}
+        <div className="perso-tabs" role="tablist" aria-label="Rubriques de personnalisation" onKeyDown={onTabKey}>
+          {TABS.map((t) => (
+            <button
+              key={t}
+              ref={(el) => { tabRefs.current[t] = el; }}
+              id={`perso-tab-${t}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              aria-controls="perso-tabpanel"
+              tabIndex={tab === t ? 0 : -1}
+              className="perso-tab"
+              onClick={() => setTab(t)}
+            >
+              {TAB_LABELS[t]}
             </button>
           ))}
         </div>
         <button type="button" className="perso-done" onClick={onDone}>Terminé</button>
       </div>
 
-      <div className="perso-panel-body">
+      <div className="perso-panel-body" id="perso-tabpanel" role="tabpanel" aria-labelledby={`perso-tab-${tab}`}>
         {tab === "couleurs" && (
           <>
             <div className="perso-themes">
@@ -157,13 +199,13 @@ export function EditorPanel({ draft, urls, userId, update, onImageReady, onCance
 
         {tab === "stickers" && (
           <>
-            <p className="perso-hint">Touche un sticker pour l’ajouter. Fais-le glisser pour le déplacer, et utilise la poignée ronde pour l’agrandir ou le tourner.</p>
+            <p className="perso-hint">Touche un sticker pour l’ajouter. Fais-le glisser pour le déplacer, et utilise la poignée ronde pour l’agrandir ou le tourner. Au clavier : Tab jusqu’au sticker, flèches pour le déplacer, + et − pour la taille, [ et ] pour la rotation, Suppr pour le retirer.</p>
             {STICKERS.map((g) => (
               <div key={g.label} className="perso-sticker-group">
                 <p className="perso-label">{g.label}</p>
                 <div className="perso-sticker-grid">
                   {g.list.map((s) => (
-                    <button key={s} type="button" className="perso-sticker-btn" onClick={() => addSticker(s)} aria-label={`Ajouter ${s}`}>{s}</button>
+                    <button key={s} type="button" className="perso-sticker-btn" onClick={() => addSticker(s)} aria-label={`Ajouter le sticker ${STICKER_NAMES[s] ?? s}`}><span aria-hidden="true">{s}</span></button>
                   ))}
                 </div>
               </div>
@@ -185,6 +227,7 @@ export function EditorPanel({ draft, urls, userId, update, onImageReady, onCance
                   : "Sans compte, elles restent sur cet appareil. Connecte-toi pour les retrouver partout."}
               </p>
             </div>
+            <p className="sr-only" role="status" aria-live="polite">{busy ? "Import des images en cours…" : ""}</p>
             {error && <p className="perso-error" role="alert">{error}</p>}
             {draft.images.length > 0 && (
               <div className="perso-images">
@@ -193,7 +236,7 @@ export function EditorPanel({ draft, urls, userId, update, onImageReady, onCance
                   return (
                     <div key={img.id} className="perso-image">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {urls[img.id] ? <img src={urls[img.id]} alt="" /> : <span className="perso-image-missing" />}
+                      {urls[img.id] ? <img src={urls[img.id]} alt="" width={160} height={120} loading="lazy" /> : <span className="perso-image-missing" />}
                       <div className="perso-image-actions">
                         <button type="button" onClick={() => placeImage(img.id)}>Poser</button>
                         <button type="button" aria-pressed={isWall} onClick={() => toggleWallpaper(img.id)} title="Fond d’écran">

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { Personnalisation, WallItem } from "@/lib/personnalisation/types";
+import { STICKER_NAMES } from "./EditorPanel";
 
 type Props = {
   settings: Personnalisation;
@@ -68,6 +69,34 @@ export function Wallpaper({ settings, urls, editing, onChange }: Props) {
     };
   };
 
+  /* alternative clavier au glisser-déposer (WCAG 2.5.7) */
+  const onItemKey = (e: React.KeyboardEvent, it: WallItem) => {
+    if (!editing) return;
+    const step = e.shiftKey ? 0.05 : 0.01;
+    let handled = true;
+    switch (e.key) {
+      case "ArrowLeft": patch(it.id, { x: clamp(it.x - step, 0, 1) }); break;
+      case "ArrowRight": patch(it.id, { x: clamp(it.x + step, 0, 1) }); break;
+      case "ArrowUp": patch(it.id, { y: clamp(it.y - step, 0, 1) }); break;
+      case "ArrowDown": patch(it.id, { y: clamp(it.y + step, 0, 1) }); break;
+      case "+": case "=": patch(it.id, { size: clamp(it.size + 1, 3, 90) }); break;
+      case "-": case "_": patch(it.id, { size: clamp(it.size - 1, 3, 90) }); break;
+      case "]": patch(it.id, { rot: it.rot + 5 }); break;
+      case "[": patch(it.id, { rot: it.rot - 5 }); break;
+      case "Enter": bringToFront(it.id); break;
+      case "Delete": case "Backspace":
+        onChange(items.filter((i) => i.id !== it.id));
+        setSelected(null);
+        break;
+      case "Escape": setSelected(null); (e.currentTarget as HTMLElement).blur(); break;
+      default: handled = false;
+    }
+    if (handled) { e.preventDefault(); e.stopPropagation(); }
+  };
+
+  const itemName = (it: WallItem) =>
+    it.kind === "sticker" ? `Sticker ${STICKER_NAMES[it.emoji ?? ""] ?? it.emoji ?? ""}` : "Image posée";
+
   const bringToFront = (id: string) => {
     const it = items.find((i) => i.id === id);
     if (it) onChange([...items.filter((i) => i.id !== id), it]);
@@ -98,19 +127,26 @@ export function Wallpaper({ settings, urls, editing, onChange }: Props) {
             style={{ left: `${it.x * 100}vw`, top: `${it.y * 100}vh`, transform: `translate(-50%, -50%) rotate(${it.rot}deg)` }}
             onPointerDown={(e) => startMove(e, it)}
             onDoubleClick={() => editing && bringToFront(it.id)}
+            tabIndex={editing ? 0 : -1}
+            role={editing ? "button" : undefined}
+            aria-roledescription={editing ? "élément déplaçable" : undefined}
+            aria-label={editing ? `${itemName(it)}. Flèches : déplacer. + et − : taille. [ et ] : rotation. Entrée : premier plan. Suppr : retirer.` : undefined}
+            onFocus={() => editing && setSelected(it.id)}
+            onKeyDown={(e) => onItemKey(e, it)}
           >
             {it.kind === "sticker" ? (
-              <span className="perso-sticker" style={{ fontSize: `${it.size}vmin` }}>{it.emoji}</span>
+              <span className="perso-sticker" aria-hidden="true" style={{ fontSize: `${it.size}vmin` }}>{it.emoji}</span>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img className="perso-photo" src={url} alt="" draggable={false} style={{ width: `${it.size * 1.6}vmin` }} />
+              <img className="perso-photo" src={url} alt="" width={400} height={300} draggable={false} style={{ width: `${it.size * 1.6}vmin` }} />
             )}
             {isSel && (
               <>
                 <button
                   type="button"
                   className="perso-handle perso-handle-del"
-                  aria-label="Retirer"
+                  aria-label={`Retirer : ${itemName(it)}`}
+                  tabIndex={-1}
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={(e) => { e.stopPropagation(); onChange(items.filter((i) => i.id !== it.id)); setSelected(null); }}
                 >
@@ -118,9 +154,7 @@ export function Wallpaper({ settings, urls, editing, onChange }: Props) {
                 </button>
                 <span
                   className="perso-handle perso-handle-scale"
-                  role="slider"
-                  aria-label="Taille et rotation"
-                  aria-valuenow={Math.round(it.size)}
+                  aria-hidden="true"
                   onPointerDown={(e) => startScale(e, it)}
                 />
               </>

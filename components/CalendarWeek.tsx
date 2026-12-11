@@ -1,5 +1,6 @@
 "use client";
 
+import { ProgressBar } from "@/components/ProgressBar";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, Check, ChevronRight, Circle, Clock, Play, Plus, Sparkles, Trash2 } from "lucide-react";
@@ -111,7 +112,7 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
           </div>
           <div className="min-w-40 rounded-[4px] bg-surface/75 p-4 shadow-sm">
             <div className="flex items-center justify-between text-xs font-semibold text-muted"><span>Journée réalisée</span><span>{dayProgress}%</span></div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-success transition-all" style={{ width: `${dayProgress}%` }} /></div>
+            <ProgressBar value={dayProgress} label="Journée réalisée" className="mt-2" />
             <p className="mt-2 text-[10px] text-muted">{done}/{workBlocks} blocs terminés</p>
           </div>
         </div>
@@ -182,7 +183,7 @@ export function CalendarWeek({ days, completedIds = [], onToggle, today, editabl
                 <div className="flex flex-col items-end gap-2"><ChevronRight className="h-4 w-4 text-info" />{day.energy ? <span className={cn("rounded-full px-2 py-1 text-[10px] font-bold", energyStyles[day.energy])}>{day.energy}</span> : null}</div>
               </button>
 
-              {workBlocks > 0 ? <div className="mb-4"><div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold text-muted"><span>{done}/{workBlocks} blocs réalisés</span><span>{dayProgress}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-success transition-all" style={{ width: `${dayProgress}%` }} /></div></div> : null}
+              {workBlocks > 0 ? <div className="mb-4"><div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold text-muted"><span>{done}/{workBlocks} blocs réalisés</span><span>{dayProgress}%</span></div><ProgressBar value={dayProgress} label={`${day.day} : blocs réalisés`} className="h-1.5" /></div> : null}
 
               <div className="space-y-2.5">
                 {day.blocks.slice(0, 4).map((block) => {
