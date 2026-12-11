@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarClock, Check, Lightbulb, RefreshCw, Repeat2, Sparkles, X } from "lucide-react";
-import { GlassCard } from "@/components/GlassCard";
 import { cn } from "@/lib/utils";
 
 // Révisions espacées du jour : cartes créées par le coach à partir des notions
@@ -62,7 +61,7 @@ export function ReviewSession() {
   useEffect(() => { void load(); }, [load]);
 
   if (unavailable) return null;
-  if (!data) return <GlassCard className="text-sm text-muted">Chargement de tes révisions…</GlassCard>;
+  if (!data) return <section className="review" aria-busy="true"><span className="sk mb-3 h-6 w-48" /><span className="sk w-full" /></section>;
 
   const card = data.cards[index];
   const done = index >= data.cards.length;
@@ -108,15 +107,12 @@ export function ReviewSession() {
   };
 
   return (
-    <GlassCard className="p-6 hover:translate-y-0">
-      <div id="revisions" className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-mint">Révisions espacées</p>
-          <h2 className="mt-2 font-serif text-2xl font-semibold text-frost">
-            {data.dueCount ? `${data.dueCount} notion${data.dueCount > 1 ? "s" : ""} à revoir aujourd’hui` : "Rien à revoir aujourd’hui"}
-          </h2>
-        </div>
-        <p className="flex items-center gap-1.5 text-xs text-muted"><Repeat2 className="h-3.5 w-3.5" />{data.masteredCount} maîtrisée{data.masteredCount > 1 ? "s" : ""} · {data.upcomingCount} programmée{data.upcomingCount > 1 ? "s" : ""}</p>
+    <section aria-labelledby="revisions" className="review">
+      <div className="today-section-head">
+        <h2 id="revisions" className="today-h2">
+          {data.dueCount ? `${data.dueCount} notion${data.dueCount > 1 ? "s" : ""} à revoir aujourd’hui` : "Révisions du jour"}
+        </h2>
+        <p className="flex items-center gap-1.5 text-sm text-muted"><Repeat2 className="h-3.5 w-3.5" />{data.masteredCount} maîtrisée{data.masteredCount > 1 ? "s" : ""}, {data.upcomingCount} programmée{data.upcomingCount > 1 ? "s" : ""}</p>
       </div>
 
       <div role="status" aria-live="polite">
@@ -129,12 +125,12 @@ export function ReviewSession() {
       </div>
 
       {card ? (
-        <div className="mt-5 rounded-[4px] border border-line bg-paper/90 p-5">
+        <div className="review-card">
           <div className="flex items-center justify-between gap-3 text-xs text-muted">
-            <span>{card.subject ? `${card.subject} · ` : ""}{card.notion}</span>
-            <span>{index + 1} / {data.cards.length} · environ 1 min</span>
+            <span>{card.subject ? `${card.subject}, ` : ""}{card.notion}</span>
+            <span data-num>{index + 1} sur {data.cards.length}</span>
           </div>
-          <p ref={questionRef} tabIndex={-1} className="mt-3 text-lg leading-7 text-frost focus:outline-none">{card.question}</p>
+          <p ref={questionRef} tabIndex={-1} className="review-question focus:outline-none">{card.question}</p>
           {!checking ? <p className="mt-2 text-xs text-muted">Réponds de tête ou sur une feuille avant de vérifier. Un trou, ça arrive : c’est utile.</p> : null}
           {hintShown && card.hint ? <p className="mt-4 flex gap-2 rounded-[4px] bg-surface p-3 text-sm text-sun"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0" />{card.hint}</p> : null}
           {checking ? (
@@ -156,7 +152,7 @@ export function ReviewSession() {
           <button type="button" disabled={saving} onClick={archive} className="mt-4 inline-flex items-center gap-1 text-xs text-muted hover:underline"><X className="h-3 w-3" />Retirer cette carte</button>
         </div>
       ) : (
-        <div className="mt-5 rounded-[4px] border border-line bg-paper/90 p-5 text-sm leading-6 text-muted">
+        <div className="review-empty">
           {reviewed ? (
             <p className="flex items-start gap-2 text-frost"><Sparkles className="mt-1 h-4 w-4 shrink-0 text-mint" />Séance terminée : {tally.retrouve + tally.avec_indice} notion{tally.retrouve + tally.avec_indice > 1 ? "s" : ""} retrouvée{tally.retrouve + tally.avec_indice > 1 ? "s" : ""}{tally.pas_encore ? `, ${tally.pas_encore} à consolider demain` : ""}. Chaque passage compte.</p>
           ) : data.upcomingCount || data.masteredCount ? (
@@ -172,10 +168,10 @@ export function ReviewSession() {
         <div className="mt-5">
           <p className="flex items-center gap-2 text-xs font-semibold text-muted"><CalendarClock className="h-3.5 w-3.5" />Prochaines révisions</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {data.upcoming.map((u) => <span key={u.day} className="rounded-full border border-line bg-surface/80 px-3 py-1 text-xs text-fg2">{dayLabel(u.day, data.today)} · {u.count}</span>)}
+            {data.upcoming.map((u) => <span key={u.day} className="rounded-full border border-line bg-surface/80 px-3 py-1 text-xs text-fg2">{dayLabel(u.day, data.today)} : {u.count}</span>)}
           </div>
         </div>
       ) : null}
-    </GlassCard>
+    </section>
   );
 }
