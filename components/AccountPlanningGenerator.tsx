@@ -17,7 +17,7 @@ type AcademicProfile = {
   study_options: string[] | null;
 };
 
-export function AccountPlanningGenerator() {
+export function AccountPlanningGenerator({ formOnly = false }: { formOnly?: boolean }) {
   const [profile, setProfile] = useState<AcademicProfile | null>(null);
 
   useEffect(() => {
@@ -46,6 +46,19 @@ export function AccountPlanningGenerator() {
     () => profile ? suggestedSubjectsForProfile(profile) : [],
     [profile],
   );
+
+  if (formOnly) {
+    if (!profile) return <p className="text-sm text-muted">Chargement de ton cursus…</p>;
+    return (
+      <div className="grid gap-5">
+        <p className="text-sm text-muted">
+          Cursus utilisé : <strong className="font-semibold text-fg">{[profileType, profile.school_level, profile.study_track].filter(Boolean).join(", ")}</strong>.{" "}
+          <Link href="/account/cursus" className="today-link">Modifier</Link>
+        </p>
+        <PersonalizedPlanningGenerator profile={profile} formOnly />
+      </div>
+    );
+  }
 
   return (
     <div className="account-planning-generator">

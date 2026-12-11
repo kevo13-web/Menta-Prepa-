@@ -122,3 +122,74 @@ export function toggleCompleted(saved: SavedPlanning, blockId: string, done: boo
   else set.delete(blockId);
   return { ...saved, completedIds: Array.from(set) };
 }
+
+export function isTodayDay(day: Day, now = new Date()) {
+  const explicit = dayDate(day);
+  if (explicit) return explicit === localDateKey(now);
+  return WEEKDAYS[String(day.day).trim().toLowerCase()] === (now.getDay() + 6) % 7;
+}
+
+/** Séance de travail non faite dont le créneau est passé. */
+export function blockIsOverdue(day: Day, block: Block, completed: Set<string>, now = new Date()) {
+  if (!isWork(block) || completed.has(block.id)) return false;
+  const current = localDateKey(now);
+  const explicit = dayDate(day);
+  if (explicit) {
+    if (explicit < current) return true;
+    if (explicit > current) return false;
+  } else {
+    const index = WEEKDAYS[String(day.day).trim().toLowerCase()];
+    if (index === undefined) return false;
+    const today = (now.getDay() + 6) % 7;
+    if (index < today) return true;
+    if (index > today) return false;
+  }
+  const start = timeMinutes(block.time);
+  if (start >= 24 * 60) return false;
+  return start + Math.max(10, block.duration || 0) < now.getHours() * 60 + now.getMinutes();
+}
+
+export type RebalanceChange = { block_id: string; action: string; from_day?: string; to_day?: string; to_time?: string; reason?: string };
+export type RebalanceMode = "missed" | "no_time_today" | "fatigue" | "constraint" | "manual";
+
+/** Appelle l'IA de rééquilibrage ; renvoie le planning enregistré par le serveur. */
+export async function requestRebalance(mode: RebalanceMode, reason: string, fatigue?: number) {
+  const now = new Date();
+  const response = await fetch("/api/planning/rebalance", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode, reason, fatigue, nowLocal: now.toISOString(), today: now.toLocaleDateString("fr-FR", { weekday: "long", year: "numeric", month: "long", day: "numeric" }) }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (response.status === 401) throw new Error("Connecte-toi pour rééquilibrer ton planning.");
+    if (data?.error === "NO_PLAN") throw new Error("Génère d’abord un planning avant de le rééquilibrer.");
+    if (data?.error === "AI_PLANNER_NOT_CONFIGURED") throw new Error("Le rééquilibrage par l’IA n’est pas configuré sur ce déploiement.");
+    if (response.status === 429) throw new Error("Tu as atteint la limite d’utilisation de l’IA pour aujourd’hui. Réessaie demain.");
+    throw new Error("Menta n’a pas réussi à rééquilibrer la semaine. Réessaie dans quelques secondes.");
+  }
+  const saved = sanitizePlanning(data.saved);
+  if (saved) announcePlanning(saved);
+  return { saved, message: String(data.message || "Semaine rééquilibrée."), changes: (Array.isArray(data.changes) ? data.changes : []) as RebalanceChange[] };
+}
+
+/** Reporte une séance à un meilleur créneau (IA). */
+export async function requestPostpone(blockId: string) {
+  const now = new Date();
+  const response = await fetch("/api/planning/postpone", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ blockId, nowLocal: now.toISOString(), today: now.toLocaleDateString("fr-FR", { weekday: "long", year: "numeric", month: "long", day: "numeric" }) }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (response.status === 401) throw new Error("Connecte-toi pour reporter une séance.");
+    if (data?.error === "AI_POSTPONE_CONFLICT") throw new Error("Menta n’a pas trouvé de créneau sans conflit. Réessaie une fois.");
+    if (data?.error === "BLOCK_COMPLETED") throw new Error("Cette séance est déjà faite.");
+    if (response.status === 429) throw new Error("Tu as atteint la limite d’utilisation de l’IA pour aujourd’hui. Réessaie demain.");
+    throw new Error("Menta n’a pas réussi à reporter cette séance.");
+  }
+  const saved = sanitizePlanning(data.saved);
+  if (saved) announcePlanning(saved);
+  return { saved, message: typeof data.message === "string" ? data.message : "" };
+}
