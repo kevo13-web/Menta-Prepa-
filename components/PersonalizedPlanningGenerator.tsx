@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { CalendarWeek, type DaySchedule } from "@/components/CalendarWeek";
 import { createClient } from "@/lib/supabase/client";
+import { announcePlanning, type SavedPlanning } from "@/lib/planning/store";
 import { suggestedSubjectsForProfile } from "@/data/academicSubjectSuggestions";
 import { studyTypeLabel, type StudyTypeKey } from "@/data/frenchStudyPrograms";
 
@@ -99,7 +100,8 @@ function cleanedSavedValue(value: string | undefined, legacy: string) {
   return value;
 }
 
-export function PersonalizedPlanningGenerator({ profile }: { profile: AcademicProfile }) {
+/* formOnly : seul le formulaire est affiché (la semaine est rendue par components/planning). */
+export function PersonalizedPlanningGenerator({ profile, formOnly = false }: { profile: AcademicProfile; formOnly?: boolean }) {
   const profileSubjects = useMemo(() => suggestedSubjectsForProfile(profile), [profile]);
   const profileType = profile.study_type
     ? studyTypeLabel(profile.study_type as StudyTypeKey)
@@ -203,6 +205,7 @@ export function PersonalizedPlanningGenerator({ profile }: { profile: AcademicPr
 
   async function persistPlan(nextPlan: Plan, nextCompletedIds: string[]) {
     const payload: PersistedPlan = { plan: nextPlan, completedIds: nextCompletedIds, inputs: currentInputs };
+    announcePlanning(payload as unknown as SavedPlanning);
 
     try {
       window.localStorage.setItem(scopedStorageKey, JSON.stringify(payload));
@@ -337,19 +340,8 @@ export function PersonalizedPlanningGenerator({ profile }: { profile: AcademicPr
   const todayPlan = plan?.days.find((day) => day.day.toLowerCase() === today.toLowerCase());
   const nextTask = todayPlan?.blocks.find((block) => block.type !== "repos" && block.type !== "cours" && !completedIds.includes(block.id));
 
-  return (
-    <div className="grid gap-6 xl:grid-cols-[0.78fr_1.22fr]">
-      <aside className="h-fit xl:sticky xl:top-24">
-        <div className="overflow-hidden rounded-[4px] border border-line/14 bg-surface/78 shadow-[0_20px_60px_rgba(var(--c-shade),.08)] backdrop-blur-2xl">
-          <div className="bg-gradient-to-br from-paper via-surface to-surface p-5 sm:p-6">
-            <div className="flex items-center gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-[4px] bg-accent text-on-accent shadow-[0_10px_26px_rgba(var(--c-info),.24)]"><CalendarClock className="h-5 w-5" /></span>
-              <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-info">Menta Planner</p><h2 className="display-serif text-2xl font-semibold text-fg2">Ta semaine, réellement personnalisée</h2></div>
-            </div>
-            <p className="mt-4 text-sm leading-6 text-muted">Ton cursus vient de ton compte. Ici, tu ajoutes seulement ce qui change cette semaine : emploi du temps, disponibilités, échéances, fatigue et objectif.</p>
-          </div>
-
-          <div className="grid gap-5 p-5 sm:p-6">
+  const form = (
+          <div className={formOnly ? "grid gap-5" : "grid gap-5 p-5 sm:p-6"}>
             <section className="rounded-[4px] border border-line/12 bg-paper p-4">
               <div className="flex items-center justify-between gap-3">
                 <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">Matières reconnues pour ton profil</p><p className="mt-1 text-xs leading-5 text-muted">Menta les déduit de ton cursus et de tes options. Tu peux corriger ou compléter la liste.</p></div>
@@ -421,6 +413,23 @@ export function PersonalizedPlanningGenerator({ profile }: { profile: AcademicPr
 
             <button type="button" onClick={() => void generatePlan()} disabled={loading} aria-busy={loading} className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-[4px] bg-accent px-5 py-3.5 text-sm font-bold text-on-accent shadow-[0_14px_30px_rgba(var(--c-info),.25)] transition motion-safe:hover:-translate-y-0.5 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-55">{loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 transition motion-safe:group-hover:rotate-12" />}{loading ? "Menta construit ta semaine…" : plan ? "Réoptimiser ma semaine" : "Générer mon planning IA"}</button>
           </div>
+  );
+
+  if (formOnly) return form;
+
+  return (
+    <div className="grid gap-6 xl:grid-cols-[0.78fr_1.22fr]">
+      <aside className="h-fit xl:sticky xl:top-24">
+        <div className="overflow-hidden rounded-[4px] border border-line/14 bg-surface/78 shadow-[0_20px_60px_rgba(var(--c-shade),.08)] backdrop-blur-2xl">
+          <div className="bg-gradient-to-br from-paper via-surface to-surface p-5 sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="grid h-12 w-12 place-items-center rounded-[4px] bg-accent text-on-accent shadow-[0_10px_26px_rgba(var(--c-info),.24)]"><CalendarClock className="h-5 w-5" /></span>
+              <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-info">Menta Planner</p><h2 className="display-serif text-2xl font-semibold text-fg2">Ta semaine, réellement personnalisée</h2></div>
+            </div>
+            <p className="mt-4 text-sm leading-6 text-muted">Ton cursus vient de ton compte. Ici, tu ajoutes seulement ce qui change cette semaine : emploi du temps, disponibilités, échéances, fatigue et objectif.</p>
+          </div>
+
+          {form}
         </div>
       </aside>
 
