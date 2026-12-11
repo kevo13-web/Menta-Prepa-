@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { DEFAULT_THEME, TOKENS } from "./themes";
+import { DEFAULT_THEME, THEMES, TOKENS } from "./themes";
 import { ACTIVE_THEME_KEY, SETTINGS_KEY_PREFIX, type Personnalisation, type StoredImage } from "./types";
 
 export const BUCKET = "site-perso";
@@ -20,7 +20,11 @@ function sanitize(raw: unknown): Personnalisation | null {
   const s = raw as Partial<Personnalisation>;
   if (s.v !== 1 || !s.vars || !Array.isArray(s.items) || !Array.isArray(s.images)) return null;
   const vars = { ...DEFAULT_THEME.vars };
-  for (const t of TOKENS) {
+  /* thème prédéfini : on reprend ses couleurs actuelles (une mise à jour de la
+     palette atteint aussi les comptes qui l'avaient déjà enregistré) */
+  const preset = THEMES.find((theme) => theme.id === s.themeId);
+  if (preset) Object.assign(vars, preset.vars);
+  else for (const t of TOKENS) {
     const v = (s.vars as Record<string, unknown>)[t];
     if (typeof v === "string" && /^\d{1,3}, ?\d{1,3}, ?\d{1,3}$/.test(v)) vars[t] = v;
   }

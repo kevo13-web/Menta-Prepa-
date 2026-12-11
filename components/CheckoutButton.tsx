@@ -52,7 +52,7 @@ export function CheckoutButton({ plan, featured = false }: CheckoutButtonProps) 
         disabled={loading}
         aria-busy={loading}
         className={featured
-          ? "min-h-11 w-full rounded-full bg-surface2 px-5 py-2.5 text-sm font-semibold text-fg transition hover:bg-surface2 disabled:opacity-60"
+          ? "min-h-11 w-full rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-accent-strong disabled:opacity-60"
           : "min-h-11 w-full rounded-full border border-line bg-surface/70 px-5 py-2.5 text-sm font-semibold text-frost transition hover:bg-surface disabled:opacity-60"}
       >
         {loading ? "Ouverture du paiement…" : "Choisir cette offre"}

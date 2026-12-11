@@ -47,7 +47,7 @@ export function FocusAudioControls() {
   return (
     <>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement?.message || ""}</div>
-      <div className="pointer-events-none fixed bottom-3 left-3 right-3 z-[120] mx-auto flex max-w-sm flex-col gap-2 sm:bottom-5 sm:left-auto sm:right-5 sm:mx-0 sm:w-[360px]">
+      <div className="focus-audio-dock pointer-events-none fixed bottom-3 left-3 right-3 z-[120] mx-auto flex max-w-sm flex-col gap-2 sm:bottom-5 sm:left-auto sm:right-5 sm:mx-0 sm:w-[360px]">
         {counting ? (
           <div className="pointer-events-auto overflow-hidden rounded-[4px] border border-line/20 bg-surface/95 p-4 shadow-[0_16px_45px_rgba(var(--c-shade),.16)] backdrop-blur-xl" role="timer" aria-label={phase === "work" ? "Décompte avant la pause" : "Décompte avant la reprise"}>
             <div className="flex items-center gap-3">

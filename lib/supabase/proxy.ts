@@ -23,6 +23,16 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  /* élève connecté qui ouvre le site : il arrive directement sur sa journée.
+     /?accueil garde l'accès à la page d'accueil. */
+  if (data?.claims && request.nextUrl.pathname === "/" && !request.nextUrl.searchParams.has("accueil")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  }
   return response;
 }

@@ -49,7 +49,7 @@ export function Navbar() {
         <span className="tabular-nums">{ready && running ? formatPomodoroTime(secondsLeft) : "FOCUS"}</span>
       </Link>
 
-      <Link href="/account" className="menta-dock-cta">Mon compte</Link>
+      <Link href="/dashboard" className="menta-dock-cta">Ouvrir Menta</Link>
 
       <button type="button" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} aria-controls="menu-mobile" onClick={() => setOpen((v) => !v)} className="menta-dock-burger">
         {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
