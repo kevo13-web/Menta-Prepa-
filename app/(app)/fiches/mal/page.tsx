@@ -42,7 +42,7 @@ export default function EvilStudyPage() {
               </div>
             </div>
           ) : (
-            <article className="mx-auto max-w-4xl p-6 text-fg2 sm:p-8">
+            <article className="reading mx-auto max-w-4xl p-6 text-fg2 sm:p-8">
               <div className="mb-8 rounded-[4px] border border-success/22 bg-surface p-5">
                 <div className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-success">Thèse directrice</div>
                 <p className="text-sm leading-7">{evilDemoSheet.thesis}</p>

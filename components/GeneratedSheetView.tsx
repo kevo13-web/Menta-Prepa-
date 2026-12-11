@@ -201,7 +201,7 @@ export function GeneratedSheetView({ sheet, meta = {} }: { sheet: FocusSheet; me
             </div>
           </aside>
 
-          <article className="mx-auto w-full max-w-5xl p-5 text-fg2 sm:p-8 lg:p-11 xl:p-14">
+          <article className="reading mx-auto w-full max-w-5xl p-5 text-fg2 sm:p-8 lg:p-11 xl:p-14">
             {sheet.thesis ? (
               <section className="mb-10 overflow-hidden rounded-[4px] border border-success/22 bg-gradient-to-br from-surface via-paper to-surface p-5 shadow-[0_12px_38px_rgba(var(--c-shade),.07)] sm:p-7">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-success"><CheckCircle2 className="h-4 w-4" /> À retenir</div>

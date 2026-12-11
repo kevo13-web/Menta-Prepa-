@@ -1,25 +1,10 @@
 "use client";
 
-import { ProgressBar } from "@/components/ProgressBar";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { readParam, writeParam } from "@/lib/urlState";
 import { quizProgressKey } from "@/lib/accountStorage";
-import {
-  Archive,
-  BookOpenCheck,
-  Brain,
-  Check,
-  FileCheck2,
-  Folder,
-  FolderOpen,
-  Heart,
-  Search,
-  SlidersHorizontal,
-  Sparkles,
-  Target,
-  X,
-} from "lucide-react";
+import { Brain, Check, Folder, Heart, Search, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 
@@ -70,6 +55,7 @@ export function ResourceLibrary() {
   const [smartFilter, setSmartFilter] = useState<SmartFilter>("all");
   const [activeFolder, setActiveFolder] = useState("Tous les dossiers");
   const [query, setQuery] = useState("");
+  const [loaded, setLoaded] = useState(false);
 
   /* filtres repris de l'URL (?matiere=…&filtre=…&dossier=…&q=…) */
   useEffect(() => {
@@ -98,6 +84,7 @@ export function ResourceLibrary() {
       .order("created_at", { ascending: false })
       .limit(100);
 
+    setLoaded(true);
     if (!data) return;
 
     const hydrated = (data as GeneratedSheet[]).map((sheet) => ({
@@ -195,40 +182,23 @@ export function ResourceLibrary() {
     }
   }
 
+  const masteryWord = (value: number) => (value >= 80 ? "maîtrisée" : value > 0 ? "en cours" : "pas commencée");
+
   return (
-    <div>
+    <section aria-labelledby="bibliotheque" className="lib">
+      <div className="today-section-head">
+        <h2 id="bibliotheque" className="today-h2">Tes fiches</h2>
+        {generated.length ? (
+          <p className="text-sm text-muted">
+            {stats.total} fiche{stats.total > 1 ? "s" : ""}, maîtrise moyenne {stats.average} %, {stats.mastered} maîtrisée{stats.mastered > 1 ? "s" : ""}
+          </p>
+        ) : null}
+      </div>
+
       {generated.length > 0 ? (
-        <div className="mb-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard icon={<BookOpenCheck className="h-5 w-5" />} label="Mes fiches" value={stats.total} tone="blue" />
-          <StatCard icon={<Heart className="h-5 w-5" />} label="Favoris" value={stats.favorites} tone="coral" />
-          <StatCard icon={<Target className="h-5 w-5" />} label="Maîtrisées" value={stats.mastered} tone="mint" />
-          <StatCard icon={<Brain className="h-5 w-5" />} label="Maîtrise moyenne" value={`${stats.average}%`} tone="sun" />
-        </div>
-      ) : null}
-
-      <div className="rounded-[4px] border border-line bg-surface/72 p-4 shadow-[0_14px_42px_rgba(var(--c-shade),.06)] backdrop-blur-xl sm:p-5">
-        <div className="grid gap-4 xl:grid-cols-[1fr_auto] xl:items-center">
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {subjectOptions.map((subject) => (
-              <button
-                key={subject}
-                type="button"
-                onClick={() => { setActiveSubject(subject); writeParam("matiere", subject === "Toutes" ? null : subject); }}
-                aria-pressed={activeSubject === subject}
-                className={cn(
-                  "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition",
-                  activeSubject === subject
-                    ? "border-line/30 bg-surface text-muted shadow-sm"
-                    : "border-line bg-paper text-muted hover:border-line hover:text-fg2",
-                )}
-              >
-                {subject}
-              </button>
-            ))}
-          </div>
-
-          <label className="flex min-h-11 items-center gap-2 rounded-[4px] border border-line bg-paper px-3 text-sm text-muted">
-            <Search className="h-4 w-4 text-info" />
+        <div className="lib-toolbar">
+          <label className="lib-search">
+            <Search className="h-4 w-4 text-muted" />
             <span className="sr-only">Rechercher une fiche</span>
             <input
               type="search"
@@ -236,180 +206,105 @@ export function ResourceLibrary() {
               autoComplete="off"
               value={query}
               onChange={(event) => { setQuery(event.target.value); writeParam("q", event.target.value.trim() || null); }}
-              placeholder="Titre, chapitre, matière…"
-              className="w-full bg-transparent text-frost outline-none placeholder:text-muted xl:w-64"
+              placeholder="Titre, chapitre, matière"
+              className="bg-transparent"
             />
           </label>
+          <div className="adapt-seg lib-seg" role="group" aria-label="Filtrer par état">
+            {([["all", "Toutes"], ["learning", "À maîtriser"], ["mastered", "Maîtrisées"], ["favorites", "Favoris"]] as const).map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={smartFilter === value} onClick={() => { setSmartFilter(value); writeParam("filtre", value === "all" ? null : value); }}>{label}</button>
+            ))}
+          </div>
+          <label className="lib-select">
+            <span className="sr-only">Matière</span>
+            <select value={activeSubject} onChange={(event) => { setActiveSubject(event.target.value); writeParam("matiere", event.target.value === "Toutes" ? null : event.target.value); }}>
+              {subjectOptions.map((subject) => <option key={subject} value={subject}>{subject === "Toutes" ? "Toutes les matières" : subject}</option>)}
+            </select>
+          </label>
+          {folders.length > 2 ? (
+            <label className="lib-select">
+              <span className="sr-only">Dossier</span>
+              <select value={activeFolder} onChange={(event) => { setActiveFolder(event.target.value); writeParam("dossier", event.target.value === "Tous les dossiers" ? null : event.target.value); }}>
+                {folders.map((folder) => <option key={folder} value={folder}>{folder}</option>)}
+              </select>
+            </label>
+          ) : null}
         </div>
+      ) : null}
 
-        {generated.length > 0 ? (
-          <div className="mt-4 flex flex-col gap-3 border-t border-line/8 pt-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              <SmartButton active={smartFilter === "all"} onClick={() => { setSmartFilter("all"); writeParam("filtre", null); }} icon={<SlidersHorizontal className="h-3.5 w-3.5" />}>Toutes</SmartButton>
-              <SmartButton active={smartFilter === "favorites"} onClick={() => { setSmartFilter("favorites"); writeParam("filtre", "favorites"); }} icon={<Heart className="h-3.5 w-3.5" />}>Favoris</SmartButton>
-              <SmartButton active={smartFilter === "learning"} onClick={() => { setSmartFilter("learning"); writeParam("filtre", "learning"); }} icon={<Brain className="h-3.5 w-3.5" />}>À maîtriser</SmartButton>
-              <SmartButton active={smartFilter === "mastered"} onClick={() => { setSmartFilter("mastered"); writeParam("filtre", "mastered"); }} icon={<Check className="h-3.5 w-3.5" />}>Maîtrisées</SmartButton>
-            </div>
-
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              <FolderOpen className="h-4 w-4 shrink-0 text-muted" />
-              {folders.map((folder) => (
+      {!loaded ? (
+        <div className="grid gap-2 pt-2" aria-busy="true"><span className="sk h-12 w-full" /><span className="sk h-12 w-full" /><span className="sk h-12 w-2/3" /></div>
+      ) : generated.length > 0 ? (
+        visibleGenerated.length > 0 ? (
+          <ul className="lib-list">
+            {visibleGenerated.map((sheet) => (
+              <li key={sheet.id} className="lib-row">
                 <button
-                  key={folder}
                   type="button"
-                  onClick={() => { setActiveFolder(folder); writeParam("dossier", folder === "Tous les dossiers" ? null : folder); }}
-                  aria-pressed={activeFolder === folder}
-                  className={`shrink-0 rounded-[4px] px-3 py-1.5 text-xs font-semibold transition ${activeFolder === folder ? "bg-surface text-success" : "text-muted hover:bg-surface"}`}
+                  aria-label={sheet.favorite ? `Retirer « ${sheet.title} » des favoris` : `Ajouter « ${sheet.title} » aux favoris`}
+                  aria-pressed={sheet.favorite}
+                  onClick={() => void toggleFavorite(sheet)}
+                  className={cn("lib-fav", sheet.favorite && "is-on")}
                 >
-                  {folder}
+                  <Heart className={cn("h-4 w-4", sheet.favorite && "fill-current")} />
                 </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
-      </div>
-
-      {generated.length > 0 ? (
-        <section className="mt-8">
-          <div className="mb-4 flex items-end justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-muted"><Sparkles className="h-4 w-4" /> Ma bibliothèque personnelle</div>
-              <p className="mt-1 text-sm text-muted">{visibleGenerated.length} fiche{visibleGenerated.length > 1 ? "s" : ""} dans cette vue</p>
-            </div>
-            <Link href="/fiches/creer" className="hidden min-h-10 items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-sm sm:inline-flex">
-              <Sparkles className="h-4 w-4" /> Nouvelle fiche
-            </Link>
-          </div>
-
-          {visibleGenerated.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleGenerated.map((sheet, index) => {
-                const tones = [
-                  "from-paper via-surface to-paper",
-                  "from-surface via-surface to-paper",
-                  "from-surface via-surface to-paper",
-                  "from-surface via-surface to-paper",
-                ];
-                return (
-                  <article key={sheet.id} className={`relative overflow-hidden rounded-[4px] border border-line/12 bg-gradient-to-br ${tones[index % tones.length]} p-5 shadow-[0_16px_44px_rgba(var(--c-shade),.075)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_56px_rgba(var(--c-shade),.12)]`}>
-                    <div className="absolute right-[-45px] top-[-45px] h-36 w-36 rounded-full bg-line blur-2xl" />
-                    <div className="relative">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-2">
-                          <span className="grid h-11 w-11 place-items-center rounded-[4px] bg-accent text-on-accent shadow-[0_8px_22px_rgba(var(--c-info),.22)]"><Sparkles className="h-5 w-5" /></span>
-                          <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">{sheet.subject}</p>
-                            <p className="mt-0.5 text-[11px] text-muted">{sourceLabels[sheet.source_type] || sheet.source_type}</p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          aria-label={sheet.favorite ? "Retirer des favoris" : "Ajouter aux favoris"}
-                          onClick={() => void toggleFavorite(sheet)}
-                          className={`grid h-10 w-10 place-items-center rounded-full border bg-surface/80 shadow-sm transition hover:scale-105 ${sheet.favorite ? "border-warn/35 text-warn" : "border-fg text-muted hover:text-warn"}`}
-                        >
-                          <Heart className={`h-4.5 w-4.5 ${sheet.favorite ? "fill-current" : ""}`} />
-                        </button>
-                      </div>
-
-                      <h3 className="mt-5 display-serif text-[1.45rem] font-semibold leading-snug text-fg2">{sheet.title}</h3>
-
-                      <div className="mt-4 flex min-h-7 flex-wrap gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-line px-2.5 py-1 text-[10px] font-semibold text-muted"><Folder className="h-3 w-3 text-muted" /> {sheet.folder || "Sans dossier"}</span>
-                        {sheet.chapter ? <span className="rounded-full bg-line px-2.5 py-1 text-[10px] font-semibold text-muted">Chapitre · {sheet.chapter}</span> : null}
-                      </div>
-
-                      <div className="mt-5 rounded-[4px] bg-surface/62 p-3.5">
-                        <div className="flex items-center justify-between text-[11px] font-semibold text-muted">
-                          <span>Maîtrise</span>
-                          <span className={sheet.mastery >= 80 ? "text-success" : sheet.mastery >= 40 ? "text-sun" : "text-info"}>{sheet.mastery}%</span>
-                        </div>
-                        <ProgressBar value={sheet.mastery} label={`Maîtrise de « ${sheet.title} »`} className="mt-2" barClassName="bg-gradient-to-r from-line via-line to-success" />
-                        <p className="mt-2 text-[10px] font-medium text-muted">{sheet.mastery >= 80 ? "Solide — continue à entretenir" : sheet.mastery > 0 ? "En cours de maîtrise" : "Quiz pas encore commencé"}</p>
-                      </div>
-
-                      {editingSheetId === sheet.id ? (
-                        <div className="mt-4 rounded-[4px] border border-line/12 bg-surface/85 p-4 shadow-sm">
-                          <div className="flex items-center justify-between gap-3">
-                            <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Classer la fiche</p>
-                            <button type="button" onClick={() => setEditingSheetId(null)} aria-label="Fermer le classement" className="rounded-[4px] p-1 text-muted hover:bg-paper hover:text-fg2"><X className="h-4 w-4" /></button>
-                          </div>
-                          <label htmlFor={`dossier-${sheet.id}`} className="mt-3 block text-[11px] font-semibold text-muted">Dossier</label>
-                          <input id={`dossier-${sheet.id}`} name="dossier" autoComplete="off" value={folderDraft} onChange={(event) => setFolderDraft(event.target.value)} placeholder="Ex. Philosophie ENS" className="mt-1.5 min-h-10 w-full rounded-[4px] border border-line bg-surface px-3 text-sm text-fg2 outline-none " />
-                          <label htmlFor={`chapitre-${sheet.id}`} className="mt-3 block text-[11px] font-semibold text-muted">Chapitre</label>
-                          <input id={`chapitre-${sheet.id}`} name="chapitre" autoComplete="off" value={chapterDraft} onChange={(event) => setChapterDraft(event.target.value)} placeholder="Ex. Le mal — théodicée" className="mt-1.5 min-h-10 w-full rounded-[4px] border border-line bg-surface px-3 text-sm text-fg2 outline-none " />
-                          <button type="button" disabled={saving} onClick={() => void saveOrganization(sheet)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-success px-3 text-sm font-semibold text-fg disabled:opacity-50"><Check className="h-4 w-4" /> {saving ? "Enregistrement…" : "Enregistrer"}</button>
-                        </div>
-                      ) : null}
-
-                      <div className="mt-5 flex items-center gap-2">
-                        <Link href={`/fiches/${sheet.id}`} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-[4px] bg-accent px-4 py-2 text-sm font-semibold text-on-accent shadow-sm transition hover:bg-accent-strong"><Brain className="h-4 w-4" /> Lire & se tester</Link>
-                        <button type="button" onClick={() => startOrganizing(sheet)} aria-label={`Classer « ${sheet.title} »`} className="inline-flex min-h-10 items-center justify-center rounded-[4px] border border-line bg-surface/80 px-3 text-xs font-semibold text-muted transition hover:border-fg/30 hover:bg-surface hover:text-fg2">Classer</button>
-                      </div>
+                <Link href={`/fiches/${sheet.id}`} className="lib-title">
+                  <span>{sheet.title}</span>
+                  <small>
+                    {sheet.subject}
+                    {sheet.chapter ? `, ${sheet.chapter}` : ""}
+                    {sheet.folder && sheet.folder !== "Sans dossier" ? `, dossier ${sheet.folder}` : ""}
+                    {sourceLabels[sheet.source_type] ? `, depuis ${sourceLabels[sheet.source_type].toLowerCase() === "url" ? "un lien" : sourceLabels[sheet.source_type].toLowerCase() === "photo" ? "une photo" : sourceLabels[sheet.source_type].toLowerCase() === "pdf" ? "un PDF" : "un texte"}` : ""}
+                  </small>
+                </Link>
+                <span className="lib-mastery" title={`Maîtrise : ${masteryWord(sheet.mastery)}`}>
+                  <span className="today-meter" aria-hidden="true"><span style={{ width: `${sheet.mastery}%`, background: sheet.mastery >= 80 ? "rgb(var(--c-accent))" : undefined }} /></span>
+                  <span data-num>{sheet.mastery} %</span>
+                  <span className="sr-only">de maîtrise, {masteryWord(sheet.mastery)}</span>
+                </span>
+                <span className="lib-actions">
+                  <Link href={`/fiches/${sheet.id}`} className="btn btn-ghost lib-btn"><Brain className="h-4 w-4" />Réviser</Link>
+                  <button type="button" onClick={() => (editingSheetId === sheet.id ? setEditingSheetId(null) : startOrganizing(sheet))} aria-expanded={editingSheetId === sheet.id} aria-label={`Classer « ${sheet.title} »`} className="lib-more"><Folder className="h-4 w-4" /></button>
+                </span>
+                {editingSheetId === sheet.id ? (
+                  <form className="lib-organize" onSubmit={(event) => { event.preventDefault(); void saveOrganization(sheet); }}>
+                    <label>
+                      <span>Dossier</span>
+                      <input name="dossier" autoComplete="off" value={folderDraft} onChange={(event) => setFolderDraft(event.target.value)} placeholder="Ex. Khôlles de physique" className="today-input" />
+                    </label>
+                    <label>
+                      <span>Chapitre</span>
+                      <input name="chapitre" autoComplete="off" value={chapterDraft} onChange={(event) => setChapterDraft(event.target.value)} placeholder="Ex. Oscillateurs" className="today-input" />
+                    </label>
+                    <div className="flex gap-2">
+                      <button type="submit" disabled={saving} className="btn btn-primary"><Check className="h-4 w-4" />{saving ? "Enregistrement…" : "Enregistrer"}</button>
+                      <button type="button" onClick={() => setEditingSheetId(null)} className="btn btn-ghost"><X className="h-4 w-4" />Annuler</button>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-[4px] border border-dashed border-line/20 bg-paper p-8 text-center">
-              <Brain className="mx-auto h-7 w-7 text-info" />
-              <h3 className="mt-3 font-semibold text-fg2">Aucune fiche dans cette vue</h3>
-              <p className="mt-1 text-sm text-muted">Change les filtres ou crée une nouvelle fiche.</p>
-            </div>
-          )}
-        </section>
+                  </form>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="review-empty">Aucune fiche ne correspond à ces filtres. <button type="button" className="today-link" onClick={() => { setQuery(""); setSmartFilter("all"); setActiveSubject("Toutes"); setActiveFolder("Tous les dossiers"); writeParam("q", null); writeParam("filtre", null); writeParam("matiere", null); writeParam("dossier", null); }}>Tout afficher</button></p>
+        )
       ) : (
-        <div className="mt-8 rounded-[4px] border border-dashed border-line/18 bg-gradient-to-br from-paper to-surface p-8 text-center sm:p-10">
-          <Sparkles className="mx-auto h-7 w-7 text-info" />
-          <h3 className="mt-3 display-serif text-2xl font-semibold text-fg2">Ta bibliothèque personnelle commence ici.</h3>
-          <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted">Crée une première fiche depuis une photo, un PDF, un texte ou une URL. Elle sera automatiquement classée dans ta bibliothèque.</p>
-          <Link href="/fiches/creer" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-[4px] bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent"><Sparkles className="h-4 w-4" /> Créer ma première fiche</Link>
+        <div className="today-now">
+          <p className="today-now-kicker">Ta bibliothèque est vide</p>
+          <h3 className="today-now-title">Transforme ton premier cours en fiche.</h3>
+          <p className="today-now-text">Une photo de tes notes, un PDF, un texte ou un lien : Menta en tire une fiche claire et un quiz de rappel actif, puis la range ici par matière.</p>
+          <div className="today-now-actions">
+            <Link href="/fiches/creer" className="btn btn-primary"><Sparkles className="h-4 w-4" />Créer ma première fiche</Link>
+            <Link href="/fiches/mal" className="today-link ml-1">Voir une fiche d’exemple</Link>
+          </div>
         </div>
       )}
 
-      {showEvilDemo ? (
-        <section className="mt-12">
-          <div className="mb-4">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">Exemple Menta</p>
-            <h2 className="mt-1 display-serif text-2xl font-semibold text-fg2">Découvre une fiche complète avant de créer la tienne</h2>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {showEvilDemo ? (
-              <article className="group rounded-[4px] border border-line/18 bg-gradient-to-br from-paper via-surface to-surface p-5 shadow-[0_14px_38px_rgba(var(--c-shade),.06)] transition hover:-translate-y-1">
-                <div className="flex items-start justify-between gap-4"><span className="grid h-11 w-11 place-items-center rounded-[4px] bg-accent text-on-accent"><Brain className="h-5 w-5" /></span><span className="rounded-full bg-line px-3 py-1 text-xs font-semibold text-muted">Exemple</span></div>
-                <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-info">Fiche conceptuelle · Quiz actif</p>
-                <h3 className="mt-3 font-serif text-xl font-semibold text-frost">Le mal : privation, positivité, liberté et scandale de la raison</h3>
-                <p className="mt-4 text-sm text-muted">Philosophie · fiche d’exemple</p>
-                <Link href="/fiches/mal" className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-on-accent"><Brain className="h-4 w-4" /> Lire & se tester</Link>
-              </article>
-            ) : null}
-
-          </div>
-        </section>
+      {showEvilDemo && generated.length > 0 ? (
+        <p className="mt-6 text-sm text-muted">
+          Besoin d’un modèle ? <Link href="/fiches/mal" className="today-link">Ouvre la fiche d’exemple sur le mal en philosophie</Link>, avec son quiz.
+        </p>
       ) : null}
-    </div>
-  );
-}
-
-function SmartButton({ active, onClick, icon, children }: { active: boolean; onClick: () => void; icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} aria-pressed={active} className={`inline-flex shrink-0 items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-semibold transition ${active ? "bg-accent text-on-accent shadow-sm" : "bg-paper text-muted hover:bg-surface"}`}>
-      {icon}{children}
-    </button>
-  );
-}
-
-function StatCard({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: number | string; tone: "blue" | "mint" | "coral" | "sun" }) {
-  const tones = {
-    blue: "border-line/14 bg-paper text-muted",
-    mint: "border-success/18 bg-surface text-success",
-    coral: "border-warn/18 bg-surface text-warn",
-    sun: "border-sun/28 bg-surface text-sun",
-  };
-  return (
-    <div className={`rounded-[4px] border p-4 ${tones[tone]}`}>
-      <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-[4px] bg-surface/75 shadow-sm">{icon}</span><div><p className="text-2xl font-bold leading-none text-fg2">{value}</p><p className="mt-1 text-xs font-semibold">{label}</p></div></div>
-    </div>
+    </section>
   );
 }
