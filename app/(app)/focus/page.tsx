@@ -28,6 +28,7 @@ import {
   usePomodoro,
 } from "@/components/PomodoroProvider";
 import { ActiveRecallQuiz } from "@/components/ActiveRecallQuiz";
+import { FocusTaskBanner } from "@/components/FocusTaskBanner";
 import { evilDemoSheet, type FocusSheet } from "@/data/evilStudy";
 
 const phaseCopy: Record<PomodoroPhase, { label: string; eyebrow: string; hint: string }> = {
@@ -178,6 +179,7 @@ export default function FocusPage() {
         transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
       />
 
+      {!immersive ? <div className="relative"><FocusTaskBanner /></div> : null}
       <motion.div
         layout
         className={`relative w-full ${
