@@ -7,14 +7,14 @@
 
 :root {
   /* ═══ THÈME LIGHT (défaut) — surcharge dark plus bas ═══ */
-  /* Jetons partagés avec le reste du site (app/globals.css) : thème « Papier et sapin »
+  /* Jetons partagés avec le reste du site (app/globals.css) : thème « Cahier de prépa »
      par défaut, remplacés par le thème choisi par l'élève (script en tête d'immersif.html). */
-  --c-paper: 248, 247, 244;
+  --c-paper: 246, 246, 243;
   --c-surface: 255, 255, 255;
-  --c-fg: 24, 23, 20;
-  --c-muted: 105, 99, 88;
-  --c-accent: 31, 107, 86;
-  --c-on-accent: 248, 247, 244;
+  --c-fg: 21, 24, 22;
+  --c-muted: 98, 104, 100;
+  --c-accent: 23, 92, 74;
+  --c-on-accent: 250, 250, 247;
 
   --ink-rgb: var(--c-fg);          /* composantes RGB du texte (pour les rgba) */
   --bone: rgb(var(--c-paper));     /* toile de fond */

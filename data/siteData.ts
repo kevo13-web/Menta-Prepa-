@@ -1,10 +1,10 @@
+// Menu des pages vitrine (l'espace de travail a sa propre barre latérale : components/app/nav.ts).
 export const navItems = [
   { href: "/", label: "Accueil" },
-  { href: "/planning", label: "Planning IA" },
-  { href: "/conseils", label: "Conseils" },
-  { href: "/coaching", label: "Coaching IA" },
-  { href: "/fiches", label: "Fiches" },
-  { href: "/dashboard", label: "Dashboard" },
+  { href: "/planning", label: "Planning" },
+  { href: "/fiches", label: "Révisions" },
+  { href: "/coaching", label: "Coach" },
+  { href: "/conseils", label: "Méthodes" },
   { href: "/tarifs", label: "Tarifs" },
 ];
 

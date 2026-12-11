@@ -10,7 +10,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        serif: ["var(--font-display)", "Bricolage Grotesque", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Source Serif 4", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "Schibsted Grotesk", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       // Jetons de couleur (voir app/globals.css). Les derniers sont des noms hérités du thème sombre.
       colors: {

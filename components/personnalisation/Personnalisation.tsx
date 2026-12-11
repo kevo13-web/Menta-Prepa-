@@ -141,6 +141,15 @@ export function Personnalisation() {
     }
   };
 
+  /* la barre latérale de l'espace de travail ouvre le mode édition par un événement */
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    const onOpen = () => openRef.current();
+    window.addEventListener("menta:personnaliser", onOpen);
+    return () => window.removeEventListener("menta:personnaliser", onOpen);
+  }, []);
+
   const shown = draft ?? settings;
 
   return (

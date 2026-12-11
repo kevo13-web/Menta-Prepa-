@@ -12,9 +12,9 @@ export type Mode = "light" | "dark";
 export type Theme = { id: string; name: string; mode: Mode; vars: TokenVars };
 
 const LIGHT_BASE = {
-  paper: "248, 247, 244", surface: "255, 255, 255", surface2: "243, 241, 236", line: "228, 222, 210",
-  fg: "24, 23, 20", fg2: "55, 52, 46", muted: "105, 99, 88",
-  info: "49, 80, 194", success: "28, 132, 104", warn: "194, 85, 46", sun: "158, 116, 18", shade: "40, 34, 24",
+  paper: "246, 246, 243", surface: "255, 255, 255", surface2: "239, 239, 235", line: "225, 225, 219",
+  fg: "21, 24, 22", fg2: "52, 57, 54", muted: "98, 104, 100",
+  info: "44, 74, 168", success: "31, 122, 93", warn: "179, 55, 43", sun: "150, 108, 14", shade: "21, 24, 22",
 };
 const DARK_BASE = {
   paper: "20, 21, 23", surface: "30, 31, 34", surface2: "38, 40, 43", line: "54, 56, 60",
@@ -23,7 +23,7 @@ const DARK_BASE = {
 };
 
 export const THEMES: Theme[] = [
-  { id: "papier", name: "Papier et sapin", mode: "light", vars: { ...LIGHT_BASE, accent: "31, 107, 86", "accent-strong": "24, 88, 70", "on-accent": "248, 247, 244" } },
+  { id: "papier", name: "Cahier de prépa", mode: "light", vars: { ...LIGHT_BASE, accent: "23, 92, 74", "accent-strong": "17, 74, 59", "on-accent": "250, 250, 247" } },
   { id: "ocean", name: "Océan", mode: "light", vars: { ...LIGHT_BASE, accent: "30, 94, 168", "accent-strong": "23, 75, 135", "on-accent": "248, 247, 244" } },
   { id: "lavande", name: "Lavande", mode: "light", vars: { ...LIGHT_BASE, accent: "104, 77, 190", "accent-strong": "84, 60, 160", "on-accent": "248, 247, 244" } },
   { id: "framboise", name: "Framboise", mode: "light", vars: { ...LIGHT_BASE, accent: "176, 58, 104", "accent-strong": "146, 44, 85", "on-accent": "248, 247, 244" } },

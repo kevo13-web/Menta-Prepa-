@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Bricolage_Grotesque, DM_Mono, Inter } from "next/font/google";
-import { ImmersiveShell } from "@/components/ImmersiveShell";
+import { DM_Mono, Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+/* Identité « Cahier de prépa » : un serif de lecture académique pour les titres
+   et les textes longs, un grotesque net pour l'interface. */
+const serif = Source_Serif_4({ subsets: ["latin", "latin-ext"], axes: ["opsz"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
+const sans = Schibsted_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-sans", display: "swap" });
 const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-import { Footer } from "@/components/Footer";
-import { Navbar } from "@/components/Navbar";
 import { PomodoroProvider } from "@/components/PomodoroProvider";
 import { FocusAudioControls } from "@/components/FocusAudioControls";
 import { Personnalisation } from "@/components/personnalisation/Personnalisation";
@@ -36,20 +35,17 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${display.variable} ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* thème choisi par l'élève, appliqué avant l'affichage */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/perso-theme.js" />
-        <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
       </head>
       <body>
         <a href="#contenu" className="skip-link">Aller au contenu</a>
         <MotionProvider>
         <PomodoroProvider>
-          <Navbar />
-          <ImmersiveShell>{children}</ImmersiveShell>
-          <Footer />
+          {children}
           <FocusAudioControls />
         </PomodoroProvider>
         <Personnalisation />
