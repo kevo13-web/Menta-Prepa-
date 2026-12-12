@@ -4,6 +4,8 @@ import { BrainCircuit, Chrome, Lock, Mail } from "lucide-react";
 import { signIn, signInWithGoogle, signUp } from "@/app/(site)/auth/actions";
 import { CurriculumFields } from "@/components/CurriculumFields";
 import { PasswordInput } from "@/components/PasswordInput";
+import { Turnstile } from "@/components/Turnstile";
+import { noticeText } from "@/lib/notices";
 
 export const metadata: Metadata = {
   title: "Connexion | Menta Prépa",
@@ -39,6 +41,8 @@ function PasswordField({ autoComplete }: { autoComplete: string }) {
 
 export default async function AuthPage({ searchParams }: AuthPageProps) {
   const params = await searchParams;
+  const error = noticeText(params.error, "Connexion impossible. Vérifie tes informations et réessaie.");
+  const message = noticeText(params.message);
 
   return (
     <section className="relative min-h-screen overflow-hidden px-4 pb-20 pt-32 sm:px-6 lg:px-8">
@@ -69,11 +73,11 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
         </div>
 
         <div className="space-y-5">
-          {params.error ? (
-            <p className="rounded-[4px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{params.error}</p>
+          {error ? (
+            <p role="alert" className="rounded-[4px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
           ) : null}
-          {params.message ? (
-            <p className="rounded-[4px] border border-line bg-surface px-4 py-3 text-sm text-fg2">{params.message}</p>
+          {message ? (
+            <p role="status" className="rounded-[4px] border border-line bg-surface px-4 py-3 text-sm text-fg2">{message}</p>
           ) : null}
 
           <div className="rounded-[4px] border border-line bg-surface/75 p-5 shadow-[0_24px_70px_rgba(var(--c-shade),0.12)] backdrop-blur-xl sm:p-8">
@@ -84,6 +88,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             <form action={signIn} className="grid gap-4">
               <EmailField />
               <PasswordField autoComplete="current-password" />
+              <Turnstile />
               <button type="submit" className="mt-1 min-h-11 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-accent-strong">
                 Connexion
               </button>
@@ -101,6 +106,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               <EmailField autoComplete="email" />
               <PasswordField autoComplete="new-password" />
               <CurriculumFields />
+              <Turnstile />
               <button type="submit" className="min-h-12 rounded-full bg-accent px-5 py-3 text-sm font-bold text-on-accent shadow-[0_12px_30px_rgba(var(--c-info),.23)] transition hover:-translate-y-0.5 hover:bg-accent-strong">
                 Créer mon compte Menta
               </button>

@@ -5,6 +5,7 @@ import { Brain, CreditCard, GraduationCap, LogOut, ShieldCheck, UserRound } from
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/(site)/auth/actions";
 import { BillingPortalButton } from "@/components/BillingPortalButton";
+import { DeleteAccount } from "@/components/DeleteAccount";
 import { studyTypeLabel, type StudyTypeKey } from "@/data/frenchStudyPrograms";
 
 export const metadata: Metadata = {
@@ -155,6 +156,8 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
             <LogOut className="h-4 w-4" /> Se déconnecter
           </button>
         </form>
+
+        <DeleteAccount />
       </div>
     </section>
   );

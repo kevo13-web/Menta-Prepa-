@@ -25,7 +25,7 @@ export function CheckoutButton({ plan, featured = false }: CheckoutButtonProps) 
       });
 
       if (response.status === 401) {
-        router.push(`/auth?message=${encodeURIComponent("Connecte-toi avant de choisir ton abonnement.")}`);
+        router.push("/auth?message=login_required");
         return;
       }
 

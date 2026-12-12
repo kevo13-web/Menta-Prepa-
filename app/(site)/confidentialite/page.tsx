@@ -58,7 +58,7 @@ export default function ConfidentialitePage() {
 
       <LegalSection title="Combien de temps nous les gardons">
         <ul className="list-disc space-y-2 pl-5">
-          <li>Les données de ton compte sont conservées tant que ton compte existe, puis supprimées sous 30 jours après ta demande de suppression.</li>
+          <li>Les données de ton compte sont conservées tant que ton compte existe. Tu peux le supprimer à tout moment depuis « Mon compte » : tes données et les cours importés sont alors effacés immédiatement.</li>
           <li>Un compte inactif pendant 3 ans est supprimé, après un e-mail de prévenance.</li>
           <li>Les justificatifs de paiement sont conservés 10 ans, comme l’exige la loi.</li>
         </ul>

@@ -2,6 +2,16 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 
+const PLANS = ["gratuit", "etudiant_plus", "prepa_pro"] as const;
+type Plan = (typeof PLANS)[number];
+
+/** Offre déduite du prix Stripe (source de vérité), sinon des métadonnées si elles sont valides. */
+function planFrom(priceId: string | null | undefined, metadataPlan: string | null | undefined): Plan {
+  if (priceId && priceId === process.env.STRIPE_PRICE_PREPA_PRO) return "prepa_pro";
+  if (priceId && priceId === process.env.STRIPE_PRICE_ETUDIANT_PLUS) return "etudiant_plus";
+  return PLANS.includes(metadataPlan as Plan) ? (metadataPlan as Plan) : "gratuit";
+}
+
 function adminClient() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -32,12 +42,14 @@ export async function POST(request: Request) {
 
   const supabase = adminClient();
 
-  if (event.type === "checkout.session.completed") {
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const session = event.data.object as Stripe.Checkout.Session;
     const userId = session.metadata?.user_id ?? session.client_reference_id;
-    const plan = session.metadata?.plan ?? "gratuit";
+    const plan = planFrom(null, session.metadata?.plan);
 
-    if (userId) {
+    // Paiement différé (virement…) : l'abonnement n'est activé qu'une fois payé,
+    // par customer.subscription.updated (statut « active ») ou checkout.session.async_payment_succeeded.
+    if (userId && session.payment_status !== "unpaid") {
       const { error } = await supabase.from("profiles").update({
         stripe_customer_id: typeof session.customer === "string" ? session.customer : session.customer?.id,
         stripe_subscription_id: typeof session.subscription === "string" ? session.subscription : session.subscription?.id,
@@ -53,7 +65,7 @@ export async function POST(request: Request) {
   if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
     const subscription = event.data.object as Stripe.Subscription;
     const userId = subscription.metadata.user_id;
-    const plan = subscription.metadata.plan ?? "gratuit";
+    const plan = planFrom(subscription.items.data[0]?.price?.id, subscription.metadata.plan);
     const periodEnd = subscription.items.data[0]?.current_period_end;
 
     if (userId) {

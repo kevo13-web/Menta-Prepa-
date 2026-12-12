@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { noticeText } from "@/lib/notices";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, GraduationCap } from "lucide-react";
@@ -44,7 +45,7 @@ export default async function CursusPage({ searchParams }: CursusPageProps) {
 
           <p className="mt-4 text-sm leading-6 text-muted">Ce cursus est utilisé automatiquement par le Planning IA, les recommandations et les prochaines fonctions de personnalisation. En CPGE, Menta mémorise aussi ta voie exacte, tes options, ta spécialité et tes langues.</p>
 
-          {params.error ? <p className="mt-5 rounded-[4px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{params.error}</p> : null}
+          {noticeText(params.error) ? <p className="mt-5 rounded-[4px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{noticeText(params.error)}</p> : null}
 
           <form action={updateCurriculum} className="mt-6 grid gap-5">
             <CurriculumFields

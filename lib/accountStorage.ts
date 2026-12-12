@@ -93,3 +93,16 @@ export function dropLegacyQuizKeys() {
 export function quizProgressKey(questionIds: string[], owner: string = currentOwner()) {
   return `menta-active-recall-v2:${owner}:${questionIds.join("|")}`;
 }
+
+/** Efface du navigateur toutes les données rangées sous l'id de ce compte (suppression du compte). */
+export function clearAccountStorage(owner: string) {
+  if (typeof window === "undefined" || !owner || owner === VISITOR_OWNER) return;
+  for (const storage of [window.localStorage, window.sessionStorage]) {
+    const keys: string[] = [];
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index);
+      if (key && key.includes(owner)) keys.push(key);
+    }
+    keys.forEach((key) => storage.removeItem(key));
+  }
+}

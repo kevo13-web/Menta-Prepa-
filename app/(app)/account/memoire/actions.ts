@@ -35,7 +35,7 @@ export async function addDeadline(formData: FormData) {
   const subject = text(formData, "subject", 80);
   const due = text(formData, "due_on", 10);
   if (content.length < 2 || !/^\d{4}-\d{2}-\d{2}$/.test(due) || due < todayInParis()) {
-    redirect(`/account/memoire?error=${encodeURIComponent("Indique un intitulé et une date à venir.")}`);
+    redirect("/account/memoire?error=deadline_invalid");
   }
   await supabase.from("learner_memory").insert({ user_id: user.id, kind: "echeance", subject, content, due_on: due });
   redirect("/account/memoire?added=1");
