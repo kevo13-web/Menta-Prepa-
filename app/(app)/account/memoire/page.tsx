@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { noticeText } from "@/lib/notices";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Brain, CalendarPlus, Repeat2, Trash2, X } from "lucide-react";
@@ -51,7 +52,7 @@ export default async function MemoryPage({ searchParams }: PageProps) {
 
           {params.added ? <p className="mt-5 rounded-[4px] border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-accent-strong">Échéance ajoutée. Le coach et tes révisions en tiendront compte.</p> : null}
           {params.cleared ? <p className="mt-5 rounded-[4px] border border-line px-4 py-3 text-sm text-muted">Tout a été effacé.</p> : null}
-          {params.error ? <p className="mt-5 rounded-[4px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{params.error}</p> : null}
+          {noticeText(params.error) ? <p className="mt-5 rounded-[4px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{noticeText(params.error)}</p> : null}
           {error ? <p className="mt-5 rounded-[4px] border border-line px-4 py-3 text-sm text-muted">La mémoire du coach n’est pas encore disponible.</p> : null}
         </div>
 

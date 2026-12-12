@@ -5,6 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 import { studyTypeOptions, type StudyTypeKey } from "@/data/frenchStudyPrograms";
 import { lyceeGeneralSpecialties, lyceeSchoolLevels } from "@/data/lyceePrograms";
 import { allowedOptionsForCpgeTrack, getCpgeProgramByLabel, isKnownCpgeTrack } from "@/data/cpgePrograms";
+import { authErrorCode } from "@/lib/notices";
+
+/** Jeton du CAPTCHA Cloudflare Turnstile, présent quand NEXT_PUBLIC_TURNSTILE_SITE_KEY est défini. */
+function captchaToken(formData: FormData) {
+  const token = String(formData.get("cf-turnstile-response") ?? "").trim();
+  return token ? token.slice(0, 4096) : undefined;
+}
 
 function siteUrl() {
   if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL) {
@@ -93,10 +100,10 @@ export async function signIn(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const supabase = await createClient();
 
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: captchaToken(formData) } });
 
   if (error) {
-    redirect(`/auth?error=${encodeURIComponent(error.message)}`);
+    redirect(`/auth?error=${authErrorCode(error)}`);
   }
 
   redirect("/dashboard");
@@ -119,6 +126,7 @@ export async function signUp(formData: FormData) {
     password,
     options: {
       emailRedirectTo: `${siteUrl()}/auth/callback`,
+      captchaToken: captchaToken(formData),
       data: {
         study_type: curriculum.studyType,
         study_track: curriculum.studyTrack,
@@ -130,10 +138,10 @@ export async function signUp(formData: FormData) {
   });
 
   if (error) {
-    redirect(`/auth?error=${encodeURIComponent(error.message)}`);
+    redirect(`/auth?error=${authErrorCode(error)}`);
   }
 
-  redirect("/auth?message=Compte créé. Vérifie ton email pour confirmer ton inscription.");
+  redirect("/auth?message=signup_ok");
 }
 
 export async function updateCurriculum(formData: FormData) {
@@ -161,7 +169,7 @@ export async function updateCurriculum(formData: FormData) {
     .eq("id", user.id);
 
   if (error) {
-    redirect(`/account/cursus?error=${encodeURIComponent("Impossible d’enregistrer le cursus.")}`);
+    redirect("/account/cursus?error=curriculum_save_failed");
   }
 
   const { data: learner, error: learnerError } = await supabase
@@ -184,7 +192,7 @@ export async function signInWithGoogle() {
   });
 
   if (error || !data.url) {
-    redirect(`/auth?error=${encodeURIComponent(error?.message ?? "Connexion Google impossible")}`);
+    redirect("/auth?error=google_failed");
   }
 
   redirect(data.url);

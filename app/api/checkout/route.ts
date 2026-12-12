@@ -20,8 +20,9 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => ({}));
-  const plan = body.plan as keyof typeof priceByPlan;
-  const price = priceByPlan[plan];
+  const plan = body?.plan as keyof typeof priceByPlan;
+  // Object.hasOwn : « constructor » ou « __proto__ » ne doivent pas être pris pour une offre.
+  const price = typeof plan === "string" && Object.hasOwn(priceByPlan, plan) ? priceByPlan[plan] : undefined;
 
   if (!price) {
     return NextResponse.json({ error: "Offre invalide ou prix Stripe manquant." }, { status: 400 });

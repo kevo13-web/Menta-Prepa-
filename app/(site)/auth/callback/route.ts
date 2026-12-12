@@ -4,9 +4,16 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  // Seuls les chemins internes sont acceptés (évite une redirection vers un site externe via ?next=//site.com).
+  // Seuls les chemins internes sont acceptés : on construit l'URL puis on compare l'origine
+  // (le test sur le texte laissait passer « /<tabulation>/site.com », que le navigateur lit comme //site.com).
   const rawNext = url.searchParams.get("next") ?? "/dashboard";
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/\\") ? rawNext : "/dashboard";
+  let next = "/dashboard";
+  if (rawNext.startsWith("/")) {
+    try {
+      const target = new URL(rawNext, url.origin);
+      if (target.origin === url.origin) next = `${target.pathname}${target.search}`;
+    } catch { /* chemin invalide : tableau de bord */ }
+  }
 
   if (code) {
     const supabase = await createClient();
@@ -39,5 +46,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(new URL("/auth?error=Impossible de confirmer la connexion", url.origin));
+  return NextResponse.redirect(new URL("/auth?error=callback_failed", url.origin));
 }

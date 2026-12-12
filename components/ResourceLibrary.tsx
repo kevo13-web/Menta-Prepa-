@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { readParam, writeParam } from "@/lib/urlState";
 import { quizProgressKey } from "@/lib/accountStorage";
-import { Brain, Check, Folder, Heart, Search, Sparkles, X } from "lucide-react";
+import { Brain, Check, Folder, Heart, Search, Sparkles, Trash2, X } from "lucide-react";
+import { deleteSheet } from "@/lib/sheets/deleteSheet";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 
@@ -73,6 +74,8 @@ export function ResourceLibrary() {
   const [folderDraft, setFolderDraft] = useState("");
   const [chapterDraft, setChapterDraft] = useState("");
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState("");
 
   async function loadGenerated() {
     const supabase = createClient();
@@ -182,6 +185,17 @@ export function ResourceLibrary() {
     }
   }
 
+  async function removeSheet(sheet: GeneratedSheet) {
+    setSaving(true);
+    setDeleteError("");
+    const ok = await deleteSheet(sheet.id);
+    setSaving(false);
+    if (!ok) { setDeleteError("Suppression impossible. Réessaie dans un instant."); return; }
+    setGenerated((previous) => previous.filter((item) => item.id !== sheet.id));
+    setEditingSheetId(null);
+    setConfirmDeleteId(null);
+  }
+
   const masteryWord = (value: number) => (value >= 80 ? "maîtrisée" : value > 0 ? "en cours" : "pas commencée");
 
   return (
@@ -278,7 +292,19 @@ export function ResourceLibrary() {
                     </label>
                     <div className="flex gap-2">
                       <button type="submit" disabled={saving} className="btn btn-primary"><Check className="h-4 w-4" />{saving ? "Enregistrement…" : "Enregistrer"}</button>
-                      <button type="button" onClick={() => setEditingSheetId(null)} className="btn btn-ghost"><X className="h-4 w-4" />Annuler</button>
+                      <button type="button" onClick={() => { setEditingSheetId(null); setConfirmDeleteId(null); }} className="btn btn-ghost"><X className="h-4 w-4" />Annuler</button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                      {confirmDeleteId === sheet.id ? (
+                        <>
+                          <span className="text-sm text-muted">Supprimer définitivement la fiche et le cours importé ?</span>
+                          <button type="button" disabled={saving} onClick={() => void removeSheet(sheet)} className="btn btn-ghost text-warn"><Trash2 className="h-4 w-4" />Oui, supprimer</button>
+                          <button type="button" onClick={() => setConfirmDeleteId(null)} className="btn btn-ghost">Garder</button>
+                        </>
+                      ) : (
+                        <button type="button" onClick={() => setConfirmDeleteId(sheet.id)} className="btn btn-ghost"><Trash2 className="h-4 w-4" />Supprimer la fiche</button>
+                      )}
+                      {deleteError ? <span role="alert" className="text-sm text-warn">{deleteError}</span> : null}
                     </div>
                   </form>
                 ) : null}
