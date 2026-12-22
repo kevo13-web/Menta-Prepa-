@@ -510,7 +510,7 @@ function SheetReader({ sheet, onBack }: { sheet: FocusSheet; onBack: () => void 
 
       {mode === "quiz" && sheet.quiz ? (
         <div className="mt-4 min-h-0 flex-1">
-          <ActiveRecallQuiz questions={sheet.quiz} title={sheet.title} />
+          <ActiveRecallQuiz key={sheet.id} sheetId={sheet.id} questions={sheet.quiz} title={sheet.title} />
         </div>
       ) : (
         <article className="mt-4 flex-1 overflow-y-auto pr-2 text-fg2">

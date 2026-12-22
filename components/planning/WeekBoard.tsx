@@ -11,7 +11,8 @@ type Props = {
   busyId: string | null;
   onToggle: (block: Block, done: boolean) => void;
   onFocus: (block: Block) => void;
-  onPostpone: (block: Block) => void;
+  /** Absent quand la semaine est passée : il n'y a plus de créneau où reporter. */
+  onPostpone?: (block: Block) => void;
 };
 
 const TYPE_LABEL: Record<string, string> = { cours: "Cours", revision: "Révision", fichage: "Fiche", dissertation: "Dissertation", oral: "Oral", repos: "Repos" };
@@ -65,9 +66,9 @@ export function WeekBoard({ days, completed, busyId, onToggle, onFocus, onPostpo
         {work && !done ? (
           <div className="wb-actions">
             <button type="button" onClick={() => onFocus(block)} className="wb-action"><Play className="h-3.5 w-3.5" />Focus</button>
-            <button type="button" onClick={() => onPostpone(block)} disabled={!!busyId} className="wb-action" aria-busy={busy}>
+            {onPostpone ? <button type="button" onClick={() => onPostpone(block)} disabled={!!busyId} className="wb-action" aria-busy={busy}>
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Redo2 className="h-3.5 w-3.5" />}Reporter
-            </button>
+            </button> : null}
           </div>
         ) : null}
       </li>

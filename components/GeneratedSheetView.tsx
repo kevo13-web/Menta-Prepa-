@@ -38,7 +38,7 @@ const sourceLabels: Record<string, string> = {
 
 function readQuizMastery(sheet: FocusSheet, fallback: number) {
   if (typeof window === "undefined" || !sheet.quiz?.length) return fallback;
-  const key = quizProgressKey(sheet.quiz.map((question) => question.id));
+  const key = quizProgressKey(sheet.id, sheet.quiz.map((question) => question.id));
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return fallback;
@@ -178,7 +178,7 @@ export function GeneratedSheetView({ sheet, meta = {} }: { sheet: FocusSheet; me
       {mode === "quiz" && sheet.quiz ? (
         <div className="min-h-[720px] bg-gradient-to-b from-paper to-surface p-5 sm:p-8 lg:p-10">
           <div className="mx-auto h-[690px] max-w-3xl rounded-[4px] border border-line/10 bg-surface/85 p-5 shadow-[0_18px_55px_rgba(var(--c-shade),.07)] sm:p-7">
-            <ActiveRecallQuiz questions={sheet.quiz} title={sheet.title} />
+            <ActiveRecallQuiz key={sheet.id} sheetId={sheet.id} questions={sheet.quiz} title={sheet.title} />
           </div>
         </div>
       ) : (

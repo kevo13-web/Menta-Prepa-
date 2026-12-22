@@ -100,9 +100,11 @@ async function semanticGrade(question: RecallQuestion, answer: string): Promise<
 }
 
 export function ActiveRecallQuiz({
+  sheetId,
   questions,
   title,
 }: {
+  sheetId: string;
   questions: RecallQuestion[];
   title: string;
 }) {
@@ -118,8 +120,8 @@ export function ActiveRecallQuiz({
   const [progressReady, setProgressReady] = useState(false);
 
   const storageKey = useMemo(
-    () => quizProgressKey(questions.map((question) => question.id)),
-    [questions],
+    () => quizProgressKey(sheetId, questions.map((question) => question.id)),
+    [questions, sheetId],
   );
 
   useEffect(() => {

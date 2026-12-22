@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 type AccountPageProps = {
-  searchParams: Promise<{ checkout?: string; cursus?: string }>;
+  searchParams: Promise<{ checkout?: string; cursus?: string; motdepasse?: string }>;
 };
 
 export default async function AccountPage({ searchParams }: AccountPageProps) {
@@ -61,6 +61,11 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         {params.checkout === "success" ? (
           <div className="mt-8 rounded-[4px] border border-line bg-surface p-4 text-sm text-fg2">
             Paiement confirmé. Ton abonnement sera activé dès réception de la confirmation Stripe.
+          </div>
+        ) : null}
+        {params.motdepasse === "updated" ? (
+          <div role="status" className="mt-8 rounded-[4px] border border-line bg-surface p-4 text-sm text-fg2">
+            Mot de passe modifié. Tes autres appareils ont été déconnectés.
           </div>
         ) : null}
         {params.cursus === "updated" ? (

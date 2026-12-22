@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrainCircuit, Chrome, Lock, Mail } from "lucide-react";
+import { BrainCircuit, Chrome } from "lucide-react";
 import { signIn, signInWithGoogle, signUp } from "@/app/(site)/auth/actions";
 import { CurriculumFields } from "@/components/CurriculumFields";
-import { PasswordInput } from "@/components/PasswordInput";
+import { EmailField, PasswordField } from "@/components/AuthFields";
 import { Turnstile } from "@/components/Turnstile";
 import { noticeText } from "@/lib/notices";
 
@@ -14,30 +14,6 @@ export const metadata: Metadata = {
 type AuthPageProps = {
   searchParams: Promise<{ error?: string; message?: string }>;
 };
-
-function EmailField({ name = "email", autoComplete = "email" }: { name?: string; autoComplete?: string }) {
-  return (
-    <label className="grid gap-2 text-sm text-frost">
-      Email
-      <span className="flex items-center gap-2 rounded-[4px] border border-line bg-paper px-3 focus-within:border-mint/60">
-        <Mail className="h-4 w-4 text-muted" />
-        <input name={name} type="email" required autoComplete={autoComplete} spellCheck={false} autoCapitalize="none" inputMode="email" placeholder="toi@ecole.fr" className="min-h-12 flex-1 bg-transparent text-sm text-frost outline-none placeholder:text-muted" />
-      </span>
-    </label>
-  );
-}
-
-function PasswordField({ autoComplete }: { autoComplete: string }) {
-  return (
-    <div className="grid gap-2 text-sm text-frost">
-      <label htmlFor={`password-${autoComplete}`}>Mot de passe</label>
-      <span className="flex items-center gap-2 rounded-[4px] border border-line bg-paper px-3 focus-within:border-mint/60">
-        <Lock className="h-4 w-4 text-muted" />
-        <PasswordInput id={`password-${autoComplete}`} autoComplete={autoComplete} />
-      </span>
-    </div>
-  );
-}
 
 export default async function AuthPage({ searchParams }: AuthPageProps) {
   const params = await searchParams;
@@ -92,6 +68,8 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               <button type="submit" className="mt-1 min-h-11 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-accent-strong">
                 Connexion
               </button>
+              {/* lien classique : la page se charge en entier et le contrôle anti-robot s'affiche */}
+              <a href="/auth/mot-de-passe-oublie" className="justify-self-center py-1 text-sm text-muted underline underline-offset-2 hover:text-frost">Mot de passe oublié ?</a>
             </form>
           </div>
 

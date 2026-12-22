@@ -144,6 +144,40 @@ export async function signUp(formData: FormData) {
   redirect("/auth?message=signup_ok");
 }
 
+/** Envoie le lien de réinitialisation. La réponse est la même que le compte existe ou non. */
+export async function requestPasswordReset(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${siteUrl()}/auth/callback`,
+    captchaToken: captchaToken(formData),
+  });
+
+  if (error) {
+    const code = authErrorCode(error);
+    redirect(`/auth/mot-de-passe-oublie?error=${code === "auth_failed" ? "reset_failed" : code}`);
+  }
+
+  redirect("/auth/mot-de-passe-oublie?message=reset_sent");
+}
+
+/** Enregistre le nouveau mot de passe (session ouverte par le lien reçu par email). */
+export async function updatePassword(formData: FormData) {
+  const password = String(formData.get("password") ?? "");
+  if (password.length < 8) redirect("/auth/nouveau-mot-de-passe?error=weak_password");
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth/mot-de-passe-oublie?error=reset_link_expired");
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) redirect(`/auth/nouveau-mot-de-passe?error=${authErrorCode(error)}`);
+
+  // Les autres appareils connectés avec l'ancien mot de passe sont déconnectés.
+  await supabase.auth.signOut({ scope: "others" });
+  redirect("/account?motdepasse=updated");
+}
+
 export async function updateCurriculum(formData: FormData) {
   let curriculum;
   try {

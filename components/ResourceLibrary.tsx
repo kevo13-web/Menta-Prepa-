@@ -38,7 +38,7 @@ function localMastery(sheet: GeneratedSheet) {
   const quiz = sheet.content?.quiz;
   if (!quiz?.length || typeof window === "undefined") return sheet.mastery || 0;
 
-  const key = quizProgressKey(quiz.map((question) => question.id));
+  const key = quizProgressKey(sheet.id, quiz.map((question) => question.id));
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return sheet.mastery || 0;

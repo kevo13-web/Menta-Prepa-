@@ -14,6 +14,7 @@ import {
   PLANNING_EVENT,
   PROGRESS_KEY,
   findToday,
+  isPlanOutdated,
   isWork,
   localDateKey,
   minutesLabel,
@@ -142,6 +143,7 @@ export function TodayView() {
     });
     const allWork = days.flatMap((d) => d.blocks.filter(isWork));
     return {
+      outdated: isPlanOutdated(days, now),
       tasks,
       done,
       next: remaining[0] ?? null,
@@ -240,7 +242,7 @@ export function TodayView() {
 
             <ReviewSession />
 
-            {day && day.weekCount ? (
+            {day && day.weekCount && !day.outdated ? (
               <section aria-labelledby="semaine" className="today-section">
                 <div className="today-section-head">
                   <h2 id="semaine" className="today-h2">Ta semaine</h2>
@@ -279,7 +281,7 @@ export function TodayView() {
 function NowPanel({ loading, hasPlan, day, onFocus, onDone }: {
   loading: boolean;
   hasPlan: boolean;
-  day: { tasks: Block[]; next: Block | null } | null;
+  day: { outdated: boolean; tasks: Block[]; next: Block | null } | null;
   onFocus: (block: Block) => void;
   onDone: (block: Block) => void;
 }) {
@@ -293,6 +295,20 @@ function NowPanel({ loading, hasPlan, day, onFocus, onDone }: {
         <p className="today-now-text">Donne ton emploi du temps (une photo suffit) et tes échéances : Menta place tes séances de travail autour de tes cours et les réajuste quand la semaine déraille.</p>
         <div className="today-now-actions">
           <Link href="/planning#generer" className="btn btn-primary"><WandSparkles className="h-4 w-4" />Créer mon planning</Link>
+        </div>
+      </section>
+    );
+  }
+
+  if (day?.outdated) {
+    return (
+      <section className="today-now" aria-labelledby="maintenant">
+        <p className="today-now-kicker">Nouvelle semaine</p>
+        <h2 id="maintenant" className="today-now-title">Ton dernier planning est terminé.</h2>
+        <p className="today-now-text">Prépare la semaine qui commence : Menta reprend ton cursus, il te reste à vérifier ton emploi du temps et tes échéances.</p>
+        <div className="today-now-actions">
+          <Link href="/planning#generer" className="btn btn-primary"><WandSparkles className="h-4 w-4" />Préparer ma semaine</Link>
+          <Link href="/planning" className="today-link ml-1">Revoir la semaine passée</Link>
         </div>
       </section>
     );

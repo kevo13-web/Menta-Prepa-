@@ -20,11 +20,11 @@ const AUTO_LAST_KEY = "menta-planning-auto-rebalance-last";
 
 type Result = { message: string; changes: RebalanceChange[] };
 
-/* Quand la semaine déraille : séances ratées replacées (automatiquement une fois
-   par jour si l'élève le veut), journée libérée, charge adaptée à la fatigue,
+/* Quand la semaine déraille : séances ratées replacées (à la demande, ou une fois
+   par jour si l'élève active le rattrapage automatique), journée libérée, charge adaptée à la fatigue,
    nouvelle contrainte intégrée. Aucun rechargement de page. */
 export function AdaptPanel({ saved }: { saved: SavedPlanning }) {
-  const [autoEnabled, setAutoEnabled] = useState(true);
+  const [autoEnabled, setAutoEnabled] = useState(false);
   const [fatigue, setFatigue] = useState(() => Math.min(5, Math.max(1, Number(saved.inputs?.fatigue) || 3)));
   const [constraint, setConstraint] = useState("");
   const [busy, setBusy] = useState<RebalanceMode | null>(null);
@@ -73,14 +73,17 @@ export function AdaptPanel({ saved }: { saved: SavedPlanning }) {
     }
   }
 
-  /* rattrapage automatique des séances ratées, une fois par jour au plus */
+  const missedReason = `${metrics.overdue} bloc(s) non réalisé(s) sont désormais en retard. Replace-les seulement s’ils restent utiles.`;
+
+  /* rattrapage automatique des séances ratées, une fois par jour au plus,
+     seulement si l'élève a activé l'option : l'IA ne réécrit jamais sa semaine sans accord */
   useEffect(() => {
     if (!autoEnabled || metrics.overdue === 0 || busy || autoTriggered.current) return;
     let last = "";
     try { last = window.localStorage.getItem(accountKey(AUTO_LAST_KEY)) || ""; } catch { /* noop */ }
     if (last === localDateKey()) return;
     autoTriggered.current = true;
-    void rebalance("missed", `${metrics.overdue} bloc(s) non réalisé(s) sont désormais en retard. Replace-les seulement s’ils restent utiles.`);
+    void rebalance("missed", missedReason);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoEnabled, metrics.overdue]);
 
@@ -104,12 +107,17 @@ export function AdaptPanel({ saved }: { saved: SavedPlanning }) {
       <p className="adapt-summary">
         {metrics.overdue ? <strong className="text-warn">{plural(metrics.overdue, "séance")} en retard. </strong> : <strong className="text-fg">Semaine à jour. </strong>}
         {plural(metrics.today, "séance")} restante{metrics.today > 1 ? "s" : ""} aujourd’hui, {metrics.total} d’ici la fin de la semaine.
-        {autoEnabled ? " Les séances ratées sont replacées automatiquement, une fois par jour." : ""}
+        {autoEnabled ? " Les séances ratées sont replacées automatiquement, une fois par jour." : " Rien ne bouge sans ton accord."}
       </p>
 
       <div className="adapt-actions">
-        <button type="button" className="btn btn-primary" disabled={!!busy} onClick={() => void rebalance("manual", "Réoptimise la semaine restante avec les informations déjà connues.")}>
-          {busy === "manual" || busy === "missed" ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}Rééquilibrer maintenant
+        {metrics.overdue ? (
+          <button type="button" className="btn btn-primary" disabled={!!busy} onClick={() => void rebalance("missed", missedReason)}>
+            {busy === "missed" ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}Replacer {metrics.overdue > 1 ? "les séances" : "la séance"} en retard
+          </button>
+        ) : null}
+        <button type="button" className={cn("btn", metrics.overdue ? "btn-ghost" : "btn-primary")} disabled={!!busy} onClick={() => void rebalance("manual", "Réoptimise la semaine restante avec les informations déjà connues.")}>
+          {busy === "manual" ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}Rééquilibrer maintenant
         </button>
         <button type="button" className="btn btn-ghost" disabled={!!busy || metrics.today === 0} onClick={() => void rebalance("no_time_today", "Je ne peux plus travailler aujourd’hui. Replace intelligemment ce qui reste.")}>
           {busy === "no_time_today" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Pas le temps aujourd’hui

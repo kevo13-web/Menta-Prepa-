@@ -17,9 +17,14 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
+      // Lien « mot de passe oublié » : auth-js le signale à l'échange du code (champ absent de ses types).
+      if ((data as { redirectType?: string | null }).redirectType === "recovery") {
+        return NextResponse.redirect(new URL("/auth/nouveau-mot-de-passe", url.origin));
+      }
+
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         const { data: profile } = await supabase
