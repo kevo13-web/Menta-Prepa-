@@ -5,6 +5,7 @@ import { studyTypeLabel, type StudyTypeKey } from "@/data/frenchStudyPrograms";
 import { publicCoachSource, selectCoachSources, type CoachProfile } from "@/lib/coaching/sources";
 import { buildCoachInstructions, COACH_MODES, type CoachMode } from "@/lib/coaching/prompt";
 import { applyMemoryUpdates, loadMemoryForCoach, memoryOutputSchema, todayInParis, type MemorySaved } from "@/lib/coaching/memory";
+import { planningForCoach } from "@/lib/coaching/planning";
 import { learnerContextForCoach, type LearnerAnswers, type LearnerResult } from "@/lib/coaching/learner";
 
 export const runtime = "nodejs";
@@ -126,11 +127,8 @@ export async function POST(request: Request) {
         supabase.from("user_progress").select("value").eq("user_id", user.id).eq("key", "planning-ai-current").maybeSingle(),
       ]);
       academicContext.weak_sheets = sheets || [];
-      const value = plan?.value;
-      if (value && typeof value === "object") {
-        const p = value as Record<string, any>;
-        academicContext.planning = { goal: clean(p.goal, 300), deadlines: clean(p.deadlines, 500), days: Array.isArray(p.days) ? p.days.slice(0, 7).map((day: any) => ({ date: clean(day.date, 30), blocks: Array.isArray(day.blocks) ? day.blocks.slice(0, 8).map((block: any) => ({ title: clean(block.title, 160), subject: clean(block.subject, 100), duration: Number(block.duration || block.durationMinutes || 0), completed: Boolean(block.completed) })) : [] })) : [] };
-      }
+      const planning = planningForCoach(plan?.value, todayInParis());
+      if (planning) academicContext.planning = planning;
     }
     const profileContext = { study_type: studyTypeLabel(profile.study_type as StudyTypeKey), study_track: profile.study_track, school_level: profile.school_level, specialties: profile.specialties, study_options: profile.study_options };
     const instructions = buildCoachInstructions(mode, Boolean(learner), Boolean(memory));

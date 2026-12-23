@@ -74,14 +74,18 @@ export function dropLegacyKeys(keys: string[], storage: "local" | "session" = "l
   }
 }
 
-/** Anciennes clés de progression des quiz (sans compte), à effacer. */
+/**
+ * Anciennes clés de progression des quiz, à effacer : v1 sans compte, v2 sans
+ * fiche (deux quiz de même longueur partageaient leurs réponses, impossible de
+ * savoir à quelle fiche elles appartenaient).
+ */
 export function dropLegacyQuizKeys() {
   if (typeof window === "undefined") return;
   try {
     const stale: string[] = [];
     for (let index = 0; index < window.localStorage.length; index += 1) {
       const key = window.localStorage.key(index);
-      if (key?.startsWith("menta-active-recall-v1:")) stale.push(key);
+      if (key && /^menta-active-recall-v[12]:/.test(key)) stale.push(key);
     }
     stale.forEach((key) => window.localStorage.removeItem(key));
   } catch {
@@ -89,9 +93,13 @@ export function dropLegacyQuizKeys() {
   }
 }
 
-/** Clé de progression d'un quiz pour le compte connecté. */
-export function quizProgressKey(questionIds: string[], owner: string = currentOwner()) {
-  return `menta-active-recall-v2:${owner}:${questionIds.join("|")}`;
+/**
+ * Clé de progression du quiz d'une fiche pour le compte connecté. L'id de la
+ * fiche est indispensable : les ids de questions (q1, q2…) sont les mêmes d'une
+ * fiche à l'autre.
+ */
+export function quizProgressKey(sheetId: string, questionIds: string[], owner: string = currentOwner()) {
+  return `menta-active-recall-v3:${owner}:${sheetId}:${questionIds.join("|")}`;
 }
 
 /** Efface du navigateur toutes les données rangées sous l'id de ce compte (suppression du compte). */

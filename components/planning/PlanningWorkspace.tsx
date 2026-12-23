@@ -10,6 +10,7 @@ import { CalendarWeek, type DaySchedule } from "@/components/CalendarWeek";
 import { writeFocusTask } from "@/lib/focus/task";
 import {
   PLANNING_EVENT,
+  isPlanOutdated,
   isWork,
   loadPlanning,
   minutesLabel,
@@ -75,6 +76,8 @@ export function PlanningWorkspace() {
     };
   }, [saved, completed]);
 
+  const outdated = !!saved && isPlanOutdated(saved.plan.days);
+
   const toggle = useCallback(async (block: Block, done: boolean) => {
     if (!saved) return;
     const before = saved;
@@ -139,6 +142,16 @@ export function PlanningWorkspace() {
       {saved && stats ? (
         <>
           <section aria-labelledby="semaine" className="grid gap-5">
+            {outdated ? (
+              <div className="today-now">
+                <p className="today-now-kicker">Semaine passée</p>
+                <h2 className="today-now-title">Ce planning est terminé.</h2>
+                <p className="today-now-text">Tu peux encore cocher ce que tu as fait. Pour la suite, prépare une nouvelle semaine.</p>
+                <div className="today-now-actions">
+                  <button type="button" className="btn btn-primary" onClick={() => { setGeneratorOpen(true); document.getElementById("generer")?.scrollIntoView(); }}>Préparer ma semaine</button>
+                </div>
+              </div>
+            ) : null}
             <div className="plan-summary">
               <div className="min-w-0">
                 <h2 id="semaine" className="sr-only">Ta semaine</h2>
@@ -160,7 +173,7 @@ export function PlanningWorkspace() {
             {editing ? (
               <CalendarWeek days={saved.plan.days as DaySchedule[]} completedIds={saved.completedIds} onToggle={(id) => { const block = saved.plan.days.flatMap((d) => d.blocks).find((b) => b.id === id); if (block) void toggle(block, !completed.has(id)); }} editable onDaysChange={(days) => void saveDays(days)} />
             ) : (
-              <WeekBoard days={saved.plan.days} completed={completed} busyId={busyId} onToggle={(b, d) => void toggle(b, d)} onFocus={focusOn} onPostpone={(b) => void postpone(b)} />
+              <WeekBoard days={saved.plan.days} completed={completed} busyId={busyId} onToggle={(b, d) => void toggle(b, d)} onFocus={focusOn} onPostpone={outdated ? undefined : (b) => void postpone(b)} />
             )}
 
             {saved.plan.coaching?.length ? (
@@ -171,7 +184,7 @@ export function PlanningWorkspace() {
             ) : null}
           </section>
 
-          <AdaptPanel saved={saved} />
+          {outdated ? null : <AdaptPanel saved={saved} />}
         </>
       ) : (
         <section className="today-now">

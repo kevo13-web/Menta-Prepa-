@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { takeAiQuota } from "@/lib/aiQuota";
+import { protectLockedBlocks } from "@/lib/planning/lockedBlocks";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -121,34 +122,6 @@ function libraryText(sheets: StudySheetRow[]) {
     .slice(0, 30)
     .map((sheet) => `- ${sheet.title} · ${sheet.subject}${sheet.chapter ? ` · ${sheet.chapter}` : ""} · maîtrise ${clampMastery(sheet.mastery)}% · ID ${sheet.id}`)
     .join("\n");
-}
-
-function protectLockedBlocks(candidateDays: DaySchedule[], originalDays: DaySchedule[], completedIds: string[]) {
-  const completed = new Set(completedIds);
-  const locked = new Map<string, { dayIndex: number; block: ScheduleBlock }>();
-
-  originalDays.forEach((day, dayIndex) => {
-    day.blocks.forEach((block) => {
-      if (completed.has(block.id) || block.type === "cours") {
-        locked.set(block.id, { dayIndex, block });
-      }
-    });
-  });
-
-  const cleaned = candidateDays.map((day) => ({
-    ...day,
-    blocks: day.blocks.filter((block) => !locked.has(block.id)),
-  }));
-
-  locked.forEach(({ dayIndex, block }) => {
-    if (!cleaned[dayIndex]) return;
-    cleaned[dayIndex] = {
-      ...cleaned[dayIndex],
-      blocks: sortBlocks([...cleaned[dayIndex].blocks, block]),
-    };
-  });
-
-  return cleaned;
 }
 
 export async function POST(request: Request) {
@@ -337,7 +310,9 @@ ${modeRule}`;
     if (!text) return NextResponse.json({ error: "AI_REBALANCE_EMPTY" }, { status: 502 });
 
     const parsed = JSON.parse(text) as { message: string; days: DaySchedule[]; changes: unknown[] };
-    const safeDays = protectLockedBlocks(parsed.days || [], currentPlan.days, completedIds).map((day) => ({
+    const protectedDays = protectLockedBlocks(parsed.days || [], currentPlan.days, completedIds);
+    if (!protectedDays) return NextResponse.json({ error: "AI_REBALANCE_INVALID" }, { status: 502 });
+    const safeDays = protectedDays.map((day) => ({
       ...day,
       blocks: sortBlocks((day.blocks || []).map((block) => ({
         ...block,

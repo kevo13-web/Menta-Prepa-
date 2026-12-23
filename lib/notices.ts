@@ -18,7 +18,11 @@ export const NOTICES: Record<string, string> = {
   callback_failed: "Impossible de confirmer la connexion. Le lien a peut-être expiré : reconnecte-toi.",
   google_failed: "Connexion Google impossible pour le moment.",
   auth_failed: "Connexion impossible. Vérifie tes informations et réessaie.",
+  same_password: "Choisis un mot de passe différent de l’ancien.",
+  reset_link_expired: "Ce lien n’est plus valable. Demande un nouveau lien, puis ouvre-le dans le même navigateur.",
+  reset_failed: "L’envoi a échoué. Vérifie l’adresse et réessaie.",
   // messages d'information
+  reset_sent: "Si un compte existe avec cette adresse, un email vient de partir. Ouvre le lien dans ce même navigateur, et pense à regarder dans les indésirables.",
   signup_ok: "Compte créé. Vérifie ton email pour confirmer ton inscription.",
   login_required: "Connecte-toi avant de choisir ton abonnement.",
   account_deleted: "Ton compte et toutes tes données ont été supprimés.",
@@ -69,6 +73,7 @@ export function authErrorCode(error: { code?: string; status?: number; message?:
   if (code === "email_not_confirmed") return "email_not_confirmed";
   if (code === "user_already_exists" || code === "email_exists") return "user_already_exists";
   if (code === "weak_password") return "weak_password";
+  if (code === "same_password") return "same_password";
   if (code.startsWith("over_") || error?.status === 429) return "rate_limited";
   if (code === "captcha_failed") return "captcha_failed";
   if (code === "signup_disabled") return "signup_disabled";

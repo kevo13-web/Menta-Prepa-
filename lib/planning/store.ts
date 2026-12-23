@@ -50,13 +50,22 @@ export function dayDate(day: Day) {
   return match ? `${match[1]}-${match[2]}-${match[3]}` : null;
 }
 
-/** Jour du planning qui correspond à aujourd'hui (par date, sinon par jour de la semaine). */
+/** Vrai quand tous les jours du planning sont datés et déjà passés. */
+export function isPlanOutdated(days: Day[], now = new Date()) {
+  const today = localDateKey(now);
+  return days.length > 0 && days.every((day) => {
+    const date = dayDate(day);
+    return date !== null && date < today;
+  });
+}
+
+/** Jour du planning qui correspond à aujourd'hui : par date, ou par jour de la semaine pour un jour sans date. */
 export function findToday(days: Day[], now = new Date()) {
   const key = localDateKey(now);
   const exact = days.find((day) => dayDate(day) === key);
   if (exact) return exact;
   const weekday = (now.getDay() + 6) % 7;
-  return days.find((day) => WEEKDAYS[String(day.day).trim().toLowerCase()] === weekday) ?? null;
+  return days.find((day) => !dayDate(day) && WEEKDAYS[String(day.day).trim().toLowerCase()] === weekday) ?? null;
 }
 
 /** Lecture défensive : un planning mal formé ne doit jamais faire tomber une page. */

@@ -38,7 +38,7 @@ export default function EvilStudyPage() {
           {mode === "quiz" && evilDemoSheet.quiz ? (
             <div className="min-h-[650px] p-6 sm:p-8">
               <div className="mx-auto h-[640px] max-w-3xl">
-                <ActiveRecallQuiz questions={evilDemoSheet.quiz} title={evilDemoSheet.title} />
+                <ActiveRecallQuiz key={evilDemoSheet.id} sheetId={evilDemoSheet.id} questions={evilDemoSheet.quiz} title={evilDemoSheet.title} />
               </div>
             </div>
           ) : (
